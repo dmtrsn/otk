@@ -1,0 +1,316 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"net/mail"
+	"net/url"
+	"strings"
+
+	"github.com/sotk/site/internal/core/domain"
+	"github.com/sotk/site/internal/core/ports"
+)
+
+type Catalog struct {
+	repository ports.ContentRepository
+	audit      ports.AuditRepository
+	clock      ports.Clock
+}
+
+func NewCatalog(
+	repository ports.ContentRepository,
+	audit ports.AuditRepository,
+	clock ports.Clock,
+) *Catalog {
+	return &Catalog{repository: repository, audit: audit, clock: clock}
+}
+
+func (c *Catalog) FAQ(ctx context.Context, actor domain.User, id string) (domain.FAQ, error) {
+	if !actor.Role.CanEdit() {
+		return domain.FAQ{}, domain.ErrForbidden
+	}
+	return c.repository.FAQByID(ctx, id)
+}
+
+func (c *Catalog) SaveFAQ(
+	ctx context.Context,
+	actor domain.User,
+	item domain.FAQ,
+	ip string,
+) (domain.FAQ, error) {
+	if !actor.Role.CanEdit() {
+		return domain.FAQ{}, domain.ErrForbidden
+	}
+	item.Question = strings.TrimSpace(item.Question)
+	item.Answer = strings.TrimSpace(item.Answer)
+	var validation domain.ValidationErrors
+	if item.Question == "" || len([]rune(item.Question)) > 500 {
+		validation = append(validation, domain.FieldError{Field: "question", Message: "Введите вопрос до 500 символов"})
+	}
+	if item.Answer == "" || len([]rune(item.Answer)) > 5000 {
+		validation = append(validation, domain.FieldError{Field: "answer", Message: "Введите ответ до 5000 символов"})
+	}
+	if len(validation) > 0 {
+		return domain.FAQ{}, validation
+	}
+	saved, err := c.repository.SaveFAQ(ctx, item)
+	if err != nil {
+		return domain.FAQ{}, err
+	}
+	c.record(ctx, actor.ID, actionFor(item.ID), "faq", saved.ID, ip)
+	return saved, nil
+}
+
+func (c *Catalog) DeleteFAQ(ctx context.Context, actor domain.User, id, ip string) error {
+	return c.delete(ctx, actor, id, ip, "faq", c.repository.DeleteFAQ)
+}
+
+func (c *Catalog) Document(ctx context.Context, actor domain.User, id string) (domain.Document, error) {
+	if !actor.Role.CanEdit() {
+		return domain.Document{}, domain.ErrForbidden
+	}
+	return c.repository.DocumentByID(ctx, id)
+}
+
+func (c *Catalog) SaveDocument(
+	ctx context.Context,
+	actor domain.User,
+	item domain.Document,
+	ip string,
+) (domain.Document, error) {
+	if !actor.Role.CanEdit() {
+		return domain.Document{}, domain.ErrForbidden
+	}
+	item.Title = strings.TrimSpace(item.Title)
+	item.Description = strings.TrimSpace(item.Description)
+	item.FileURL = strings.TrimSpace(item.FileURL)
+	item.FileType = strings.ToUpper(strings.TrimSpace(item.FileType))
+	var validation domain.ValidationErrors
+	if item.Title == "" || len([]rune(item.Title)) > 260 {
+		validation = append(validation, domain.FieldError{Field: "title", Message: "Введите название до 260 символов"})
+	}
+	if !safeCatalogURL(item.FileURL) {
+		validation = append(validation, domain.FieldError{Field: "file_url", Message: "Укажите внутреннюю ссылку или HTTPS-адрес"})
+	}
+	if len(item.FileType) > 40 {
+		validation = append(validation, domain.FieldError{Field: "file_type", Message: "Не более 40 символов"})
+	}
+	if item.FileSize < 0 {
+		validation = append(validation, domain.FieldError{Field: "file_size", Message: "Размер не может быть отрицательным"})
+	}
+	if len(validation) > 0 {
+		return domain.Document{}, validation
+	}
+	saved, err := c.repository.SaveDocument(ctx, item)
+	if err != nil {
+		return domain.Document{}, err
+	}
+	c.record(ctx, actor.ID, actionFor(item.ID), "document", saved.ID, ip)
+	return saved, nil
+}
+
+func (c *Catalog) DeleteDocument(ctx context.Context, actor domain.User, id, ip string) error {
+	return c.delete(ctx, actor, id, ip, "document", c.repository.DeleteDocument)
+}
+
+func (c *Catalog) Office(ctx context.Context, actor domain.User, id string) (domain.Office, error) {
+	if !actor.Role.CanEdit() {
+		return domain.Office{}, domain.ErrForbidden
+	}
+	return c.repository.OfficeByID(ctx, id)
+}
+
+func (c *Catalog) SaveOffice(
+	ctx context.Context,
+	actor domain.User,
+	item domain.Office,
+	ip string,
+) (domain.Office, error) {
+	if !actor.Role.CanEdit() {
+		return domain.Office{}, domain.ErrForbidden
+	}
+	item.City = strings.TrimSpace(item.City)
+	item.Name = strings.TrimSpace(item.Name)
+	item.Address = strings.TrimSpace(item.Address)
+	item.Phone = strings.TrimSpace(item.Phone)
+	item.Email = strings.ToLower(strings.TrimSpace(item.Email))
+	item.WorkingTime = strings.TrimSpace(item.WorkingTime)
+	var validation domain.ValidationErrors
+	if item.City == "" || len([]rune(item.City)) > 120 {
+		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
+	}
+	if item.Name == "" || len([]rune(item.Name)) > 200 {
+		validation = append(validation, domain.FieldError{Field: "name", Message: "Укажите название офиса"})
+	}
+	if item.Address == "" || len([]rune(item.Address)) > 1000 {
+		validation = append(validation, domain.FieldError{Field: "address", Message: "Укажите адрес"})
+	}
+	if item.Email != "" {
+		address, err := mail.ParseAddress(item.Email)
+		if err != nil || !strings.EqualFold(address.Address, item.Email) {
+			validation = append(validation, domain.FieldError{Field: "email", Message: "Проверьте электронную почту"})
+		}
+	}
+	if item.Latitude < -90 || item.Latitude > 90 {
+		validation = append(validation, domain.FieldError{Field: "latitude", Message: "Значение от −90 до 90"})
+	}
+	if item.Longitude < -180 || item.Longitude > 180 {
+		validation = append(validation, domain.FieldError{Field: "longitude", Message: "Значение от −180 до 180"})
+	}
+	if len(validation) > 0 {
+		return domain.Office{}, validation
+	}
+	saved, err := c.repository.SaveOffice(ctx, item)
+	if err != nil {
+		return domain.Office{}, err
+	}
+	c.record(ctx, actor.ID, actionFor(item.ID), "office", saved.ID, ip)
+	return saved, nil
+}
+
+func (c *Catalog) DeleteOffice(ctx context.Context, actor domain.User, id, ip string) error {
+	return c.delete(ctx, actor, id, ip, "office", c.repository.DeleteOffice)
+}
+
+func (c *Catalog) CardProduct(ctx context.Context, actor domain.User, id string) (domain.CardProduct, error) {
+	if !actor.Role.CanEdit() {
+		return domain.CardProduct{}, domain.ErrForbidden
+	}
+	return c.repository.CardProductByID(ctx, id)
+}
+
+func (c *Catalog) SaveCardProduct(
+	ctx context.Context,
+	actor domain.User,
+	item domain.CardProduct,
+	ip string,
+) (domain.CardProduct, error) {
+	if !actor.Role.CanEdit() {
+		return domain.CardProduct{}, domain.ErrForbidden
+	}
+	item.City = strings.TrimSpace(item.City)
+	item.Slug = strings.ToLower(strings.TrimSpace(item.Slug))
+	item.Name = strings.TrimSpace(item.Name)
+	item.Audience = strings.TrimSpace(item.Audience)
+	item.Description = strings.TrimSpace(item.Description)
+	item.Accent = strings.ToLower(strings.TrimSpace(item.Accent))
+	var validation domain.ValidationErrors
+	if item.City == "" || len([]rune(item.City)) > 120 {
+		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
+	}
+	if !slugPattern.MatchString(item.Slug) || len(item.Slug) > 140 {
+		validation = append(validation, domain.FieldError{Field: "slug", Message: "Латинские буквы, цифры и дефисы"})
+	}
+	if item.Name == "" || len([]rune(item.Name)) > 220 {
+		validation = append(validation, domain.FieldError{Field: "name", Message: "Введите название"})
+	}
+	if item.Accent != "blue" && item.Accent != "green" && item.Accent != "violet" && item.Accent != "orange" {
+		item.Accent = "blue"
+	}
+	if len(validation) > 0 {
+		return domain.CardProduct{}, validation
+	}
+	saved, err := c.repository.SaveCardProduct(ctx, item)
+	if errors.Is(err, domain.ErrConflict) {
+		return domain.CardProduct{}, domain.ValidationErrors{{Field: "slug", Message: "Такой адрес уже используется"}}
+	}
+	if err != nil {
+		return domain.CardProduct{}, err
+	}
+	c.record(ctx, actor.ID, actionFor(item.ID), "card_product", saved.ID, ip)
+	return saved, nil
+}
+
+func (c *Catalog) DeleteCardProduct(ctx context.Context, actor domain.User, id, ip string) error {
+	return c.delete(ctx, actor, id, ip, "card_product", c.repository.DeleteCardProduct)
+}
+
+func (c *Catalog) Tariff(ctx context.Context, actor domain.User, id string) (domain.Tariff, error) {
+	if !actor.Role.CanEdit() {
+		return domain.Tariff{}, domain.ErrForbidden
+	}
+	return c.repository.TariffByID(ctx, id)
+}
+
+func (c *Catalog) SaveTariff(
+	ctx context.Context,
+	actor domain.User,
+	item domain.Tariff,
+	ip string,
+) (domain.Tariff, error) {
+	if !actor.Role.CanEdit() {
+		return domain.Tariff{}, domain.ErrForbidden
+	}
+	item.City = strings.TrimSpace(item.City)
+	item.Name = strings.TrimSpace(item.Name)
+	item.Description = strings.TrimSpace(item.Description)
+	item.Period = strings.TrimSpace(item.Period)
+	var validation domain.ValidationErrors
+	if item.City == "" || len([]rune(item.City)) > 120 {
+		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
+	}
+	if item.Name == "" || len([]rune(item.Name)) > 220 {
+		validation = append(validation, domain.FieldError{Field: "name", Message: "Введите название тарифа"})
+	}
+	if item.PriceKopeks < 0 || item.PriceKopeks > 100_000_000 {
+		validation = append(validation, domain.FieldError{Field: "price", Message: "Проверьте стоимость"})
+	}
+	if item.Period == "" || len([]rune(item.Period)) > 120 {
+		validation = append(validation, domain.FieldError{Field: "period", Message: "Укажите период действия"})
+	}
+	if len(validation) > 0 {
+		return domain.Tariff{}, validation
+	}
+	saved, err := c.repository.SaveTariff(ctx, item)
+	if err != nil {
+		return domain.Tariff{}, err
+	}
+	c.record(ctx, actor.ID, actionFor(item.ID), "tariff", saved.ID, ip)
+	return saved, nil
+}
+
+func (c *Catalog) DeleteTariff(ctx context.Context, actor domain.User, id, ip string) error {
+	return c.delete(ctx, actor, id, ip, "tariff", c.repository.DeleteTariff)
+}
+
+func (c *Catalog) delete(
+	ctx context.Context,
+	actor domain.User,
+	id, ip, entity string,
+	remove func(context.Context, string) error,
+) error {
+	if !actor.Role.CanEdit() {
+		return domain.ErrForbidden
+	}
+	if err := remove(ctx, id); err != nil {
+		return err
+	}
+	c.record(ctx, actor.ID, "delete", entity, id, ip)
+	return nil
+}
+
+func (c *Catalog) record(ctx context.Context, actorID, action, entity, id, ip string) {
+	_ = c.audit.AppendAudit(ctx, domain.AuditEntry{
+		ActorID: actorID, Action: action, Entity: entity, EntityID: id,
+		IP: ip, CreatedAt: c.clock.Now(),
+	})
+}
+
+func actionFor(id string) string {
+	if id == "" {
+		return "create"
+	}
+	return "update"
+}
+
+func safeCatalogURL(value string) bool {
+	parsed, err := url.Parse(value)
+	if err != nil {
+		return false
+	}
+	if !parsed.IsAbs() {
+		return parsed.Host == "" && strings.HasPrefix(parsed.Path, "/") &&
+			!strings.HasPrefix(parsed.Path, "//")
+	}
+	return parsed.User == nil && parsed.Scheme == "https"
+}

@@ -1,0 +1,26 @@
+{{define "content"}}
+<section class="page-hero page-hero-article">
+  <div class="container narrow">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
+      <a href="/news">Новости</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
+      <span>Публикация</span>
+    </nav>
+    {{if .NewsItem.CategoryName}}<span class="tag">{{.NewsItem.CategoryName}}</span>{{end}}
+    <h1>{{.NewsItem.Title}}</h1>
+    <time datetime="{{.NewsItem.PublishedAt.Format "2006-01-02"}}">{{date .NewsItem.PublishedAt}}</time>
+  </div>
+</section>
+<section class="section">
+  <div class="container narrow">
+    {{if .NewsItem.Excerpt}}<p class="article-lead">{{.NewsItem.Excerpt}}</p>{{end}}
+    <article class="prose">{{safeHTML .NewsItem.BodyHTML}}</article>
+    <div class="article-footer">
+      <a class="button button-outline" href="/news">
+        <svg class="icon-back" aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+        Все новости
+      </a>
+    </div>
+  </div>
+</section>
+{{end}}

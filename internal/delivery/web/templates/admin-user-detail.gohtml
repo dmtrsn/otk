@@ -1,0 +1,238 @@
+{{define "content"}}
+<section class="admin-shell">
+  {{template "admin-heading" .}}
+
+  <div class="container admin-layout">
+    {{template "admin-nav" .}}
+
+    <div class="admin-content">
+      {{$base := printf "/admin/users/%s" .AdminUser.User.ID}}
+      {{$u := .AdminUser}}
+      <section class="admin-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="admin-back"><a href="/admin/users">← К списку пользователей</a></p>
+            <h2>{{$u.User.Login}}</h2>
+            <p>{{$u.User.Email}} · {{roleLabel $u.User.Role}} · зарегистрирован {{date $u.User.CreatedAt}}</p>
+          </div>
+          <div class="user-detail-actions">
+            {{if $u.User.Active}}<span class="pill success">Активен</span>{{else}}<span class="pill danger">Отключён</span>{{end}}
+            {{if ne $u.User.ID .User.ID}}
+            <form method="post" action="/admin/users/{{$u.User.ID}}/active">
+              <input type="hidden" name="_csrf" value="{{.CSRF}}">
+              <input type="hidden" name="return_to" value="/admin/users/{{$u.User.ID}}">
+              <input type="hidden" name="active" value="{{if $u.User.Active}}false{{else}}true{{end}}">
+              <button class="button button-small button-ghost" type="submit">{{if $u.User.Active}}Отключить{{else}}Включить{{end}}</button>
+            </form>
+            {{end}}
+          </div>
+        </div>
+
+        <div class="user-analytics-stats">
+          <div><strong>{{$u.Summary.TotalActions}}</strong><small>Действий в журнале</small></div>
+          <div><strong>{{$u.Summary.LoginCount}}</strong><small>Входов</small></div>
+          <div><strong>{{len $u.Cards}}</strong><small>Карт</small></div>
+          <div><strong>{{$u.PaymentCount}}</strong><small>Пополнений</small></div>
+          <div><strong>{{money $u.PaidTotal}}</strong><small>Пополнено</small></div>
+          <div><strong>{{$u.TripCount}}</strong><small>Поездок</small></div>
+          <div><strong>{{money $u.SpentTotal}}</strong><small>Потрачено</small></div>
+          <div>
+            <strong>{{if not $u.Summary.LastLoginAt.IsZero}}{{datetime $u.Summary.LastLoginAt}}{{else}}—{{end}}</strong>
+            <small>Последний вход</small>
+          </div>
+        </div>
+      </section>
+
+      {{if $u.Cards}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Транспортные карты</h2><p>Карты, привязанные к учётной записи. Баланс обновлён из транспортного шлюза.</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Карта</th><th>Город</th><th>Баланс</th><th>Синхронизация</th><th>Добавлена</th></tr></thead>
+            <tbody>
+              {{range $u.Cards}}
+              <tr>
+                <td><strong>{{.Name}}</strong><small>{{.MaskedNumber}}</small></td>
+                <td>{{.City}}</td>
+                <td>{{money .BalanceKopeks}}</td>
+                <td>{{if not .LastSyncedAt.IsZero}}{{datetime .LastSyncedAt}}{{else}}—{{end}}</td>
+                <td>{{datetime .CreatedAt}}</td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      <section class="admin-panel" id="transactions">
+        <div class="panel-heading">
+          <div>
+            <h2>Покупки и траты</h2>
+            <p>
+              {{if $u.TxTotal}}Найдено {{$u.TxTotal}}, страница {{$u.TxPage}} из {{$u.TxTotalPages}}.{{else}}Пополнения и списания по картам.{{end}}
+              {{if $u.TxKind}} · {{if eq $u.TxKind "topup"}}пополнения{{else}}поездки{{end}}{{end}}
+            </p>
+          </div>
+          {{if or $u.PaymentCount $u.TripCount}}
+          <div class="audit-sort">
+            {{if eq $u.TxOrder "asc"}}
+            <a class="button button-small button-ghost" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" $u.TxKind "card" $u.TxCardID "tx_order" "desc" "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">Сначала новые</a>
+            {{else}}
+            <a class="button button-small button-ghost" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" $u.TxKind "card" $u.TxCardID "tx_order" "asc" "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">Сначала старые</a>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+
+        <form class="tx-search" method="get" action="{{$base}}#transactions">
+          {{if $u.AuditAction}}<input type="hidden" name="action" value="{{$u.AuditAction}}">{{end}}
+          {{if and $u.AuditOrder (ne $u.AuditOrder "desc")}}<input type="hidden" name="order" value="{{$u.AuditOrder}}">{{end}}
+          {{if $u.TxKind}}<input type="hidden" name="kind" value="{{$u.TxKind}}">{{end}}
+          {{if $u.TxCardID}}<input type="hidden" name="card" value="{{$u.TxCardID}}">{{end}}
+          {{if and $u.TxOrder (ne $u.TxOrder "desc")}}<input type="hidden" name="tx_order" value="{{$u.TxOrder}}">{{end}}
+          <label>ID операции
+            <input type="search" name="tx_id" value="{{$u.TxID}}" placeholder="payment / trip id" autocomplete="off">
+          </label>
+          <label>С даты
+            <input type="date" name="from" value="{{$u.TxFrom}}">
+          </label>
+          <label>По дату
+            <input type="date" name="to" value="{{$u.TxTo}}">
+          </label>
+          <div class="tx-search-actions">
+            <button class="button button-small" type="submit">Найти</button>
+            {{if or $u.TxID $u.TxFrom $u.TxTo}}
+            <a class="button button-small button-ghost" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder}}#transactions">Сбросить</a>
+            {{end}}
+          </div>
+        </form>
+
+        {{if or $u.Cards $u.PaymentCount}}
+        <nav class="filter-pills audit-filters" aria-label="Тип операции">
+          <a class="{{if not $u.TxKind}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">Все</a>
+          <a class="{{if eq $u.TxKind "topup"}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" "topup" "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">Пополнения</a>
+          <a class="{{if eq $u.TxKind "trip"}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" "trip" "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">Поездки</a>
+        </nav>
+        {{if $u.Cards}}
+        <nav class="filter-pills audit-filters" aria-label="Карта">
+          <a class="{{if not $u.TxCardID}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" $u.TxKind "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">Все карты</a>
+          {{range $u.Cards}}
+          <a class="{{if eq $u.TxCardID .ID}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" $u.TxKind "card" .ID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo}}#transactions">{{if .Name}}{{.Name}}{{else}}Карта{{end}} · {{.MaskedNumber}}</a>
+          {{end}}
+        </nav>
+        {{end}}
+        {{end}}
+
+        {{if $u.Transactions}}
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Карта</th>
+                <th>Описание</th>
+                <th>Сумма</th>
+                <th>Статус / ID</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{range $u.Transactions}}
+              <tr>
+                <td>{{datetime .OccurredAt}}</td>
+                <td>
+                  {{if eq .Kind "topup"}}<span class="tx-kind tx-kind-in">Пополнение</span>
+                  {{else}}<span class="tx-kind tx-kind-out">Поездка</span>{{end}}
+                </td>
+                <td>
+                  {{if .CardMask}}
+                  <strong>{{if .CardName}}{{.CardName}}{{else}}Карта{{end}}</strong>
+                  <small>{{.CardMask}}</small>
+                  {{else}}—{{end}}
+                </td>
+                <td>
+                  <strong>{{.Title}}</strong>
+                  {{if .Detail}}<small>{{.Detail}}</small>{{end}}
+                </td>
+                <td>
+                  {{if eq .Kind "topup"}}<strong class="tx-amount-in">+{{money .AmountKopeks}}</strong>
+                  {{else}}<strong class="tx-amount-out">−{{money .AmountKopeks}}</strong>{{end}}
+                </td>
+                <td>
+                  {{if eq .Kind "topup"}}
+                  <span class="status {{statusClass .Status}}">{{statusLabel .Status}}</span>
+                  {{end}}
+                  {{if .ID}}<code class="tx-id">{{.ID}}</code>{{end}}
+                </td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{if gt $u.TxTotalPages 1}}
+        <nav class="pagination" aria-label="Страницы операций">
+          {{range seq 1 $u.TxTotalPages}}
+          <a class="{{if eq . $u.TxPage}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" $u.AuditPage "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo "tx_page" .}}#transactions" {{if eq . $u.TxPage}}aria-current="page"{{end}}>{{.}}</a>
+          {{end}}
+        </nav>
+        {{end}}
+        {{else}}
+          {{if or $u.TxKind $u.TxCardID $u.TxID $u.TxFrom $u.TxTo}}
+            {{template "empty" "Нет операций по выбранному фильтру."}}
+          {{else}}
+            {{template "empty" "Пока нет пополнений и поездок."}}
+          {{end}}
+        {{end}}
+      </section>
+
+      <section class="admin-panel" id="audit">
+        <div class="panel-heading">
+          <div>
+            <h2>Журнал действий</h2>
+            <p>
+              {{if $u.AuditTotal}}Всего {{$u.AuditTotal}}{{if $u.AuditAction}} · «{{auditActionLabel $u.AuditAction}}»{{end}}, страница {{$u.AuditPage}} из {{$u.AuditTotalPages}}.{{else}}События пользователя.{{end}}
+            </p>
+          </div>
+          {{if $u.AuditEntries}}
+          <div class="audit-sort">
+            {{if eq $u.AuditOrder "asc"}}
+            <a class="button button-small button-ghost" href="{{query $base "action" $u.AuditAction "order" "desc" "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo "tx_page" $u.TxPage}}#audit">Сначала новые</a>
+            {{else}}
+            <a class="button button-small button-ghost" href="{{query $base "action" $u.AuditAction "order" "asc" "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo "tx_page" $u.TxPage}}#audit">Сначала старые</a>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+        {{if $u.AuditActions}}
+        <nav class="filter-pills audit-filters" aria-label="Фильтр по действиям">
+          <a class="{{if not $u.AuditAction}}active{{end}}" href="{{query $base "order" $u.AuditOrder "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo "tx_page" $u.TxPage}}#audit">Все</a>
+          {{range $u.AuditActions}}
+          <a class="{{if eq $u.AuditAction .}}active{{end}}" href="{{query $base "action" . "order" $u.AuditOrder "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo "tx_page" $u.TxPage}}#audit">{{auditActionLabel .}}</a>
+          {{end}}
+        </nav>
+        {{end}}
+        <div class="audit-list">
+          {{range $u.AuditEntries}}
+          <div>
+            <span class="audit-dot"></span>
+            <p>
+              <strong>{{auditActionLabel .Action}}</strong> · {{auditEntityLabel .Entity}}{{if .EntityID}} <code>{{.EntityID}}</code>{{end}}
+              {{if auditMeta .Metadata}}<span class="audit-meta">{{auditMeta .Metadata}}</span>{{end}}
+              <small>{{datetime .CreatedAt}}{{if .IP}} · {{.IP}}{{end}}</small>
+            </p>
+          </div>
+          {{else}}{{if $u.AuditAction}}{{template "empty" "Нет записей по выбранному фильтру."}}{{else}}{{template "empty" "У пользователя пока нет записей в журнале."}}{{end}}{{end}}
+        </div>
+        {{if gt $u.AuditTotalPages 1}}
+        <nav class="pagination" aria-label="Страницы журнала">
+          {{range seq 1 $u.AuditTotalPages}}
+          <a class="{{if eq . $u.AuditPage}}active{{end}}" href="{{query $base "action" $u.AuditAction "order" $u.AuditOrder "audit_page" . "kind" $u.TxKind "card" $u.TxCardID "tx_order" $u.TxOrder "tx_id" $u.TxID "from" $u.TxFrom "to" $u.TxTo "tx_page" $u.TxPage}}#audit" {{if eq . $u.AuditPage}}aria-current="page"{{end}}>{{.}}</a>
+          {{end}}
+        </nav>
+        {{end}}
+      </section>
+    </div>
+  </div>
+</section>
+{{end}}

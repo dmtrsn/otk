@@ -1,0 +1,161 @@
+{{define "content"}}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Транспортная система региона</span>
+      <h1>{{.Home.Page.Lead}}</h1>
+      <p>Пополняйте транспортную карту, проверяйте поездки и находите актуальную информацию без очередей.</p>
+      <div class="hero-actions">
+        {{if .User}}
+          <a class="button" href="/account">Перейти к моим картам</a>
+        {{else}}
+          <a class="button" href="/register">Создать личный кабинет</a>
+        {{end}}
+        <a class="button button-ghost" href="/cards">Выбрать карту
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+        </a>
+      </div>
+      <div class="hero-note">
+        <svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>
+        <span>Платежи проходят на защищённой странице банка</span>
+      </div>
+    </div>
+    <div class="hero-visual" aria-label="Транспортная карта ОТК">
+      <div class="route-line route-line-one"></div>
+      <div class="route-line route-line-two"></div>
+      <div class="transport-card">
+        <div class="transport-card-top">
+          <span class="mini-logo">ОТК</span>
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#contactless"></use></svg>
+        </div>
+        <div>
+          <small>Транспортная карта</small>
+          <strong>•••• &nbsp; •••• &nbsp; 4382</strong>
+        </div>
+        <div class="transport-card-bottom">
+          <span>Самарская область</span>
+          <span>Единый билет</span>
+        </div>
+      </div>
+      <div class="balance-chip">
+        <span class="chip-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#wallet"></use></svg></span>
+        <span><small>Баланс карты</small><strong>1 240 ₽</strong></span>
+      </div>
+      <div class="bus-chip">
+        <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quick-section">
+  <div class="container quick-grid">
+    <a class="quick-card" href="/account">
+      <span class="quick-icon blue"><svg aria-hidden="true"><use href="/static/img/icons.svg#wallet"></use></svg></span>
+      <span><strong>Пополнить карту</strong><small>Онлайн без комиссии сервиса</small></span>
+      <svg class="quick-arrow" aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+    </a>
+    <a class="quick-card" href="/account">
+      <span class="quick-icon green"><svg aria-hidden="true"><use href="/static/img/icons.svg#history"></use></svg></span>
+      <span><strong>История поездок</strong><small>Маршруты и списания</small></span>
+      <svg class="quick-arrow" aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+    </a>
+    <a class="quick-card" href="/tariffs">
+      <span class="quick-icon violet"><svg aria-hidden="true"><use href="/static/img/icons.svg#ticket"></use></svg></span>
+      <span><strong>Подобрать тариф</strong><small>Для ежедневных поездок</small></span>
+      <svg class="quick-arrow" aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+    </a>
+    <a class="quick-card" href="/fiscalization">
+      <span class="quick-icon orange"><svg aria-hidden="true"><use href="/static/img/icons.svg#receipt"></use></svg></span>
+      <span><strong>Получить чек</strong><small>По билету или платежу</small></span>
+      <svg class="quick-arrow" aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">Карты ОТК</span><h2>Для ваших ежедневных маршрутов</h2></div>
+      <a class="text-link" href="/cards">Все виды карт <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+    </div>
+    <div class="product-grid">
+      {{range .Home.CardProducts}}
+      <article class="product-card accent-{{accent .Accent}}">
+        <div class="product-illustration">
+          <span class="product-card-mini"><b>ОТК</b><small>{{.City}}</small></span>
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
+        </div>
+        <span class="product-audience">{{.Audience}}</span>
+        <h3>{{.Name}}</h3>
+        <p>{{.Description}}</p>
+        <a href="/cards?city={{.City}}">Подробнее <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+      </article>
+      {{end}}
+    </div>
+  </div>
+</section>
+
+<section class="stats-section">
+  <div class="container stats-grid">
+    <div><strong>6</strong><span>городов региона</span></div>
+    <div><strong>4</strong><span>офиса обслуживания</span></div>
+    <div><strong>24/7</strong><span>онлайн-пополнение</span></div>
+    <div><strong>TLS</strong><span>защищённые платежи</span></div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">Актуально</span><h2>Новости</h2></div>
+      <a class="text-link" href="/news">Все новости <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+    </div>
+    <div class="news-grid">
+      {{range .Home.News}}
+      <article class="news-card">
+        <div class="news-card-visual">
+          <span>{{if .CategoryName}}{{.CategoryName}}{{else}}ОТК{{end}}</span>
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
+        </div>
+        <div class="news-card-body">
+          <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{date .PublishedAt}}</time>
+          <h3><a href="/news/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a></h3>
+          <p>{{.Excerpt}}</p>
+          <a class="text-link" href="/news/{{.Slug}}" target="_blank" rel="noopener">Читать <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+        </div>
+      </article>
+      {{else}}
+        {{template "empty" "Новости скоро появятся."}}
+      {{end}}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container faq-layout">
+    <div class="faq-intro">
+      <span class="eyebrow">Помощь</span>
+      <h2>Ответы на частые вопросы</h2>
+      <p>Собрали важное о пополнении, балансе и использовании транспортных карт.</p>
+      <a class="button button-outline" href="/faq">Все вопросы</a>
+    </div>
+    <div class="accordion" data-accordion>
+      {{range .Home.FAQs}}
+      <details>
+        <summary>{{.Question}}<svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg></summary>
+        <p>{{.Answer}}</p>
+      </details>
+      {{end}}
+    </div>
+  </div>
+</section>
+
+<section class="support-strip">
+  <div class="container support-strip-inner">
+    <div class="support-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg></div>
+    <div><span class="eyebrow">Нужна помощь?</span><h2>Напишите службе поддержки</h2><p>Специалисты ОТК ответят на вопрос по карте, поездке или платежу.</p></div>
+    <a class="button button-light" href="/contacts#feedback">Отправить обращение</a>
+  </div>
+</section>
+{{end}}

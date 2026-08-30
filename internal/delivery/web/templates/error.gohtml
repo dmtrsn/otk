@@ -1,0 +1,12 @@
+{{define "content"}}
+<section class="error-section">
+  <div class="container error-card">
+    <div class="error-code">{{.Status}}</div>
+    <div class="error-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg></div>
+    <h1>{{.Title}}</h1>
+    <p>{{.Message}}</p>
+    <div class="error-actions"><a class="button" href="/">На главную</a><a class="button button-outline" href="/contacts">Связаться с поддержкой</a></div>
+    {{if .RequestID}}<small>Код запроса: {{.RequestID}}</small>{{end}}
+  </div>
+</section>
+{{end}}

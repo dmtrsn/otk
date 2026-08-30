@@ -1,0 +1,26 @@
+{{define "content"}}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg><span>{{.Page.Title}}</span>
+    </nav>
+    <h1>{{.Page.Title}}</h1>
+    {{if .Page.Lead}}<p>{{.Page.Lead}}</p>{{end}}
+  </div>
+</section>
+<section class="section">
+  <div class="container article-layout">
+    <article class="prose">
+      {{safeHTML .Page.BodyHTML}}
+    </article>
+    <aside class="article-aside">
+      <div class="help-card">
+        <span class="help-card-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg></span>
+        <h2>Остались вопросы?</h2>
+        <p>Напишите нам или позвоните на горячую линию.</p>
+        <a class="button button-outline button-full" href="/contacts">Связаться</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{{end}}

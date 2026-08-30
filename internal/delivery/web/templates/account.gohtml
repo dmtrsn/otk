@@ -1,0 +1,149 @@
+{{define "content"}}
+<section class="account-hero">
+  <div class="container account-heading">
+    <div>
+      <span class="eyebrow">Личный кабинет</span>
+      <h1>Здравствуйте, {{.User.Login}}</h1>
+      <p>Управляйте транспортными картами и контролируйте пополнения.</p>
+    </div>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <button class="button button-outline button-small" type="submit">
+        <svg aria-hidden="true"><use href="/static/img/icons.svg#logout"></use></svg>Выйти
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="section account-section">
+  <div class="container account-grid">
+    <div class="account-main">
+      <div class="section-heading compact">
+        <div><h2>Мои карты</h2><p>{{len .Account.Cards}} добавлено</p></div>
+        <button class="button button-small" type="button" data-dialog-open="add-card">
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить карту
+        </button>
+      </div>
+
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <div class="account-card-list">
+        {{range .Account.Cards}}
+        <article class="account-card">
+          <div class="account-card-visual">
+            <div class="account-card-brand"><span>ОТК</span><svg aria-hidden="true"><use href="/static/img/icons.svg#contactless"></use></svg></div>
+            <small>{{.City}}</small>
+            <strong>{{.MaskedNumber}}</strong>
+            <span>{{.Name}}</span>
+          </div>
+          <div class="account-card-info">
+            <div class="balance-row">
+              <div><small>Доступный баланс</small><strong>{{money .BalanceKopeks}}</strong><span>Обновлено: {{datetime .LastSyncedAt}}</span></div>
+              <span class="balance-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#wallet"></use></svg></span>
+            </div>
+            <form class="topup-form" method="post" action="/account/cards/{{.ID}}/top-up">
+              <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+              <label>Сумма пополнения, ₽
+                <span class="amount-input"><input name="amount" value="{{index $.Form "amount"}}" inputmode="decimal" placeholder="500" required><b>₽</b></span>
+                {{template "form-error" (index $.Errors "amount")}}
+              </label>
+              <button class="button" type="submit">Пополнить</button>
+            </form>
+            <div class="card-controls">
+              <details class="trip-details">
+                <summary>Последние поездки <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg></summary>
+                {{$trips := index $.Account.Trips .ID}}
+                {{if $trips}}
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Дата</th><th>Маршрут</th><th>Транспорт</th><th>Списание</th></tr></thead>
+                    <tbody>
+                      {{range $trips}}<tr><td>{{datetime .OccurredAt}}</td><td>{{.Route}}</td><td>{{.Vehicle}}</td><td>{{money .AmountKopeks}}</td></tr>{{end}}
+                    </tbody>
+                  </table>
+                </div>
+                {{else}}<p class="muted">За последний месяц поездок не найдено.</p>{{end}}
+              </details>
+              <form method="post" action="/account/cards/{{.ID}}/delete" data-confirm="Удалить карту из личного кабинета?">
+                <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+                <button class="link-danger" type="submit"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg>Удалить</button>
+              </form>
+            </div>
+          </div>
+        </article>
+        {{else}}
+        <div class="empty-state empty-state-large">
+          <span><svg aria-hidden="true"><use href="/static/img/icons.svg#card"></use></svg></span>
+          <h2>Добавьте первую карту</h2>
+          <p>После добавления появятся баланс, история поездок и онлайн-пополнение.</p>
+          <button class="button" type="button" data-dialog-open="add-card">Добавить карту</button>
+        </div>
+        {{end}}
+      </div>
+
+      <section class="account-payments">
+        <div class="section-heading compact"><div><h2>История пополнений</h2><p>Последние операции</p></div></div>
+        {{if .Account.Payments}}
+        <div class="table-wrap panel-table">
+          <table>
+            <thead><tr><th>Дата</th><th>Карта</th><th>Сумма</th><th>Статус</th><th>Операция</th></tr></thead>
+            <tbody>
+              {{range .Account.Payments}}{{$payment := .}}
+              <tr>
+                <td>{{datetime .CreatedAt}}</td>
+                <td>
+                  {{range $.Account.Cards}}{{if eq .ID $payment.CardID}}{{.MaskedNumber}}{{end}}{{end}}
+                  <span class="muted">Карта</span>
+                </td>
+                <td><strong>{{money .AmountKopeks}}</strong></td>
+                <td><span class="status {{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+                <td class="operation-id">{{.ID}}</td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}
+          {{template "empty" "Пополнений пока не было."}}
+        {{end}}
+      </section>
+    </div>
+
+    <aside class="account-aside">
+      <div class="help-card">
+        <span class="help-card-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg></span>
+        <h2>Нужна помощь?</h2>
+        <p>Ответы по карте и платежам доступны в разделе поддержки.</p>
+        <a class="button button-outline button-full" href="/faq">Частые вопросы</a>
+      </div>
+      <nav class="aside-links" aria-label="Полезные ссылки">
+        <a href="/tariffs"><svg aria-hidden="true"><use href="/static/img/icons.svg#ticket"></use></svg><span><strong>Тарифы</strong><small>Стоимость поездок</small></span><svg><use href="/static/img/icons.svg#arrow"></use></svg></a>
+        <a href="/contacts"><svg aria-hidden="true"><use href="/static/img/icons.svg#pin"></use></svg><span><strong>Пункты обслуживания</strong><small>Адреса и режим работы</small></span><svg><use href="/static/img/icons.svg#arrow"></use></svg></a>
+        <a href="/fiscalization"><svg aria-hidden="true"><use href="/static/img/icons.svg#receipt"></use></svg><span><strong>Получить чек</strong><small>Фискализация QR</small></span><svg><use href="/static/img/icons.svg#arrow"></use></svg></a>
+      </nav>
+    </aside>
+  </div>
+</section>
+
+<dialog class="dialog" id="add-card" data-dialog>
+  <div class="dialog-header"><div><span class="eyebrow">Личный кабинет</span><h2>Добавить карту</h2></div><button type="button" data-dialog-close aria-label="Закрыть">×</button></div>
+  <form method="post" action="/account/cards" novalidate>
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <label>Название карты
+      <input name="name" value="{{index .Form "name"}}" maxlength="120" placeholder="Например, Моя карта">
+      {{template "form-error" (index .Errors "name")}}
+    </label>
+    <label>Номер транспортной карты
+      <input name="number" value="{{index .Form "number"}}" inputmode="numeric" maxlength="32" placeholder="Введите номер с карты" required>
+      <small>Можно вводить с пробелами или дефисами</small>
+      {{template "form-error" (index .Errors "number")}}
+    </label>
+    <label>Город
+      <select name="city">
+        {{range .Cities}}<option value="{{.}}" {{if eq (index $.Form "city") .}}selected{{end}}>{{.}}</option>{{end}}
+      </select>
+    </label>
+    <div class="dialog-actions"><button class="button button-ghost" type="button" data-dialog-close>Отмена</button><button class="button" type="submit">Добавить</button></div>
+  </form>
+</dialog>
+{{if index .Errors "number"}}<span data-open-dialog="add-card" hidden></span>{{end}}
+{{end}}

@@ -1,0 +1,86 @@
+{{define "content"}}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg><span>{{.Page.Title}}</span>
+    </nav>
+    <h1>{{.Page.Title}}</h1>
+    <p>{{.Page.Lead}}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="contact-summary">
+      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg></span><small>Горячая линия</small><a href="tel:+79297076138">8 929 707-61-38</a></div>
+      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#mail"></use></svg></span><small>Электронная почта</small><a href="mailto:info@s-otk.ru">info@s-otk.ru</a></div>
+      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#clock"></use></svg></span><small>Поддержка</small><strong>Ежедневно 08:00–20:00</strong></div>
+    </div>
+
+    <div class="section-heading office-heading"><div><span class="eyebrow">Пункты обслуживания</span><h2>Офисы ОТК</h2></div></div>
+    <div class="offices-layout">
+      <div class="office-list">
+        {{range .Offices}}
+        <article class="office-card">
+          <span class="tag">{{.City}}</span>
+          <h3>{{.Name}}</h3>
+          <p><svg aria-hidden="true"><use href="/static/img/icons.svg#pin"></use></svg>{{.Address}}</p>
+          <p><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg><a href="tel:{{.Phone}}">{{.Phone}}</a></p>
+          <p><svg aria-hidden="true"><use href="/static/img/icons.svg#clock"></use></svg>{{.WorkingTime}}</p>
+          <a class="text-link" href="https://yandex.ru/maps/?text={{.Address}}" target="_blank" rel="noopener">Показать на карте <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+        </article>
+        {{end}}
+      </div>
+      <div class="map-frame">
+        <iframe src="https://yandex.ru/map-widget/v1/?ll=50.100193%2C53.195878&z=11&mode=search&text=%D0%9E%D0%A2%D0%9A%20%D0%A1%D0%B0%D0%BC%D0%B0%D1%80%D0%B0" title="Офисы ОТК на карте" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="feedback">
+  <div class="container feedback-layout">
+    <div>
+      <span class="eyebrow">Обратная связь</span>
+      <h2>Отправить обращение</h2>
+      <p>Укажите действующий адрес электронной почты. На него придёт подтверждение и ответ специалиста.</p>
+      <div class="privacy-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg><span>Данные используются только для обработки обращения.</span></div>
+    </div>
+    <form class="form-card" method="post" action="/contacts" novalidate>
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <div class="form-row">
+        <label>Имя
+          <input name="name" value="{{index $.Form "name"}}" maxlength="160" autocomplete="name" required>
+          {{template "form-error" (index $.Errors "name")}}
+        </label>
+        <label>Телефон
+          <input name="phone" value="{{index $.Form "phone"}}" maxlength="80" autocomplete="tel" inputmode="tel">
+          {{template "form-error" (index $.Errors "phone")}}
+        </label>
+      </div>
+      <label>Электронная почта
+        <input type="email" name="email" value="{{index .Form "email"}}" maxlength="254" autocomplete="email" required>
+        {{template "form-error" (index .Errors "email")}}
+      </label>
+      <label>Тема
+        <select name="topic" required>
+          <option value="">Выберите тему</option>
+          {{range $topic := (seq 1 4)}}
+            {{if eq $topic 1}}<option {{if eq (index $.Form "topic") "Транспортная карта"}}selected{{end}}>Транспортная карта</option>{{end}}
+            {{if eq $topic 2}}<option {{if eq (index $.Form "topic") "Платёж или пополнение"}}selected{{end}}>Платёж или пополнение</option>{{end}}
+            {{if eq $topic 3}}<option {{if eq (index $.Form "topic") "Поездка"}}selected{{end}}>Поездка</option>{{end}}
+            {{if eq $topic 4}}<option {{if eq (index $.Form "topic") "Другое"}}selected{{end}}>Другое</option>{{end}}
+          {{end}}
+        </select>
+        {{template "form-error" (index .Errors "topic")}}
+      </label>
+      <label>Сообщение
+        <textarea name="message" rows="6" maxlength="5000" required>{{index .Form "message"}}</textarea>
+        {{template "form-error" (index .Errors "message")}}
+      </label>
+      <label class="check-row"><input type="checkbox" name="consent" value="yes" required><span>Согласен с <a href="/privacy" target="_blank">политикой обработки персональных данных</a>{{with index $.Errors "consent"}}<span class="field-error">{{.}}</span>{{end}}</span></label>
+      <button class="button" type="submit">Отправить обращение</button>
+    </form>
+  </div>
+</section>
+{{end}}

@@ -1,0 +1,71 @@
+{{define "content"}}
+<section class="auth-section">
+  <div class="container auth-layout">
+    <div class="auth-aside">
+      <span class="eyebrow">Личный кабинет пассажира</span>
+      {{if eq .AuthMode "register"}}
+        <h1>Ваша транспортная карта всегда под рукой</h1>
+        <p>Создайте учётную запись, добавьте карту и управляйте поездками онлайн.</p>
+      {{else}}
+        <h1>С возвращением</h1>
+        <p>Войдите, чтобы проверить баланс, историю поездок и пополнить карту.</p>
+      {{end}}
+      <ul class="benefit-list">
+        <li><svg aria-hidden="true"><use href="/static/img/icons.svg#check"></use></svg>Защищённое хранение номера карты</li>
+        <li><svg aria-hidden="true"><use href="/static/img/icons.svg#check"></use></svg>История поездок за последний месяц</li>
+        <li><svg aria-hidden="true"><use href="/static/img/icons.svg#check"></use></svg>Пополнение через платёжный шлюз Сбера</li>
+      </ul>
+      <div class="auth-card-art" aria-hidden="true"><span>ОТК</span><svg><use href="/static/img/icons.svg#contactless"></use></svg></div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-tabs">
+        <a class="{{if eq .AuthMode "login"}}active{{end}}" href="/login">Вход</a>
+        <a class="{{if eq .AuthMode "register"}}active{{end}}" href="/register">Регистрация</a>
+      </div>
+      {{if eq .AuthMode "register"}}
+      <form method="post" action="/register" novalidate>
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+        <label>Логин
+          <input name="login" value="{{index .Form "login"}}" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
+          <small>Латинские буквы, цифры и символы . _ -</small>
+          {{template "form-error" (index .Errors "login")}}
+        </label>
+        <label>Электронная почта
+          <input type="email" name="email" value="{{index .Form "email"}}" maxlength="254" autocomplete="email" required>
+          {{template "form-error" (index .Errors "email")}}
+        </label>
+        <label>Пароль
+          <span class="password-wrap">
+            <input type="password" name="password" minlength="8" autocomplete="new-password" required data-password>
+            <button type="button" data-password-toggle aria-label="Показать пароль"><svg aria-hidden="true"><use href="/static/img/icons.svg#eye"></use></svg></button>
+          </span>
+          <small>Не менее 8 символов, заглавная, строчная буквы и цифра</small>
+          {{template "form-error" (index .Errors "password")}}
+        </label>
+        <label class="check-row"><input type="checkbox" name="consent" value="yes" required><span>Принимаю <a href="/privacy" target="_blank">условия обработки персональных данных</a>{{with index $.Errors "consent"}}<span class="field-error">{{.}}</span>{{end}}</span></label>
+        <button class="button button-full" type="submit">Создать учётную запись</button>
+      </form>
+      {{else}}
+      <form method="post" action="/login" novalidate>
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+        <label>Логин или электронная почта
+          <input name="login" value="{{index .Form "login"}}" autocomplete="username" required autofocus>
+          {{template "form-error" (index .Errors "login")}}
+        </label>
+        <label>Пароль
+          <span class="password-wrap">
+            <input type="password" name="password" autocomplete="current-password" required data-password>
+            <button type="button" data-password-toggle aria-label="Показать пароль"><svg aria-hidden="true"><use href="/static/img/icons.svg#eye"></use></svg></button>
+          </span>
+          {{template "form-error" (index .Errors "password")}}
+        </label>
+        <button class="button button-full" type="submit">Войти</button>
+      </form>
+      <p class="auth-help">Нет учётной записи? <a href="/register">Зарегистрироваться</a></p>
+      {{end}}
+    </div>
+  </div>
+</section>
+{{end}}

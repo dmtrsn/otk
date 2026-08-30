@@ -1,0 +1,83 @@
+{{define "content"}}
+<section class="admin-editor">
+  <div class="container editor-heading">
+    <div>
+      <a class="back-link" href="/admin/pages"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку страниц</a>
+      <h1>{{if .IsNew}}Новая страница{{else}}Редактирование страницы{{end}}</h1>
+    </div>
+    {{if not .IsNew}}<a class="button button-outline button-small" href="/{{.EditPage.Slug}}" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
+  </div>
+  <form class="container editor-layout" method="post" action="/admin/pages/save">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <input type="hidden" name="id" value="{{.EditPage.ID}}">
+    <div class="editor-main">
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <div class="admin-panel editor-panel">
+        <h2>Содержимое</h2>
+        <label>Заголовок страницы
+          <input name="title" value="{{.EditPage.Title}}" maxlength="240" required autofocus>
+          {{template "form-error" (index .Errors "title")}}
+        </label>
+        <label>Краткое описание
+          <textarea name="lead" rows="3" maxlength="1000" placeholder="Отображается под заголовком">{{.EditPage.Lead}}</textarea>
+          {{template "form-error" (index .Errors "lead")}}
+        </label>
+        <div class="field-group">
+          <label id="page-body-label" for="page-body">Основной текст</label>
+          <div class="rich-editor" data-rich-editor>
+            <div class="editor-toolbar" role="toolbar" aria-label="Форматирование текста" data-editor-toolbar hidden>
+              <button type="button" data-editor-command="bold" title="Полужирный" aria-label="Полужирный"><b>Ж</b></button>
+              <button type="button" data-editor-command="italic" title="Курсив" aria-label="Курсив"><i>К</i></button>
+              <button type="button" data-editor-command="underline" title="Подчёркнутый" aria-label="Подчёркнутый"><u>Ч</u></button>
+              <button type="button" data-editor-command="formatBlock" data-editor-value="h2" title="Заголовок" aria-label="Заголовок второго уровня">H2</button>
+              <button type="button" data-editor-command="insertUnorderedList" title="Маркированный список" aria-label="Маркированный список">• список</button>
+              <button type="button" data-editor-command="insertOrderedList" title="Нумерованный список" aria-label="Нумерованный список">1. список</button>
+              <button type="button" data-editor-link title="Добавить ссылку" aria-label="Добавить ссылку">Ссылка</button>
+              <button type="button" data-editor-image title="Добавить изображение" aria-label="Добавить изображение">Изображение</button>
+              <button type="button" data-editor-command="removeFormat" title="Очистить форматирование" aria-label="Очистить форматирование">Очистить</button>
+            </div>
+            <div class="rich-editor-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="page-body-label" data-editor-surface hidden></div>
+            <textarea id="page-body" class="code-editor" name="body_html" rows="18" data-editor-source placeholder="Текст страницы">{{.EditPage.BodyHTML}}</textarea>
+          </div>
+          <small>Используйте панель форматирования. Скрипты, встроенные стили и небезопасные ссылки удаляются автоматически.</small>
+          {{template "form-error" (index .Errors "body_html")}}
+        </div>
+      </div>
+      <div class="admin-panel editor-panel">
+        <h2>Поисковые системы</h2>
+        <label>Meta title<input name="meta_title" value="{{.EditPage.MetaTitle}}" maxlength="240" placeholder="Если пусто, используется заголовок"></label>
+        <label>Meta description<textarea name="meta_description" rows="3" maxlength="320">{{.EditPage.MetaDesc}}</textarea></label>
+      </div>
+    </div>
+
+    <aside class="editor-aside">
+      <div class="admin-panel editor-panel sticky-panel">
+        <h2>Публикация</h2>
+        <label class="check-row"><input type="checkbox" name="published" {{if .EditPage.Published}}checked{{end}}><span>Страница опубликована</span></label>
+        <label class="check-row"><input type="checkbox" name="in_menu" {{if .EditPage.InMenu}}checked{{end}} {{if not .User.Role.IsAdmin}}disabled{{end}}><span>Показывать в меню</span></label>
+        <label>Адрес страницы
+          <span class="slug-input"><b>/</b><input name="slug" value="{{.EditPage.Slug}}" maxlength="120" pattern="[a-z0-9-]+" required {{if not .User.Role.IsAdmin}}readonly{{end}}></span>
+          {{template "form-error" (index .Errors "slug")}}
+        </label>
+        <label>Родительский раздел
+          <select name="parent_slug" {{if not .User.Role.IsAdmin}}disabled{{end}}>
+            <option value="">Нет — верхний уровень</option>
+            {{range .Admin.Pages}}{{if ne .ID $.EditPage.ID}}<option value="{{.Slug}}" {{if eq $.EditPage.ParentSlug .Slug}}selected{{end}}>{{.Title}}</option>{{end}}{{end}}
+          </select>
+          {{if not .User.Role.IsAdmin}}<input type="hidden" name="parent_slug" value="{{.EditPage.ParentSlug}}">{{end}}
+          {{template "form-error" (index .Errors "parent_slug")}}
+        </label>
+        <label>Порядок в меню<input type="number" name="menu_order" value="{{.EditPage.MenuOrder}}" min="0" max="10000" {{if not .User.Role.IsAdmin}}readonly{{end}}></label>
+        <button class="button button-full" type="submit">Сохранить изменения</button>
+        <a class="button button-ghost button-full" href="/admin/pages">Отмена</a>
+      </div>
+      {{if and (not .IsNew) .User.Role.IsAdmin (ne .EditPage.Slug "home")}}
+      <div class="danger-zone">
+        <h2>Удаление раздела</h2><p>Действие нельзя отменить.</p>
+        <button class="link-danger" type="submit" formaction="/admin/pages/{{.EditPage.ID}}/delete" data-confirm-button="Удалить страницу без возможности восстановления?"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg>Удалить страницу</button>
+      </div>
+      {{end}}
+    </aside>
+  </form>
+</section>
+{{end}}

@@ -1,0 +1,86 @@
+{{define "content"}}
+<section class="admin-editor">
+  <div class="container editor-heading">
+    <div>
+      <a class="back-link" href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку новостей</a>
+      <h1>{{if .IsNew}}Новая новость{{else}}Редактирование новости{{end}}</h1>
+    </div>
+    {{if not .IsNew}}<a class="button button-outline button-small" href="/news/{{.EditNews.Slug}}" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
+  </div>
+  <form class="container editor-layout" method="post" action="/admin/news/save">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <input type="hidden" name="id" value="{{.EditNews.ID}}">
+    <div class="editor-main">
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <div class="admin-panel editor-panel">
+        <h2>Публикация</h2>
+        <label>Заголовок
+          <input name="title" value="{{.EditNews.Title}}" maxlength="260" required autofocus>
+          {{template "form-error" (index .Errors "title")}}
+        </label>
+        <label>Анонс
+          <textarea name="excerpt" rows="4" maxlength="1000" required>{{.EditNews.Excerpt}}</textarea>
+          <small>Короткий текст для списка новостей и главной страницы.</small>
+          {{template "form-error" (index .Errors "excerpt")}}
+        </label>
+        <div class="field-group">
+          <label id="news-body-label" for="news-body">Полный текст</label>
+          <div class="rich-editor" data-rich-editor>
+            <div class="editor-toolbar" role="toolbar" aria-label="Форматирование текста" data-editor-toolbar hidden>
+              <button type="button" data-editor-command="bold" title="Полужирный" aria-label="Полужирный"><b>Ж</b></button>
+              <button type="button" data-editor-command="italic" title="Курсив" aria-label="Курсив"><i>К</i></button>
+              <button type="button" data-editor-command="underline" title="Подчёркнутый" aria-label="Подчёркнутый"><u>Ч</u></button>
+              <button type="button" data-editor-command="formatBlock" data-editor-value="h2" title="Заголовок" aria-label="Заголовок второго уровня">H2</button>
+              <button type="button" data-editor-command="insertUnorderedList" title="Маркированный список" aria-label="Маркированный список">• список</button>
+              <button type="button" data-editor-command="insertOrderedList" title="Нумерованный список" aria-label="Нумерованный список">1. список</button>
+              <button type="button" data-editor-link title="Добавить ссылку" aria-label="Добавить ссылку">Ссылка</button>
+              <button type="button" data-editor-image title="Добавить изображение" aria-label="Добавить изображение">Изображение</button>
+              <button type="button" data-editor-command="removeFormat" title="Очистить форматирование" aria-label="Очистить форматирование">Очистить</button>
+            </div>
+            <div class="rich-editor-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="news-body-label" data-editor-surface hidden></div>
+            <textarea id="news-body" class="code-editor" name="body_html" rows="18" data-editor-source>{{.EditNews.BodyHTML}}</textarea>
+          </div>
+          <small>Используйте панель форматирования. Небезопасный HTML удаляется автоматически.</small>
+          {{template "form-error" (index .Errors "body_html")}}
+        </div>
+      </div>
+      <div class="admin-panel editor-panel">
+        <h2>Иллюстрация</h2>
+        <label>Ссылка на изображение
+          <input name="cover_url" value="{{.EditNews.CoverURL}}" placeholder="/uploads/2026/07/example.jpg">
+          <small>Загрузите файл в разделе «Файлы» и вставьте полученную ссылку.</small>
+        </label>
+      </div>
+    </div>
+
+    <aside class="editor-aside">
+      <div class="admin-panel editor-panel sticky-panel">
+        <h2>Настройки</h2>
+        <label class="check-row"><input type="checkbox" name="published" {{if .EditNews.Published}}checked{{end}}><span>Опубликовано</span></label>
+        <label>Категория
+          <select name="category_id">
+            <option value="">Без категории</option>
+            {{range .Categories}}<option value="{{.ID}}" {{if eq $.EditNews.CategoryID .ID}}selected{{end}}>{{.Name}}</option>{{end}}
+          </select>
+        </label>
+        <label>Адрес новости
+          <span class="slug-input"><b>/news/</b><input name="slug" value="{{.EditNews.Slug}}" maxlength="160" pattern="[a-z0-9-]+" required></span>
+          {{template "form-error" (index .Errors "slug")}}
+        </label>
+        <label>Дата публикации
+          <input type="datetime-local" name="published_at" value="{{.EditNews.PublishedAt.Format "2006-01-02T15:04"}}" required>
+          {{template "form-error" (index .Errors "published_at")}}
+        </label>
+        <button class="button button-full" type="submit">Сохранить новость</button>
+        <a class="button button-ghost button-full" href="/admin/news">Отмена</a>
+      </div>
+      {{if not .IsNew}}
+      <div class="danger-zone">
+        <h2>Удаление новости</h2><p>Действие нельзя отменить.</p>
+        <button class="link-danger" type="submit" formaction="/admin/news/{{.EditNews.ID}}/delete" data-confirm-button="Удалить новость без возможности восстановления?"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg>Удалить новость</button>
+      </div>
+      {{end}}
+    </aside>
+  </form>
+</section>
+{{end}}

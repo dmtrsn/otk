@@ -1,0 +1,344 @@
+package domain
+
+import "time"
+
+type Role string
+
+const (
+	RoleUser   Role = "user"
+	RoleEditor Role = "editor"
+	RoleAdmin  Role = "admin"
+)
+
+func (r Role) CanEdit() bool {
+	return r == RoleEditor || r == RoleAdmin
+}
+
+func (r Role) IsAdmin() bool {
+	return r == RoleAdmin
+}
+
+type User struct {
+	ID           string
+	Login        string
+	Email        string
+	PasswordHash string
+	Role         Role
+	Active       bool
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+type Session struct {
+	TokenHash []byte
+	UserID    string
+	ExpiresAt time.Time
+	CreatedAt time.Time
+	IP        string
+	UserAgent string
+}
+
+type Page struct {
+	ID         string
+	Slug       string
+	Title      string
+	Lead       string
+	BodyHTML   string
+	ParentSlug string
+	InMenu     bool
+	MenuOrder  int
+	Published  bool
+	MetaTitle  string
+	MetaDesc   string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+type NewsCategory struct {
+	ID   string
+	Slug string
+	Name string
+}
+
+type NewsItem struct {
+	ID           string
+	CategoryID   string
+	CategorySlug string
+	CategoryName string
+	Slug         string
+	Title        string
+	Excerpt      string
+	BodyHTML     string
+	CoverURL     string
+	Published    bool
+	PublishedAt  time.Time
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+type FAQ struct {
+	ID        string
+	Question  string
+	Answer    string
+	SortOrder int
+	Published bool
+}
+
+type Document struct {
+	ID          string
+	Title       string
+	Description string
+	FileURL     string
+	FileType    string
+	FileSize    int64
+	SortOrder   int
+	Published   bool
+	UpdatedAt   time.Time
+}
+
+type Office struct {
+	ID          string
+	City        string
+	Name        string
+	Address     string
+	Phone       string
+	Email       string
+	WorkingTime string
+	Latitude    float64
+	Longitude   float64
+	SortOrder   int
+}
+
+type CardProduct struct {
+	ID          string
+	City        string
+	Slug        string
+	Name        string
+	Audience    string
+	Description string
+	Accent      string
+	SortOrder   int
+	Published   bool
+}
+
+type Tariff struct {
+	ID          string
+	City        string
+	Name        string
+	Description string
+	PriceKopeks int64
+	Period      string
+	SortOrder   int
+	Published   bool
+}
+
+type TransportCard struct {
+	ID                string
+	UserID            string
+	EncryptedNumber   []byte
+	NumberFingerprint []byte
+	MaskedNumber      string
+	Name              string
+	City              string
+	BalanceKopeks     int64
+	CreatedAt         time.Time
+	LastSyncedAt      time.Time
+}
+
+type Trip struct {
+	ID           string
+	CardID       string
+	Route        string
+	Vehicle      string
+	AmountKopeks int64
+	OccurredAt   time.Time
+}
+
+type PaymentStatus string
+
+const (
+	PaymentPending   PaymentStatus = "pending"
+	PaymentPaid      PaymentStatus = "paid"
+	PaymentFailed    PaymentStatus = "failed"
+	PaymentCancelled PaymentStatus = "cancelled"
+)
+
+type Payment struct {
+	ID                string
+	UserID            string
+	CardID            string
+	AmountKopeks      int64
+	Status            PaymentStatus
+	Provider          string
+	ProviderPaymentID string
+	PaymentURL        string
+	FailureReason     string
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	PaidAt            *time.Time
+}
+
+type FeedbackStatus string
+
+const (
+	FeedbackNew        FeedbackStatus = "new"
+	FeedbackInProgress FeedbackStatus = "in_progress"
+	FeedbackClosed     FeedbackStatus = "closed"
+)
+
+type Feedback struct {
+	ID              string
+	Name            string
+	Email           string
+	Phone           string
+	Topic           string
+	Message         string
+	Status          FeedbackStatus
+	AssignedToID    string
+	AssignedToLogin string
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+type FeedbackFilter struct {
+	Status     FeedbackStatus
+	AssignedTo string
+	OpenOnly   bool
+	Limit      int
+}
+
+type FeedbackCounts struct {
+	Total      int
+	New        int
+	InProgress int
+	Closed     int
+	Mine       int
+}
+
+func (c FeedbackCounts) Open() int {
+	return c.New + c.InProgress
+}
+
+type Receipt struct {
+	Number       string
+	PaymentID    string
+	TicketNumber string
+	AmountKopeks int64
+	PaidAt       time.Time
+	Description  string
+	FiscalURL    string
+}
+
+type AuditEntry struct {
+	ID         int64
+	ActorID    string
+	ActorLogin string
+	Action     string
+	Entity     string
+	EntityID   string
+	Metadata   map[string]string
+	IP         string
+	CreatedAt  time.Time
+}
+
+type UserAuditSummary struct {
+	TotalActions int
+	LoginCount   int
+	LastActionAt time.Time
+	LastLoginAt  time.Time
+}
+
+const (
+	TxKindTopUp = "topup"
+	TxKindTrip  = "trip"
+)
+
+type CardTransaction struct {
+	Kind         string
+	ID           string
+	CardID       string
+	CardMask     string
+	CardName     string
+	AmountKopeks int64
+	Status       PaymentStatus
+	Title        string
+	Detail       string
+	Provider     string
+	OccurredAt   time.Time
+}
+
+type AdminUserDetail struct {
+	User           User
+	Summary        UserAuditSummary
+	AuditEntries   []AuditEntry
+	AuditActions   []string
+	AuditAction    string
+	AuditOrder     string
+	AuditPage      int
+	AuditTotalPages int
+	AuditTotal     int
+	Cards          []TransportCard
+	Payments       []Payment
+	Transactions   []CardTransaction
+	TxKind         string
+	TxCardID       string
+	TxOrder        string
+	TxID           string
+	TxFrom         string
+	TxTo           string
+	TxPage         int
+	TxTotalPages   int
+	TxTotal        int
+	PaidTotal      int64
+	SpentTotal     int64
+	PaymentCount   int
+	TripCount      int
+}
+
+type Upload struct {
+	ID            string
+	URL           string
+	Title         string
+	Name          string
+	MIMEType      string
+	Size          int64
+	UploaderID    string
+	UploaderLogin string
+	CreatedAt     time.Time
+}
+
+type NewsPage struct {
+	Items      []NewsItem
+	Page       int
+	TotalPages int
+	Category   string
+}
+
+type HomeContent struct {
+	Page         Page
+	News         []NewsItem
+	FAQs         []FAQ
+	CardProducts []CardProduct
+}
+
+type AccountOverview struct {
+	Cards    []TransportCard
+	Trips    map[string][]Trip
+	Payments []Payment
+}
+
+type AdminOverview struct {
+	Pages          []Page
+	News           []NewsItem
+	FAQs           []FAQ
+	Documents      []Document
+	Offices        []Office
+	CardProducts   []CardProduct
+	Tariffs        []Tariff
+	Users          []User
+	Feedback       []Feedback
+	FeedbackView   string
+	FeedbackCounts FeedbackCounts
+	AuditEntries   []AuditEntry
+	Uploads        []Upload
+}

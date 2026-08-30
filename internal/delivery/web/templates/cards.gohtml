@@ -1,0 +1,53 @@
+{{define "content"}}
+<section class="page-hero page-hero-cards">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg><span>{{.Page.Title}}</span>
+    </nav>
+    <div class="page-hero-grid">
+      <div><h1>{{.Page.Title}}</h1><p>{{.Page.Lead}}</p></div>
+      <div class="cards-stack" aria-hidden="true">
+        <span class="stack-card stack-card-back"></span>
+        <span class="stack-card stack-card-front"><b>ОТК</b><svg><use href="/static/img/icons.svg#contactless"></use></svg></span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <form class="city-filter" method="get" action="/cards">
+      <label for="city">Муниципальное образование</label>
+      <div class="select-wrap">
+        <select id="city" name="city" data-auto-submit>
+          <option value="">Все города</option>
+          {{range .Cities}}<option value="{{.}}" {{if eq (index $.Form "city") .}}selected{{end}}>{{.}}</option>{{end}}
+        </select>
+        <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
+      </div>
+      <noscript><button class="button button-small" type="submit">Показать</button></noscript>
+    </form>
+    <div class="product-grid product-grid-wide">
+      {{range .Products}}
+      <article class="product-card accent-{{accent .Accent}}">
+        <div class="product-illustration">
+          <span class="product-card-mini"><b>ОТК</b><small>{{.City}}</small></span>
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
+        </div>
+        <span class="product-audience">{{.Audience}}</span>
+        <h2>{{.Name}}</h2>
+        <p>{{.Description}}</p>
+        <dl class="product-meta"><div><dt>Территория</dt><dd>{{.City}}</dd></div></dl>
+        <a class="button button-outline button-full" href="/contacts#feedback">Узнать, как получить</a>
+      </article>
+      {{else}}
+        {{template "empty" "Для выбранного города карточки пока не опубликованы."}}
+      {{end}}
+    </div>
+    <div class="info-banner">
+      <svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg>
+      <div><h2>Уже есть транспортная карта?</h2><p>Добавьте её в личный кабинет, чтобы видеть баланс, поездки и пополнять онлайн.</p></div>
+      <a class="button button-outline" href="/account">Добавить карту</a>
+    </div>
+  </div>
+</section>
+{{end}}

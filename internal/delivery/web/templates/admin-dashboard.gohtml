@@ -1,0 +1,348 @@
+{{define "content"}}
+<section class="admin-shell">
+  {{template "admin-heading" .}}
+
+  {{if eq .AdminSection "home"}}
+  <div class="container admin-stats">
+    <a href="/admin/pages"><span><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg></span><div><strong>{{len .Admin.Pages}}</strong><small>Страниц</small></div></a>
+    <a href="/admin/news"><span><svg aria-hidden="true"><use href="/static/img/icons.svg#news"></use></svg></span><div><strong>{{len .Admin.News}}</strong><small>Новостей</small></div></a>
+    <a href="/admin/feedback"><span><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg></span><div><strong>{{.Admin.FeedbackCounts.Open}}</strong><small>Открытых обращений</small></div></a>
+    {{if .User.Role.IsAdmin}}<a href="/admin/users"><span><svg aria-hidden="true"><use href="/static/img/icons.svg#users"></use></svg></span><div><strong>{{len .Admin.Users}}</strong><small>Пользователей</small></div></a>{{end}}
+  </div>
+  {{end}}
+
+  <div class="container admin-layout">
+    {{template "admin-nav" .}}
+
+    <div class="admin-content">
+      {{if eq .AdminSection "home"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Обзор</h2><p>Выберите раздел в меню слева, чтобы управлять материалами сайта.</p></div></div>
+        <div class="admin-home-links">
+          <a href="/admin/pages"><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg><span><strong>Страницы</strong><small>Содержимое и структура сайта</small></span></a>
+          <a href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#news"></use></svg><span><strong>Новости</strong><small>Публикации ленты</small></span></a>
+          <a href="/admin/catalog/faqs"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg><span><strong>FAQ</strong><small>Частые вопросы</small></span></a>
+          <a href="/admin/feedback"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg><span><strong>Обращения</strong><small>Сообщения из формы связи</small></span></a>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "pages"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Страницы сайта</h2><p>Редактор меняет содержимое, администратор — структуру.</p></div>{{if .User.Role.IsAdmin}}<a class="button button-small" href="/admin/pages/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Новая страница</a>{{end}}</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Название</th><th>Адрес</th><th>Статус</th><th>Обновлено</th><th></th></tr></thead>
+            <tbody>
+              {{range .Admin.Pages}}
+              <tr>
+                <td><strong>{{.Title}}</strong>{{if .ParentSlug}}<small>Раздел: {{.ParentSlug}}</small>{{end}}</td>
+                <td><code>/{{.Slug}}</code></td>
+                <td>{{if .Published}}<span class="status status-success">Опубликовано</span>{{else}}<span class="status status-pending">Черновик</span>{{end}}</td>
+                <td>{{date .UpdatedAt}}</td>
+                <td class="table-actions"><a class="icon-button" href="/admin/pages/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "news"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Новости</h2><p>Публикации и черновики новостной ленты.</p></div><a class="button button-small" href="/admin/news/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить новость</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Заголовок</th><th>Категория</th><th>Публикация</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              {{range .Admin.News}}
+              <tr>
+                <td><strong>{{.Title}}</strong><small>/news/{{.Slug}}</small></td>
+                <td>{{if .CategoryName}}{{.CategoryName}}{{else}}—{{end}}</td>
+                <td>{{date .PublishedAt}}</td>
+                <td>{{if .Published}}<span class="status status-success">Опубликовано</span>{{else}}<span class="status status-pending">Черновик</span>{{end}}</td>
+                <td class="table-actions"><a class="icon-button" href="/admin/news/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td>
+              </tr>
+              {{else}}<tr><td colspan="5">Новостей пока нет.</td></tr>{{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "faqs"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Частые вопросы</h2><p>Ответы на странице помощи и на главной.</p></div><a class="button button-small" href="/admin/catalog/faqs/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить вопрос</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Вопрос</th><th>Порядок</th><th>Статус</th><th></th></tr></thead>
+            <tbody>{{range .Admin.FAQs}}<tr><td><strong>{{.Question}}</strong><small>{{.Answer}}</small></td><td>{{.SortOrder}}</td><td>{{if .Published}}<span class="status status-success">Опубликован</span>{{else}}<span class="status status-pending">Черновик</span>{{end}}</td><td class="table-actions"><a class="icon-button" href="/admin/catalog/faqs/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td></tr>{{else}}<tr><td colspan="4">Вопросов пока нет.</td></tr>{{end}}</tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "documents"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Документы</h2><p>Ссылки на правила, PDF и файлы Office.</p></div><a class="button button-small" href="/admin/catalog/documents/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить документ</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Название</th><th>Формат</th><th>Ссылка</th><th>Статус</th><th></th></tr></thead>
+            <tbody>{{range .Admin.Documents}}<tr><td><strong>{{.Title}}</strong><small>{{.Description}}</small></td><td>{{.FileType}}</td><td><code>{{.FileURL}}</code></td><td>{{if .Published}}<span class="status status-success">Опубликован</span>{{else}}<span class="status status-pending">Черновик</span>{{end}}</td><td class="table-actions"><a class="icon-button" href="/admin/catalog/documents/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td></tr>{{else}}<tr><td colspan="5">Документов пока нет.</td></tr>{{end}}</tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "cards"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Виды транспортных карт</h2><p>Карточки по муниципальным образованиям.</p></div><a class="button button-small" href="/admin/catalog/cards/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить вид</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Карта</th><th>Город</th><th>Для кого</th><th>Статус</th><th></th></tr></thead>
+            <tbody>{{range .Admin.CardProducts}}<tr><td><strong>{{.Name}}</strong><small>{{.Slug}}</small></td><td>{{.City}}</td><td>{{.Audience}}</td><td>{{if .Published}}<span class="status status-success">Опубликована</span>{{else}}<span class="status status-pending">Черновик</span>{{end}}</td><td class="table-actions"><a class="icon-button" href="/admin/catalog/cards/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td></tr>{{else}}<tr><td colspan="5">Видов карт пока нет.</td></tr>{{end}}</tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "tariffs"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Тарифы</h2><p>Стоимость поездок и проездных.</p></div><a class="button button-small" href="/admin/catalog/tariffs/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить тариф</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Тариф</th><th>Город</th><th>Стоимость</th><th>Статус</th><th></th></tr></thead>
+            <tbody>{{range .Admin.Tariffs}}<tr><td><strong>{{.Name}}</strong><small>{{.Period}}</small></td><td>{{.City}}</td><td>{{money .PriceKopeks}}</td><td>{{if .Published}}<span class="status status-success">Опубликован</span>{{else}}<span class="status status-pending">Черновик</span>{{end}}</td><td class="table-actions"><a class="icon-button" href="/admin/catalog/tariffs/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td></tr>{{else}}<tr><td colspan="5">Тарифов пока нет.</td></tr>{{end}}</tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "offices"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Офисы обслуживания</h2><p>Адреса, телефоны и режим работы на странице контактов.</p></div><a class="button button-small" href="/admin/catalog/offices/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить офис</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Офис</th><th>Адрес</th><th>Телефон</th><th>Режим работы</th><th></th></tr></thead>
+            <tbody>{{range .Admin.Offices}}<tr><td><strong>{{.Name}}</strong><small>{{.City}}</small></td><td>{{.Address}}</td><td>{{.Phone}}</td><td>{{.WorkingTime}}</td><td class="table-actions"><a class="icon-button" href="/admin/catalog/offices/{{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a></td></tr>{{else}}<tr><td colspan="5">Офисов пока нет.</td></tr>{{end}}</tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "files"}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Загрузка файла</h2><p>JPG, PNG, WebP, GIF, PDF и документы Office. После загрузки скопируйте ссылку в редактор или карточку материала.</p></div></div>
+        {{if index .Form "upload"}}
+        <div class="upload-success" role="status">
+          <div class="upload-success-icon" aria-hidden="true"><svg><use href="/static/img/icons.svg#check"></use></svg></div>
+          <div class="upload-success-body">
+            <strong>Файл загружен{{if index .Form "upload_name"}}: {{index .Form "upload_name"}}{{end}}</strong>
+            <p>Ссылка готова для вставки в новости, документы и страницы.</p>
+            <div class="copy-result">
+              <label>Ссылка на файл<input readonly value="{{index .Form "upload"}}" data-copy-value></label>
+              <button class="button button-small button-outline" type="button" data-copy>Копировать</button>
+              <a class="button button-small button-ghost" href="{{index .Form "upload"}}" target="_blank" rel="noopener">Открыть</a>
+            </div>
+          </div>
+        </div>
+        {{end}}
+        <form class="upload-form" method="post" action="/admin/uploads" enctype="multipart/form-data" data-upload-form>
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <div class="upload-picker">
+            <div class="upload-zone" data-upload-zone>
+              <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx" required data-upload-input>
+              <div class="upload-zone-empty" data-upload-empty>
+                <svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>
+                <strong>Выберите файл</strong>
+              </div>
+              <div class="upload-zone-selected" data-upload-selected hidden>
+                <strong data-upload-name></strong>
+                <button class="button button-small button-ghost" type="button" data-upload-clear>Сменить</button>
+              </div>
+            </div>
+            <p class="upload-status" data-upload-status>
+              <svg aria-hidden="true" data-upload-status-icon hidden><use href="/static/img/icons.svg#document"></use></svg>
+              <span data-upload-status-text>Файл не выбран</span>
+            </p>
+          </div>
+          <label class="upload-title-field">Название в админке
+            <input name="title" maxlength="260" placeholder="Необязательно — подставится имя файла" data-upload-title autocomplete="off">
+            <small>Так файл будет отображаться в списке. На имя файла на диске не влияет.</small>
+          </label>
+          <button class="button" type="submit" data-upload-submit>Загрузить</button>
+        </form>
+      </section>
+
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Загруженные файлы</h2><p>{{if .Admin.Uploads}}Всего: {{len .Admin.Uploads}}{{else}}Пока ничего не загружено{{end}}</p></div></div>
+        {{if .Admin.Uploads}}
+        <div class="table-wrap">
+          <table class="files-table">
+            <thead><tr><th>Название</th><th>Размер</th><th>Кто загрузил</th><th>Загружен</th><th>Ссылка</th><th></th></tr></thead>
+            <tbody>
+              {{range .Admin.Uploads}}
+              <tr{{if eq .URL (index $.Form "upload")}} class="files-row-new"{{end}}>
+                <td>
+                  <div class="file-cell">
+                    {{if isImage .URL}}
+                    <a class="file-thumb" href="{{.URL}}" target="_blank" rel="noopener"><img src="{{.URL}}" alt="" loading="lazy"></a>
+                    {{else}}
+                    <span class="file-icon" aria-hidden="true"><svg><use href="/static/img/icons.svg#document"></use></svg></span>
+                    {{end}}
+                    <span>
+                      <strong>{{.Title}}</strong>
+                      <small>{{if and .Name (ne .Name .Title)}}{{.Name}} · {{end}}{{.MIMEType}}</small>
+                    </span>
+                  </div>
+                </td>
+                <td>{{fileSize .Size}}</td>
+                <td>{{if .UploaderLogin}}{{.UploaderLogin}}{{else}}—{{end}}</td>
+                <td>{{datetime .CreatedAt}}</td>
+                <td><code class="file-url">{{.URL}}</code></td>
+                <td class="table-actions">
+                  <button class="icon-button" type="button" title="Копировать ссылку" data-copy data-copy-text="{{.URL}}"><svg aria-hidden="true"><use href="/static/img/icons.svg#copy"></use></svg></button>
+                  <a class="icon-button" href="{{.URL}}" target="_blank" rel="noopener" title="Открыть"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg></a>
+                </td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}{{template "empty" "Загрузите первый файл — он появится в этом списке."}}{{end}}
+      </section>
+      {{end}}
+
+      {{if eq .AdminSection "feedback"}}
+      <section class="admin-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Обращения</h2>
+            <p>Очередь поддержки: новые, в работе и закрытые. Несколько операторов могут брать обращения себе.</p>
+          </div>
+        </div>
+
+        <div class="feedback-stats">
+          <div><strong>{{.Admin.FeedbackCounts.New}}</strong><small>Новых</small></div>
+          <div><strong>{{.Admin.FeedbackCounts.Mine}}</strong><small>Моих в работе</small></div>
+          <div><strong>{{.Admin.FeedbackCounts.InProgress}}</strong><small>Всего в работе</small></div>
+          <div><strong>{{.Admin.FeedbackCounts.Closed}}</strong><small>Закрытых</small></div>
+        </div>
+
+        <nav class="filter-pills audit-filters" aria-label="Фильтр обращений">
+          <a class="{{if eq .Admin.FeedbackView "open"}}active{{end}}" href="/admin/feedback">Открытые</a>
+          <a class="{{if eq .Admin.FeedbackView "new"}}active{{end}}" href="/admin/feedback?view=new">Новые{{if .Admin.FeedbackCounts.New}} · {{.Admin.FeedbackCounts.New}}{{end}}</a>
+          <a class="{{if eq .Admin.FeedbackView "mine"}}active{{end}}" href="/admin/feedback?view=mine">Мои в работе{{if .Admin.FeedbackCounts.Mine}} · {{.Admin.FeedbackCounts.Mine}}{{end}}</a>
+          <a class="{{if eq .Admin.FeedbackView "in_progress"}}active{{end}}" href="/admin/feedback?view=in_progress">Все в работе</a>
+          <a class="{{if eq .Admin.FeedbackView "closed"}}active{{end}}" href="/admin/feedback?view=closed">Закрытые</a>
+        </nav>
+
+        <div class="feedback-admin-list">
+          {{range .Admin.Feedback}}
+          <details class="feedback-item" {{if eq .Status "new"}}open{{end}}>
+            <summary>
+              <span>
+                <span class="feedback-summary-top">
+                  <span class="status {{feedbackClass .Status}}">{{feedbackStatus .Status}}</span>
+                  <strong>{{.Topic}}</strong>
+                </span>
+                <small>
+                  {{.Name}} · {{.Email}}
+                  {{if .AssignedToLogin}} · оператор {{.AssignedToLogin}}{{end}}
+                </small>
+              </span>
+              <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{datetime .CreatedAt}}</time>
+            </summary>
+            <div class="feedback-body">
+              <p>{{.Message}}</p>
+              {{if .Phone}}<p><strong>Телефон:</strong> {{.Phone}}</p>{{end}}
+              <p class="feedback-meta"><code>{{.ID}}</code>{{if not .UpdatedAt.IsZero}} · обновлено {{datetime .UpdatedAt}}{{end}}</p>
+              <div class="feedback-actions">
+                {{if ne .Status "closed"}}
+                  {{if ne .AssignedToID $.User.ID}}
+                  <form method="post" action="/admin/feedback/{{.ID}}/claim">
+                    <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="view" value="{{$.Admin.FeedbackView}}">
+                    <button class="button button-small" type="submit">{{if eq .AssignedToID ""}}Взять в работу{{else}}Взять себе{{end}}</button>
+                  </form>
+                  {{end}}
+                  <form method="post" action="/admin/feedback/{{.ID}}/close">
+                    <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="view" value="{{$.Admin.FeedbackView}}">
+                    <button class="button button-small button-ghost" type="submit">Закрыть</button>
+                  </form>
+                {{else}}
+                  <form method="post" action="/admin/feedback/{{.ID}}/reopen">
+                    <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="view" value="{{$.Admin.FeedbackView}}">
+                    <button class="button button-small button-ghost" type="submit">Открыть снова</button>
+                  </form>
+                {{end}}
+              </div>
+            </div>
+          </details>
+          {{else}}{{template "empty" "В этой выборке обращений нет."}}{{end}}
+        </div>
+      </section>
+      {{end}}
+
+      {{if and (eq .AdminSection "users") .User.Role.IsAdmin}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Пользователи</h2><p>Откройте пользователя, чтобы посмотреть журнал действий и аналитику.</p></div><button class="button button-small" type="button" data-dialog-open="add-user"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить сотрудника</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Пользователь</th><th>Роль</th><th>Создан</th><th>Доступ</th></tr></thead>
+            <tbody>
+              {{range .Admin.Users}}
+              <tr>
+                <td>
+                  <a class="user-link" href="/admin/users/{{.ID}}">
+                    <strong>{{.Login}}</strong><small>{{.Email}}</small>
+                  </a>
+                </td>
+                <td>{{roleLabel .Role}}</td><td>{{date .CreatedAt}}</td>
+                <td>
+                  {{if eq .ID $.User.ID}}<span class="muted">Текущая учётная запись</span>{{else}}
+                  <form method="post" action="/admin/users/{{.ID}}/active">
+                    <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="active" value="{{if .Active}}false{{else}}true{{end}}">
+                    <button class="status-button {{if .Active}}enabled{{else}}disabled{{end}}" type="submit">{{if .Active}}Активен{{else}}Отключён{{end}}</button>
+                  </form>
+                  {{end}}
+                </td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {{end}}
+
+      {{if and (eq .AdminSection "audit") .User.Role.IsAdmin}}
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Журнал действий</h2><p>Последние административные и пользовательские события.</p></div></div>
+        <div class="audit-list">
+          {{range .Admin.AuditEntries}}
+          <div><span class="audit-dot"></span><p><strong>{{auditActionLabel .Action}}</strong> · {{auditEntityLabel .Entity}}{{if .EntityID}} <code>{{.EntityID}}</code>{{end}}{{if .ActorLogin}} · {{.ActorLogin}}{{end}}{{if auditMeta .Metadata}}<span class="audit-meta">{{auditMeta .Metadata}}</span>{{end}}<small>{{datetime .CreatedAt}}{{if .IP}} · {{.IP}}{{end}}</small></p></div>
+          {{else}}{{template "empty" "Событий пока нет."}}{{end}}
+        </div>
+      </section>
+      {{end}}
+    </div>
+  </div>
+</section>
+
+{{if and (eq .AdminSection "users") .User.Role.IsAdmin}}
+<dialog class="dialog" id="add-user" data-dialog>
+  <div class="dialog-header"><div><span class="eyebrow">Доступ сотрудников</span><h2>Новый пользователь</h2></div><button type="button" data-dialog-close aria-label="Закрыть">×</button></div>
+  <form method="post" action="/admin/users">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <label>Логин<input name="login" minlength="3" maxlength="40" required></label>
+    <label>Электронная почта<input type="email" name="email" required></label>
+    <label>Временный пароль<input type="password" name="password" minlength="8" required><small>Передайте пароль сотруднику по защищённому каналу.</small></label>
+    <label>Роль<select name="role"><option value="editor">Редактор</option><option value="admin">Администратор</option></select></label>
+    <div class="dialog-actions"><button class="button button-ghost" type="button" data-dialog-close>Отмена</button><button class="button" type="submit">Создать</button></div>
+  </form>
+</dialog>
+{{end}}
+{{end}}

@@ -1,0 +1,59 @@
+{{define "content"}}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg><span>{{.Page.Title}}</span>
+    </nav>
+    <h1>{{.Page.Title}}</h1>
+    <p>{{.Page.Lead}}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container fiscal-layout">
+    <form class="form-card fiscal-form" method="post" action="/fiscalization" novalidate>
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="form-card-heading">
+        <span class="form-heading-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#receipt"></use></svg></span>
+        <div><h2>Найти электронный чек</h2><p>Достаточно заполнить одно поле.</p></div>
+      </div>
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <label>Номер билета
+        <input name="ticket_number" value="{{index .Form "ticket_number"}}" maxlength="100" placeholder="Например, 630012345678">
+        {{template "form-error" (index .Errors "ticket_number")}}
+      </label>
+      <div class="form-divider"><span>или</span></div>
+      <label>Идентификатор платежа
+        <input name="payment_id" value="{{index .Form "payment_id"}}" maxlength="160" placeholder="Указан в истории платежей">
+        {{template "form-error" (index .Errors "payment_id")}}
+      </label>
+      <button class="button button-full" type="submit">Найти чек</button>
+    </form>
+
+    <div>
+      {{if .Receipt}}
+      <article class="receipt-card" aria-live="polite">
+        <div class="receipt-top"><span>Электронный чек</span><svg aria-hidden="true"><use href="/static/img/icons.svg#check"></use></svg></div>
+        <dl>
+          <div><dt>Номер чека</dt><dd>{{.Receipt.Number}}</dd></div>
+          {{if .Receipt.TicketNumber}}<div><dt>Номер билета</dt><dd>{{.Receipt.TicketNumber}}</dd></div>{{end}}
+          {{if .Receipt.PaymentID}}<div><dt>Платёж</dt><dd class="break-word">{{.Receipt.PaymentID}}</dd></div>{{end}}
+          <div><dt>Дата</dt><dd>{{datetime .Receipt.PaidAt}}</dd></div>
+          <div><dt>Назначение</dt><dd>{{.Receipt.Description}}</dd></div>
+          <div class="receipt-total"><dt>Сумма</dt><dd>{{money .Receipt.AmountKopeks}}</dd></div>
+        </dl>
+        {{if .Receipt.FiscalURL}}<a class="button button-outline button-full" href="{{.Receipt.FiscalURL}}" target="_blank" rel="noopener">Открыть у ОФД</a>{{end}}
+      </article>
+      {{else}}
+      <div class="steps-card">
+        <h2>Где найти номер?</h2>
+        <ol>
+          <li><span>1</span><div><strong>На бумажном билете</strong><p>Номер напечатан рядом с QR-кодом.</p></div></li>
+          <li><span>2</span><div><strong>В личном кабинете</strong><p>Идентификатор есть в истории пополнений.</p></div></li>
+          <li><span>3</span><div><strong>В уведомлении банка</strong><p>Используйте номер завершённой операции.</p></div></li>
+        </ol>
+      </div>
+      {{end}}
+    </div>
+  </div>
+</section>
+{{end}}

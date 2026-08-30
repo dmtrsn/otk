@@ -1,0 +1,148 @@
+{{define "header"}}
+<header class="site-header">
+  <div class="header-top">
+    <div class="container header-top-inner">
+      <span>Самара и Самарская область</span>
+      <a href="tel:+79297076138">Горячая линия 8 929 707-61-38</a>
+    </div>
+  </div>
+  <div class="container header-main">
+    <a class="brand" href="/" aria-label="ОТК — на главную">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M7 12.5C7 8.9 9.9 6 13.5 6h21C38.1 6 41 8.9 41 12.5v17c0 3.6-2.9 6.5-6.5 6.5h-21A6.5 6.5 0 0 1 7 29.5v-17Z"/>
+        <path d="M13 17h22M15 28h18M15 36v5m18-5v5" class="brand-mark-lines"/>
+        <circle cx="15" cy="27" r="2.5" class="brand-mark-dot"/>
+        <circle cx="33" cy="27" r="2.5" class="brand-mark-dot"/>
+      </svg>
+      <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+      <span></span><span></span><span></span>
+      <span class="visually-hidden">Открыть меню</span>
+    </button>
+
+    <nav class="main-nav" id="main-nav" aria-label="Основное меню" data-menu>
+      <ul>
+        <li><a class="{{if eq .Active "news"}}active{{end}}" href="/news">Новости</a></li>
+        {{range .Menu}}
+          <li class="{{if .Children}}has-submenu{{end}}">
+            <a class="{{if eq $.Active .Page.Slug}}active{{end}}" href="{{pageURL .Page}}">{{.Page.Title}}</a>
+            {{if .Children}}
+              <button class="submenu-toggle" type="button" aria-expanded="false" aria-label="Открыть подразделы">
+                <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
+              </button>
+              <ul class="submenu">
+                {{range .Children}}<li><a href="{{pageURL .}}">{{.Title}}</a></li>{{end}}
+              </ul>
+            {{end}}
+          </li>
+        {{end}}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      {{if .User}}
+        {{if .User.Role.CanEdit}}<a class="icon-link desktop-only" href="/admin" title="Панель управления">
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#settings"></use></svg>
+          <span class="visually-hidden">Панель управления</span>
+        </a>{{end}}
+        <a class="account-link" href="/account">
+          <span class="avatar">{{initials .User.Login}}</span>
+          <span class="desktop-only">{{.User.Login}}</span>
+        </a>
+      {{else}}
+        <a class="button button-outline button-small" href="/login">
+          <svg aria-hidden="true"><use href="/static/img/icons.svg#user"></use></svg>
+          <span>Личный кабинет</span>
+        </a>
+      {{end}}
+    </div>
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand brand-footer" href="/">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M7 12.5C7 8.9 9.9 6 13.5 6h21C38.1 6 41 8.9 41 12.5v17c0 3.6-2.9 6.5-6.5 6.5h-21A6.5 6.5 0 0 1 7 29.5v-17Z"/>
+          <path d="M13 17h22M15 28h18M15 36v5m18-5v5" class="brand-mark-lines"/>
+          <circle cx="15" cy="27" r="2.5" class="brand-mark-dot"/>
+          <circle cx="33" cy="27" r="2.5" class="brand-mark-dot"/>
+        </svg>
+        <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
+      </a>
+      <p class="footer-about">Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.</p>
+    </div>
+    <div>
+      <h2>Пассажирам</h2>
+      <ul>
+        <li><a href="/cards">Виды карт</a></li>
+        <li><a href="/tariffs">Тарифы</a></li>
+        <li><a href="/payment-methods">Способы оплаты</a></li>
+        <li><a href="/fiscalization">Получить чек</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Компания</h2>
+      <ul>
+        <li><a href="/about">О компании</a></li>
+        <li><a href="/news">Новости</a></li>
+        <li><a href="/documents">Документы</a></li>
+        <li><a href="/contacts">Контакты</a></li>
+      </ul>
+    </div>
+    <div class="footer-contacts">
+      <h2>Связаться с нами</h2>
+      <a href="tel:+79297076138">8 929 707-61-38</a>
+      <a href="mailto:info@s-otk.ru">info@s-otk.ru</a>
+      <span>Самара, ул. Крупской, д. 1</span>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{.Year}} ООО «Объединённая транспортная карта»</span>
+    <a href="/privacy">Политика обработки персональных данных</a>
+  </div>
+</footer>
+{{end}}
+
+{{define "form-error"}}
+  {{if .}}<span class="field-error">{{.}}</span>{{end}}
+{{end}}
+
+{{define "empty"}}
+  <div class="empty-state">
+    <svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg>
+    <p>{{.}}</p>
+  </div>
+{{end}}
+
+{{define "admin-heading"}}
+<div class="container admin-heading">
+  <div><span class="eyebrow">CMS ОТК</span><h1>Панель управления</h1><p>Материалы сайта, обращения и доступ сотрудников.</p></div>
+  <div class="admin-user"><span class="avatar">{{initials .User.Login}}</span><span><strong>{{.User.Login}}</strong><small>{{roleLabel .User.Role}}</small></span></div>
+</div>
+{{end}}
+
+{{define "admin-nav"}}
+<nav class="admin-nav" aria-label="Разделы панели">
+  <a class="{{if eq .AdminSection "home"}}active{{end}}" href="/admin"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>Обзор</a>
+  <a class="{{if eq .AdminSection "pages"}}active{{end}}" href="/admin/pages"><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg>Страницы</a>
+  <a class="{{if eq .AdminSection "news"}}active{{end}}" href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#news"></use></svg>Новости</a>
+  <a class="{{if eq .AdminSection "faqs"}}active{{end}}" href="/admin/catalog/faqs"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg>FAQ</a>
+  <a class="{{if eq .AdminSection "documents"}}active{{end}}" href="/admin/catalog/documents"><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg>Документы</a>
+  <a class="{{if eq .AdminSection "cards"}}active{{end}}" href="/admin/catalog/cards"><svg aria-hidden="true"><use href="/static/img/icons.svg#card"></use></svg>Виды карт</a>
+  <a class="{{if eq .AdminSection "tariffs"}}active{{end}}" href="/admin/catalog/tariffs"><svg aria-hidden="true"><use href="/static/img/icons.svg#ticket"></use></svg>Тарифы</a>
+  <a class="{{if eq .AdminSection "offices"}}active{{end}}" href="/admin/catalog/offices"><svg aria-hidden="true"><use href="/static/img/icons.svg#pin"></use></svg>Офисы</a>
+  <a class="{{if eq .AdminSection "files"}}active{{end}}" href="/admin/files"><svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>Файлы</a>
+  <a class="{{if eq .AdminSection "feedback"}}active{{end}}" href="/admin/feedback"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg>Обращения</a>
+  {{if .User.Role.IsAdmin}}
+  <a class="{{if or (eq .AdminSection "users") (eq .AdminSection "user-detail")}}active{{end}}" href="/admin/users"><svg aria-hidden="true"><use href="/static/img/icons.svg#users"></use></svg>Пользователи</a>
+  <a class="{{if eq .AdminSection "audit"}}active{{end}}" href="/admin/audit"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>Журнал действий</a>
+  {{end}}
+  <a href="/" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть сайт</a>
+</nav>
+{{end}}

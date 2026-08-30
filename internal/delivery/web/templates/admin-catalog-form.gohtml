@@ -1,0 +1,96 @@
+{{define "content"}}
+<section class="admin-editor">
+  <div class="container editor-heading">
+    <div>
+      <a class="back-link" href="/admin/catalog/{{.CatalogMode}}"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку</a>
+      <h1>{{if .IsNew}}Новый материал{{else}}Редактирование{{end}}: {{if eq .CatalogMode "faqs"}}частый вопрос{{else if eq .CatalogMode "documents"}}документ{{else if eq .CatalogMode "offices"}}офис{{else if eq .CatalogMode "cards"}}вид карты{{else}}тариф{{end}}</h1>
+    </div>
+  </div>
+
+  <form class="container editor-layout" method="post" action="/admin/catalog/{{.CatalogMode}}/save">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    {{if eq .CatalogMode "faqs"}}<input type="hidden" name="id" value="{{.EditFAQ.ID}}">{{end}}
+    {{if eq .CatalogMode "documents"}}<input type="hidden" name="id" value="{{.EditDocument.ID}}">{{end}}
+    {{if eq .CatalogMode "offices"}}<input type="hidden" name="id" value="{{.EditOffice.ID}}">{{end}}
+    {{if eq .CatalogMode "cards"}}<input type="hidden" name="id" value="{{.EditProduct.ID}}">{{end}}
+    {{if eq .CatalogMode "tariffs"}}<input type="hidden" name="id" value="{{.EditTariff.ID}}">{{end}}
+
+    <div class="editor-main">
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <div class="admin-panel editor-panel">
+        {{if eq .CatalogMode "faqs"}}
+          <h2>Вопрос и ответ</h2>
+          <label>Вопрос<input name="question" value="{{.EditFAQ.Question}}" maxlength="500" required autofocus>{{template "form-error" (index .Errors "question")}}</label>
+          <label>Ответ<textarea name="answer" rows="10" maxlength="5000" required>{{.EditFAQ.Answer}}</textarea>{{template "form-error" (index .Errors "answer")}}</label>
+        {{else if eq .CatalogMode "documents"}}
+          <h2>Документ</h2>
+          <label>Название<input name="title" value="{{.EditDocument.Title}}" maxlength="260" required autofocus>{{template "form-error" (index .Errors "title")}}</label>
+          <label>Описание<textarea name="description" rows="4">{{.EditDocument.Description}}</textarea></label>
+          <label>Ссылка на файл или страницу<input name="file_url" value="{{.EditDocument.FileURL}}" placeholder="/uploads/2026/07/document.pdf" required>{{template "form-error" (index .Errors "file_url")}}</label>
+          <div class="form-row">
+            <label>Формат<input name="file_type" value="{{.EditDocument.FileType}}" maxlength="40" placeholder="PDF"></label>
+            <label>Размер, байт<input type="number" name="file_size" value="{{.EditDocument.FileSize}}" min="0"></label>
+          </div>
+          <p class="data-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg>Сначала загрузите документ в разделе «Файлы», затем вставьте полученную ссылку.</p>
+        {{else if eq .CatalogMode "offices"}}
+          <h2>Офис обслуживания</h2>
+          <div class="form-row">
+            <label>Город<input name="city" value="{{.EditOffice.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
+            <label>Название<input name="name" value="{{.EditOffice.Name}}" maxlength="200" required>{{template "form-error" (index .Errors "name")}}</label>
+          </div>
+          <label>Адрес<input name="address" value="{{.EditOffice.Address}}" required>{{template "form-error" (index .Errors "address")}}</label>
+          <div class="form-row">
+            <label>Телефон<input name="phone" value="{{.EditOffice.Phone}}" maxlength="80"></label>
+            <label>Электронная почта<input type="email" name="email" value="{{.EditOffice.Email}}" maxlength="254">{{template "form-error" (index .Errors "email")}}</label>
+          </div>
+          <label>Режим работы<textarea name="working_time" rows="4">{{.EditOffice.WorkingTime}}</textarea></label>
+          <div class="form-row">
+            <label>Широта<input name="latitude" value="{{.EditOffice.Latitude}}" inputmode="decimal" required>{{template "form-error" (index .Errors "latitude")}}</label>
+            <label>Долгота<input name="longitude" value="{{.EditOffice.Longitude}}" inputmode="decimal" required>{{template "form-error" (index .Errors "longitude")}}</label>
+          </div>
+        {{else if eq .CatalogMode "cards"}}
+          <h2>Вид транспортной карты</h2>
+          <div class="form-row">
+            <label>Город<input name="city" value="{{.EditProduct.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
+            <label>Название<input name="name" value="{{.EditProduct.Name}}" maxlength="220" required>{{template "form-error" (index .Errors "name")}}</label>
+          </div>
+          <label>Адрес карточки<input name="slug" value="{{.EditProduct.Slug}}" maxlength="140" pattern="[a-z0-9-]+" placeholder="samara-civil" required>{{template "form-error" (index .Errors "slug")}}</label>
+          <label>Для кого<input name="audience" value="{{.EditProduct.Audience}}" maxlength="160" placeholder="Для регулярных поездок"></label>
+          <label>Описание<textarea name="description" rows="7">{{.EditProduct.Description}}</textarea></label>
+          <label>Цвет<select name="accent"><option value="blue" {{if eq .EditProduct.Accent "blue"}}selected{{end}}>Синий</option><option value="green" {{if eq .EditProduct.Accent "green"}}selected{{end}}>Зелёный</option><option value="violet" {{if eq .EditProduct.Accent "violet"}}selected{{end}}>Фиолетовый</option><option value="orange" {{if eq .EditProduct.Accent "orange"}}selected{{end}}>Оранжевый</option></select></label>
+        {{else if eq .CatalogMode "tariffs"}}
+          <h2>Тариф</h2>
+          <div class="form-row">
+            <label>Город<input name="city" value="{{.EditTariff.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
+            <label>Название<input name="name" value="{{.EditTariff.Name}}" maxlength="220" required>{{template "form-error" (index .Errors "name")}}</label>
+          </div>
+          <label>Описание<textarea name="description" rows="7">{{.EditTariff.Description}}</textarea></label>
+          <div class="form-row">
+            <label>Стоимость, ₽<input name="price" value="{{rublesInput .EditTariff.PriceKopeks}}" inputmode="decimal" required>{{template "form-error" (index .Errors "price")}}</label>
+            <label>Период<input name="period" value="{{.EditTariff.Period}}" maxlength="120" placeholder="за поездку / 30 дней" required>{{template "form-error" (index .Errors "period")}}</label>
+          </div>
+        {{end}}
+      </div>
+    </div>
+
+    <aside class="editor-aside">
+      <div class="admin-panel editor-panel sticky-panel">
+        <h2>Настройки</h2>
+        {{if ne .CatalogMode "offices"}}<label class="check-row"><input type="checkbox" name="published" {{if eq .CatalogMode "faqs"}}{{if .EditFAQ.Published}}checked{{end}}{{else if eq .CatalogMode "documents"}}{{if .EditDocument.Published}}checked{{end}}{{else if eq .CatalogMode "cards"}}{{if .EditProduct.Published}}checked{{end}}{{else}}{{if .EditTariff.Published}}checked{{end}}{{end}}><span>Опубликовано на сайте</span></label>{{end}}
+        <label>Порядок
+          <input type="number" name="sort_order" min="0" max="10000" value="{{if eq .CatalogMode "faqs"}}{{.EditFAQ.SortOrder}}{{else if eq .CatalogMode "documents"}}{{.EditDocument.SortOrder}}{{else if eq .CatalogMode "offices"}}{{.EditOffice.SortOrder}}{{else if eq .CatalogMode "cards"}}{{.EditProduct.SortOrder}}{{else}}{{.EditTariff.SortOrder}}{{end}}">
+        </label>
+        <button class="button button-full" type="submit">Сохранить</button>
+        <a class="button button-ghost button-full" href="/admin/catalog/{{.CatalogMode}}">Отмена</a>
+      </div>
+      {{if not .IsNew}}
+      <div class="danger-zone">
+        <h2>Удаление материала</h2><p>Действие нельзя отменить.</p>
+        <button class="link-danger" type="submit" formaction="/admin/catalog/{{.CatalogMode}}/{{if eq .CatalogMode "faqs"}}{{.EditFAQ.ID}}{{else if eq .CatalogMode "documents"}}{{.EditDocument.ID}}{{else if eq .CatalogMode "offices"}}{{.EditOffice.ID}}{{else if eq .CatalogMode "cards"}}{{.EditProduct.ID}}{{else}}{{.EditTariff.ID}}{{end}}/delete" data-confirm-button="Удалить материал без возможности восстановления?"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg>Удалить</button>
+      </div>
+      {{end}}
+    </aside>
+    <datalist id="cities-list">{{range .Cities}}<option value="{{.}}">{{end}}</datalist>
+  </form>
+</section>
+{{end}}

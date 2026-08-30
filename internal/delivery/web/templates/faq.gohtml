@@ -1,0 +1,38 @@
+{{define "content"}}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg><span>{{.Page.Title}}</span>
+    </nav>
+    <h1>{{.Page.Title}}</h1>
+    <p>{{.Page.Lead}}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container faq-page-layout">
+    <div class="accordion accordion-large" data-accordion>
+      {{range .FAQs}}
+      <details>
+        <summary>{{.Question}}<svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg></summary>
+        <p>{{.Answer}}</p>
+      </details>
+      {{else}}
+        {{template "empty" "Ответы скоро появятся."}}
+      {{end}}
+    </div>
+    <aside>
+      <div class="help-card help-card-blue">
+        <span class="help-card-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg></span>
+        <h2>Не нашли ответ?</h2>
+        <p>Опишите ситуацию — служба поддержки поможет разобраться.</p>
+        <a class="button button-light button-full" href="/contacts#feedback">Задать вопрос</a>
+      </div>
+      <div class="hotline-card">
+        <small>Горячая линия</small>
+        <a href="tel:+79297076138">8 929 707-61-38</a>
+        <span>Ежедневно с 08:00 до 20:00</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{{end}}

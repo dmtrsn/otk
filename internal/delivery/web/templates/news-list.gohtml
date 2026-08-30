@@ -1,0 +1,49 @@
+{{define "content"}}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg><span>Новости</span>
+    </nav>
+    <h1>Новости</h1>
+    <p>Важные сообщения, изменения в работе и новости транспортной системы.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <nav class="filter-pills" aria-label="Категории новостей">
+      <a class="{{if not .NewsPage.Category}}active{{end}}" href="/news">Все</a>
+      {{range .Categories}}
+        <a class="{{if eq $.NewsPage.Category .Slug}}active{{end}}" href="{{query "/news" "category" .Slug}}">{{.Name}}</a>
+      {{end}}
+    </nav>
+    <div class="news-list">
+      {{range .NewsPage.Items}}
+      <article class="news-list-item">
+        <div class="news-list-date">
+          <strong>{{.PublishedAt.Day}}</strong>
+          <span>{{date .PublishedAt}}</span>
+        </div>
+        <div>
+          {{if .CategoryName}}<span class="tag">{{.CategoryName}}</span>{{end}}
+          <h2><a href="/news/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a></h2>
+          <p>{{.Excerpt}}</p>
+          <a class="text-link" href="/news/{{.Slug}}" target="_blank" rel="noopener">Полный текст
+            <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>
+          </a>
+        </div>
+      </article>
+      {{else}}
+        {{template "empty" "В этой категории пока нет новостей."}}
+      {{end}}
+    </div>
+
+    {{if gt .NewsPage.TotalPages 1}}
+    <nav class="pagination" aria-label="Страницы новостей">
+      {{range seq 1 .NewsPage.TotalPages}}
+        <a class="{{if eq . $.NewsPage.Page}}active{{end}}" href="{{query "/news" "page" . "category" $.NewsPage.Category}}" {{if eq . $.NewsPage.Page}}aria-current="page"{{end}}>{{.}}</a>
+      {{end}}
+    </nav>
+    {{end}}
+  </div>
+</section>
+{{end}}

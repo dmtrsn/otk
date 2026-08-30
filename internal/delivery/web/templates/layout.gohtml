@@ -1,0 +1,34 @@
+{{define "layout"}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b6aa9">
+  <meta name="description" content="{{.Description}}">
+  <link rel="canonical" href="{{.Canonical}}">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+  <title>{{.Title}}</title>
+</head>
+<body class="{{if eq .Active "admin"}}admin-body{{end}}">
+  <a class="skip-link" href="#content">К содержанию</a>
+  {{template "header" .}}
+  <main id="content">
+    {{if .Notice}}
+      <div class="container notice notice-success" role="status">
+        <svg aria-hidden="true"><use href="/static/img/icons.svg#check"></use></svg>
+        <span>{{.Notice}}</span>
+      </div>
+    {{end}}
+    {{template "content" .}}
+  </main>
+  {{template "footer" .}}
+  <div class="cookie-note" data-cookie-note hidden>
+    <p>Мы используем обязательные cookie для входа и защиты форм.</p>
+    <button class="button button-small" type="button" data-cookie-accept>Понятно</button>
+  </div>
+</body>
+</html>
+{{end}}

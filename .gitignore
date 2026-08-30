@@ -1,0 +1,13 @@
+.env
+.idea/
+.vscode/
+.DS_Store
+
+/bin/
+/dist/
+/coverage.out
+/var/
+/backups/
+
+*.log
+*.tmp

@@ -1,0 +1,20 @@
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	reverse_proxy app:8080 {
+		header_up X-Real-IP {remote_host}
+		health_uri /health/ready
+		health_interval 30s
+		health_timeout 3s
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

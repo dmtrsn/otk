@@ -1,0 +1,394 @@
+package web
+
+import (
+	"bytes"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/sotk/site/internal/core/domain"
+)
+
+type MenuItem struct {
+	Page     domain.Page
+	Children []domain.Page
+}
+
+type ViewData struct {
+	Title       string
+	Description string
+	Canonical   string
+	Active      string
+	Year        int
+	RequestID   string
+	CSRF        string
+	Notice      string
+	User        *domain.User
+	Menu        []MenuItem
+	Form        map[string]string
+	Errors      map[string]string
+
+	Page         domain.Page
+	Home         domain.HomeContent
+	NewsPage     domain.NewsPage
+	NewsItem     domain.NewsItem
+	Categories   []domain.NewsCategory
+	FAQs         []domain.FAQ
+	Documents    []domain.Document
+	Offices      []domain.Office
+	Products     []domain.CardProduct
+	Tariffs      []domain.Tariff
+	Cities       []string
+	Receipt      *domain.Receipt
+	Account      domain.AccountOverview
+	Admin         domain.AdminOverview
+	AdminSection  string
+	AdminUser     domain.AdminUserDetail
+	EditPage      domain.Page
+	EditNews      domain.NewsItem
+	EditFAQ       domain.FAQ
+	EditDocument  domain.Document
+	EditOffice    domain.Office
+	EditProduct   domain.CardProduct
+	EditTariff    domain.Tariff
+	Payment       *domain.Payment
+
+	AuthMode    string
+	CatalogMode string
+	IsNew       bool
+	Status      int
+	Message     string
+}
+
+type Renderer struct {
+	templates map[string]*template.Template
+}
+
+func NewRenderer() (*Renderer, error) {
+	functions := template.FuncMap{
+		"money":       formatMoney,
+		"rublesInput": formatRublesInput,
+		"date":        formatDate,
+		"datetime":    formatDateTime,
+		"safeHTML":    func(value string) template.HTML { return template.HTML(value) }, // #nosec G203 -- HTML is sanitized in the application layer.
+		"pageURL":     pageURL,
+		"seq":         sequence,
+		"statusLabel": paymentStatusLabel,
+		"statusClass": paymentStatusClass,
+		"roleLabel":         roleLabel,
+		"auditActionLabel":  auditActionLabel,
+		"auditEntityLabel":  auditEntityLabel,
+		"auditMeta":         auditMeta,
+		"feedbackStatus":    feedbackStatusLabel,
+		"feedbackClass":     feedbackStatusClass,
+		"initials":          initials,
+		"query":             queryURL,
+		"fileSize":          formatFileSize,
+		"accent":            accentClass,
+		"isImage":           isImagePath,
+	}
+	pages := []string{
+		"home", "content", "news-list", "news-detail", "cards", "tariffs",
+		"faq", "documents", "contacts", "fiscal", "auth", "account",
+		"admin-dashboard", "admin-page-form", "admin-news-form",
+		"admin-catalog-form", "admin-user-detail", "error",
+	}
+	result := &Renderer{templates: make(map[string]*template.Template, len(pages))}
+	for _, page := range pages {
+		parsed, err := template.New("layout").Funcs(functions).ParseFS(
+			assets,
+			"templates/layout.gohtml",
+			"templates/partials.gohtml",
+			"templates/"+page+".gohtml",
+		)
+		if err != nil {
+			return nil, fmt.Errorf("шаблон %s: %w", page, err)
+		}
+		result.templates[page] = parsed
+	}
+	return result, nil
+}
+
+func (r *Renderer) Render(w http.ResponseWriter, status int, name string, data ViewData) error {
+	view, ok := r.templates[name]
+	if !ok {
+		return fmt.Errorf("неизвестный шаблон %q", name)
+	}
+	var output bytes.Buffer
+	if err := view.ExecuteTemplate(&output, "layout", data); err != nil {
+		return fmt.Errorf("рендеринг %s: %w", name, err)
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_, err := output.WriteTo(w)
+	return err
+}
+
+func StaticFS() (fs.FS, error) {
+	return fs.Sub(assets, "static")
+}
+
+func formatMoney(kopeks int64) string {
+	sign := ""
+	if kopeks < 0 {
+		sign = "−"
+		kopeks = -kopeks
+	}
+	rubles := strconv.FormatInt(kopeks/100, 10)
+	for index := len(rubles) - 3; index > 0; index -= 3 {
+		rubles = rubles[:index] + " " + rubles[index:]
+	}
+	if kopeks%100 == 0 {
+		return sign + rubles + " ₽"
+	}
+	return fmt.Sprintf("%s%s,%02d ₽", sign, rubles, kopeks%100)
+}
+
+func formatRublesInput(kopeks int64) string {
+	if kopeks%100 == 0 {
+		return strconv.FormatInt(kopeks/100, 10)
+	}
+	return fmt.Sprintf("%d.%02d", kopeks/100, kopeks%100)
+}
+
+var russianMonths = [...]string{
+	"", "января", "февраля", "марта", "апреля", "мая", "июня",
+	"июля", "августа", "сентября", "октября", "ноября", "декабря",
+}
+
+func formatDate(value time.Time) string {
+	if value.IsZero() {
+		return "—"
+	}
+	return fmt.Sprintf("%d %s %d", value.Day(), russianMonths[value.Month()], value.Year())
+}
+
+func formatDateTime(value time.Time) string {
+	if value.IsZero() || value.Year() <= 1970 {
+		return "ещё не обновлялось"
+	}
+	return fmt.Sprintf("%d %s %d, %02d:%02d",
+		value.Day(), russianMonths[value.Month()], value.Year(), value.Hour(), value.Minute())
+}
+
+func pageURL(page domain.Page) string {
+	if page.Slug == "home" {
+		return "/"
+	}
+	switch page.Slug {
+	case "cards", "tariffs", "faq", "documents", "contacts", "fiscalization":
+		return "/" + page.Slug
+	default:
+		return "/" + page.Slug
+	}
+}
+
+func sequence(from, to int) []int {
+	if from < 1 {
+		from = 1
+	}
+	if to < from || to-from > 100 {
+		return nil
+	}
+	result := make([]int, 0, to-from+1)
+	for value := from; value <= to; value++ {
+		result = append(result, value)
+	}
+	return result
+}
+
+func paymentStatusLabel(status domain.PaymentStatus) string {
+	switch status {
+	case domain.PaymentPaid:
+		return "Оплачен"
+	case domain.PaymentFailed:
+		return "Ошибка"
+	case domain.PaymentCancelled:
+		return "Отменён"
+	default:
+		return "Ожидает оплаты"
+	}
+}
+
+func paymentStatusClass(status domain.PaymentStatus) string {
+	switch status {
+	case domain.PaymentPaid:
+		return "status-success"
+	case domain.PaymentFailed, domain.PaymentCancelled:
+		return "status-danger"
+	default:
+		return "status-pending"
+	}
+}
+
+func roleLabel(role domain.Role) string {
+	switch role {
+	case domain.RoleAdmin:
+		return "Администратор"
+	case domain.RoleEditor:
+		return "Редактор"
+	default:
+		return "Пользователь"
+	}
+}
+
+func feedbackStatusLabel(status domain.FeedbackStatus) string {
+	switch status {
+	case domain.FeedbackInProgress:
+		return "В работе"
+	case domain.FeedbackClosed:
+		return "Закрыто"
+	default:
+		return "Новое"
+	}
+}
+
+func feedbackStatusClass(status domain.FeedbackStatus) string {
+	switch status {
+	case domain.FeedbackInProgress:
+		return "status-pending"
+	case domain.FeedbackClosed:
+		return "status-success"
+	default:
+		return "status-new"
+	}
+}
+
+func auditActionLabel(action string) string {
+	switch action {
+	case "register":
+		return "Регистрация"
+	case "login":
+		return "Вход"
+	case "logout":
+		return "Выход"
+	case "create":
+		return "Создание"
+	case "update":
+		return "Изменение"
+	case "delete":
+		return "Удаление"
+	case "set_active":
+		return "Смена доступа"
+	case "upload":
+		return "Загрузка"
+	case "paid":
+		return "Оплата"
+	default:
+		return action
+	}
+}
+
+func auditEntityLabel(entity string) string {
+	switch entity {
+	case "user":
+		return "пользователь"
+	case "session":
+		return "сессия"
+	case "transport_card":
+		return "транспортная карта"
+	case "payment":
+		return "платёж"
+	case "page":
+		return "страница"
+	case "news":
+		return "новость"
+	case "faq":
+		return "FAQ"
+	case "document":
+		return "документ"
+	case "office":
+		return "офис"
+	case "card_product":
+		return "вид карты"
+	case "tariff":
+		return "тариф"
+	case "file":
+		return "файл"
+	case "feedback":
+		return "обращение"
+	default:
+		return entity
+	}
+}
+
+func auditMeta(metadata map[string]string) string {
+	if len(metadata) == 0 {
+		return ""
+	}
+	keys := make([]string, 0, len(metadata))
+	for key := range metadata {
+		if strings.TrimSpace(metadata[key]) == "" {
+			continue
+		}
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, key := range keys {
+		parts = append(parts, key+"="+metadata[key])
+	}
+	return strings.Join(parts, " · ")
+}
+
+func initials(value string) string {
+	runes := []rune(strings.TrimSpace(value))
+	if len(runes) == 0 {
+		return "ОТ"
+	}
+	return strings.ToUpper(string(runes[0]))
+}
+
+func queryURL(base string, values ...any) string {
+	query := url.Values{}
+	for index := 0; index+1 < len(values); index += 2 {
+		key := fmt.Sprint(values[index])
+		value := fmt.Sprint(values[index+1])
+		if strings.TrimSpace(value) == "" {
+			continue
+		}
+		query.Set(key, value)
+	}
+	if encoded := query.Encode(); encoded != "" {
+		return base + "?" + encoded
+	}
+	return base
+}
+
+func formatFileSize(size int64) string {
+	switch {
+	case size <= 0:
+		return ""
+	case size < 1024:
+		return fmt.Sprintf("%d Б", size)
+	case size < 1<<20:
+		return fmt.Sprintf("%.1f КБ", float64(size)/1024)
+	default:
+		return fmt.Sprintf("%.1f МБ", float64(size)/(1<<20))
+	}
+}
+
+func accentClass(value string) string {
+	switch value {
+	case "green", "violet", "orange":
+		return value
+	default:
+		return "blue"
+	}
+}
+
+func isImagePath(value string) bool {
+	switch strings.ToLower(filepath.Ext(value)) {
+	case ".jpg", ".jpeg", ".png", ".webp", ".gif":
+		return true
+	default:
+		return false
+	}
+}
