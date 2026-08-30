@@ -2,6 +2,8 @@ package web
 
 import (
 	"bytes"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -86,7 +88,7 @@ func TestTemplatesExecute(t *testing.T) {
 			Feedback: []domain.Feedback{{
 				Topic: "Тема", Message: "Текст", Status: domain.FeedbackNew,
 			}},
-			FeedbackView: "open",
+			FeedbackView:   "open",
 			FeedbackCounts: domain.FeedbackCounts{Total: 2, New: 1, InProgress: 1, Mine: 1},
 			AuditEntries: []domain.AuditEntry{{
 				Action: "update", Entity: "page", ActorLogin: "admin",
@@ -101,7 +103,7 @@ func TestTemplatesExecute(t *testing.T) {
 			AuditEntries: []domain.AuditEntry{{
 				Action: "login", Entity: "session", CreatedAt: now,
 			}},
-			Cards: []domain.TransportCard{card},
+			Cards:    []domain.TransportCard{card},
 			Payments: []domain.Payment{payment},
 			Transactions: []domain.CardTransaction{{
 				Kind: domain.TxKindTopUp, ID: payment.ID, CardID: card.ID,
@@ -134,6 +136,124 @@ func TestTemplatesExecute(t *testing.T) {
 				t.Fatalf("execute %s returned empty output", name)
 			}
 		})
+	}
+}
+
+func TestNewYearVisualThemeComposition(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := ViewData{
+		Title: "ОТК", Year: 2026,
+		Home: domain.HomeContent{Page: domain.Page{Lead: "Поездки по Самарской области"}},
+		HolidayTheme: HolidayThemeView{
+			Enabled:   true,
+			Key:       domain.HolidayThemeNewYear,
+			BodyClass: "holiday-theme-new-year",
+			Effects: domain.HolidayThemeEffects{
+				Enabled: true, Intensity: domain.HolidayThemeIntensityMedium,
+			},
+			NewYear: &domain.NewYearHolidayThemeOptions{
+				SnowDensity: 12, LightTwinkle: true,
+			},
+		},
+	}
+
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, 200, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		`class="new-year-header-garland new-year-lights-twinkle" aria-hidden="true" data-holiday-decoration`,
+		`class="new-year-footer-winterline" aria-hidden="true" data-holiday-decoration`,
+		`class="new-year-bus-hat"`,
+		`new-year-hero-decoration-medium new-year-route-twinkle`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("New Year home output does not contain %q", expected)
+		}
+	}
+	if count := strings.Count(body, `class="new-year-snowflake"`); count != 12 {
+		t.Errorf("snowflake count = %d, want configured count 12", count)
+	}
+	if count := strings.Count(body, `data-holiday-decoration`); count != 3 {
+		t.Errorf("decoration root count = %d, want header, home, and footer roots", count)
+	}
+
+	data.HolidayTheme.Effects.Enabled = false
+	response = httptest.NewRecorder()
+	if err := renderer.Render(response, 200, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	body = response.Body.String()
+	if strings.Contains(body, "new-year-snowflake") || strings.Contains(body, "new-year-lights-twinkle") {
+		t.Error("disabled effects rendered snow or twinkle motion hooks")
+	}
+	for _, expected := range []string{"new-year-header-garland", "new-year-footer-winterline", "new-year-bus-hat"} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("disabled effects removed static composition %q", expected)
+		}
+	}
+}
+
+func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	newYear := HolidayThemeView{
+		Enabled: true, Key: domain.HolidayThemeNewYear, BodyClass: "holiday-theme-new-year",
+		Effects: domain.HolidayThemeEffects{Intensity: domain.HolidayThemeIntensityLow},
+		NewYear: &domain.NewYearHolidayThemeOptions{SnowDensity: 4},
+	}
+	data := ViewData{Title: "ОТК", Year: 2026, Status: 404, Message: "Не найдено", HolidayTheme: newYear}
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, 404, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "new-year-header-garland") || !strings.Contains(body, "new-year-footer-winterline") {
+		t.Error("New Year global decoration is missing from a non-home page")
+	}
+	if strings.Contains(body, "new-year-bus-hat") || strings.Contains(body, "new-year-hero-snow") {
+		t.Error("homepage illustration decoration leaked into a non-home page")
+	}
+
+	data.HolidayTheme = HolidayThemeView{
+		Enabled: true, Key: domain.HolidayThemeSpring, BodyClass: "holiday-theme-spring",
+		Spring: &domain.SpringHolidayThemeOptions{},
+	}
+	response = httptest.NewRecorder()
+	if err := renderer.Render(response, 404, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(response.Body.String(), "new-year-") {
+		t.Error("New Year visual markup leaked into the Spring theme")
+	}
+}
+
+func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
+	t.Parallel()
+	contents, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheet := string(contents)
+	for _, expected := range []string{
+		"[data-holiday-decoration] * {\n  pointer-events: none;",
+		"@keyframes new-year-snow-drift-left",
+		"@keyframes new-year-light-twinkle",
+		"@media (prefers-reduced-motion: reduce)",
+		".holiday-theme-new-year .new-year-snowflake {\n    transform: none !important;\n    animation: none !important;",
+		"@media (forced-colors: active)",
+	} {
+		if !strings.Contains(stylesheet, expected) {
+			t.Errorf("New Year stylesheet does not contain guard %q", expected)
+		}
 	}
 }
 

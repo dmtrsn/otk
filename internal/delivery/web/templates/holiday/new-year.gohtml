@@ -1,0 +1,76 @@
+{{/* Christmas/New Year owns this markup; it deliberately does not model a reusable particle theme. */}}
+{{define "holiday-header-decoration"}}
+<div class="new-year-header-garland{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear.LightTwinkle}} new-year-lights-twinkle{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 44" role="presentation" focusable="false">
+    <defs>
+      <g id="new-year-header-sprig">
+        <path class="new-year-garland-stem" d="M0 6C17 6 31 8 48 15"/>
+        <path class="new-year-garland-needles" d="M6 7 1 1m12 8-2-8m9 10 3-9m3 12 8-8m-3 10 12-5m-9 8 13 1m-32-3-8 6m17-3-5 9m14-6 1 9m6-6 7 8"/>
+      </g>
+    </defs>
+    <path class="new-year-garland-cord" d="M8 5c152 22 252 27 388 18 126-8 177-18 224-18s98 10 224 18c136 9 236 4 388-18"/>
+    <g class="new-year-garland-foliage">
+      <use href="#new-year-header-sprig" transform="translate(10 4) rotate(9)"/>
+      <use href="#new-year-header-sprig" transform="translate(126 15) rotate(-3)"/>
+      <use href="#new-year-header-sprig" transform="translate(246 17) rotate(-8)"/>
+      <use href="#new-year-header-sprig" transform="translate(366 13) rotate(-12)"/>
+      <use href="#new-year-header-sprig" transform="translate(486 5) rotate(-7)"/>
+      <use href="#new-year-header-sprig" transform="translate(604 5) rotate(7) scale(-1 1)"/>
+      <use href="#new-year-header-sprig" transform="translate(726 12) rotate(12) scale(-1 1)"/>
+      <use href="#new-year-header-sprig" transform="translate(846 17) rotate(8) scale(-1 1)"/>
+      <use href="#new-year-header-sprig" transform="translate(966 15) rotate(3) scale(-1 1)"/>
+      <use href="#new-year-header-sprig" transform="translate(1082 4) rotate(-9) scale(-1 1)"/>
+    </g>
+    <g class="new-year-garland-lights">
+      <path d="M129 13v7m284-4v8m414-8v8m284-11v7"/>
+      <circle class="new-year-light new-year-light-one" cx="129" cy="23" r="4"/>
+      <circle class="new-year-light new-year-light-two" cx="413" cy="27" r="4"/>
+      <circle class="new-year-light new-year-light-three" cx="827" cy="27" r="4"/>
+      <circle class="new-year-light new-year-light-four" cx="1111" cy="23" r="4"/>
+      <circle class="new-year-garland-berry" cx="278" cy="28" r="3"/>
+      <circle class="new-year-garland-berry" cx="620" cy="12" r="3"/>
+      <circle class="new-year-garland-berry" cx="962" cy="28" r="3"/>
+    </g>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="new-year-footer-winterline" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 66" role="presentation" focusable="false">
+    <path class="new-year-footer-line" d="M44 12c210 2 366 7 516 4 24 0 40 8 60 8s36-8 60-8c150 3 306-2 516-4"/>
+    <path class="new-year-footer-branch new-year-footer-branch-left" d="M14 4c68 7 135 19 211 48M57 10 38 28m43-14-11 26m40-21-1 29m30-23 10 27m20-18 21 25M33 8l-8 10m64-3L76 6m50 16 3-15m27 23 13-14m17 22 22-10"/>
+    <path class="new-year-footer-branch new-year-footer-branch-right" d="M1226 4c-68 7-135 19-211 48m168-42 19 18m-43-14 11 26m-40-21 1 29m-30-23-10 27m-20-18-21 25m157-51 8 10m-64-3 13-9m-50 16-3-15m-27 23-13-14m-17 22-22-10"/>
+    <g class="new-year-footer-stars">
+      <path d="m243 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+      <path d="m620 4 2.5 6.5L629 13l-6.5 2.5L620 22l-2.5-6.5L611 13l6.5-2.5Z"/>
+      <path d="m997 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+    </g>
+    <g class="new-year-footer-berries">
+      <circle cx="91" cy="22" r="3"/><circle cx="102" cy="25" r="3"/>
+      <circle cx="1138" cy="22" r="3"/><circle cx="1149" cy="25" r="3"/>
+    </g>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="new-year-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} new-year-hero-decoration-medium{{end}}{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear.LightTwinkle}} new-year-route-twinkle{{end}}" aria-hidden="true" data-holiday-decoration>
+  {{if .HolidayTheme.Effects.Enabled}}
+  <div class="new-year-hero-snow">
+    {{range seq 1 .HolidayTheme.NewYear.SnowDensity}}<i class="new-year-snowflake"></i>{{end}}
+  </div>
+  {{end}}
+  <div class="new-year-route-sparkles">
+    <i></i><i></i><i></i><i></i>
+  </div>
+  <svg class="new-year-bus-hat" viewBox="0 0 98 76" role="presentation" focusable="false">
+    <path class="new-year-hat-shadow" d="M17 53c3-22 13-39 30-48 9 13 25 18 35 34-9-2-17 1-23 12Z"/>
+    <path class="new-year-hat-crown" d="M14 50C19 28 30 12 46 4c9 14 25 19 35 35-10-2-18 1-24 12Z"/>
+    <path class="new-year-hat-highlight" d="M25 42c5-14 12-24 22-31 4 5 8 9 13 12"/>
+    <circle class="new-year-hat-pom" cx="83" cy="41" r="10"/>
+    <path class="new-year-hat-brim" d="M13 46h51c7 0 12 5 12 11s-5 11-12 11H13C6 68 2 64 2 57s4-11 11-11Z"/>
+    <path class="new-year-hat-brim-shadow" d="M9 63c18 2 40 1 62-4-1 5-5 9-11 9H13c-4 0-7-2-9-5Z"/>
+  </svg>
+</div>
+{{end}}

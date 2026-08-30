@@ -36,8 +36,11 @@ type holidayThemeFrontendPlugin struct {
 }
 
 var holidayThemeFrontendPlugins = map[domain.HolidayThemeKey]holidayThemeFrontendPlugin{
-	domain.HolidayThemeNewYear: {bodyClass: "holiday-theme-new-year"},
-	domain.HolidayThemeSpring:  {bodyClass: "holiday-theme-spring"},
+	domain.HolidayThemeNewYear: {
+		bodyClass:     "holiday-theme-new-year",
+		templateFiles: []string{"templates/holiday/new-year.gohtml"},
+	},
+	domain.HolidayThemeSpring: {bodyClass: "holiday-theme-spring"},
 }
 
 func newHolidayThemeView(theme domain.ActiveHolidayTheme) HolidayThemeView {

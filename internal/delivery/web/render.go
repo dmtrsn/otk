@@ -35,34 +35,34 @@ type ViewData struct {
 	Form        map[string]string
 	Errors      map[string]string
 
-	Page         domain.Page
-	Home         domain.HomeContent
-	NewsPage     domain.NewsPage
-	NewsItem     domain.NewsItem
-	Categories   []domain.NewsCategory
-	FAQs         []domain.FAQ
-	Documents    []domain.Document
-	Offices      []domain.Office
-	Products     []domain.CardProduct
-	Tariffs      []domain.Tariff
-	Cities       []string
-	Receipt      *domain.Receipt
-	Account      domain.AccountOverview
-	Admin         domain.AdminOverview
-	AdminSection  string
-	AdminUser     domain.AdminUserDetail
-	HolidayThemes domain.HolidayThemeSettings
-	EditHolidayTheme domain.HolidayThemeConfiguration
+	Page                   domain.Page
+	Home                   domain.HomeContent
+	NewsPage               domain.NewsPage
+	NewsItem               domain.NewsItem
+	Categories             []domain.NewsCategory
+	FAQs                   []domain.FAQ
+	Documents              []domain.Document
+	Offices                []domain.Office
+	Products               []domain.CardProduct
+	Tariffs                []domain.Tariff
+	Cities                 []string
+	Receipt                *domain.Receipt
+	Account                domain.AccountOverview
+	Admin                  domain.AdminOverview
+	AdminSection           string
+	AdminUser              domain.AdminUserDetail
+	HolidayThemes          domain.HolidayThemeSettings
+	EditHolidayTheme       domain.HolidayThemeConfiguration
 	HolidayThemeActiveName string
-	HolidayTheme HolidayThemeView
-	EditPage      domain.Page
-	EditNews      domain.NewsItem
-	EditFAQ       domain.FAQ
-	EditDocument  domain.Document
-	EditOffice    domain.Office
-	EditProduct   domain.CardProduct
-	EditTariff    domain.Tariff
-	Payment       *domain.Payment
+	HolidayTheme           HolidayThemeView
+	EditPage               domain.Page
+	EditNews               domain.NewsItem
+	EditFAQ                domain.FAQ
+	EditDocument           domain.Document
+	EditOffice             domain.Office
+	EditProduct            domain.CardProduct
+	EditTariff             domain.Tariff
+	Payment                *domain.Payment
 
 	AuthMode    string
 	CatalogMode string
@@ -72,32 +72,32 @@ type ViewData struct {
 }
 
 type Renderer struct {
-	templates map[string]*template.Template
+	templates        map[string]*template.Template
 	holidayTemplates map[domain.HolidayThemeKey]map[string]*template.Template
 }
 
 func NewRenderer() (*Renderer, error) {
 	functions := template.FuncMap{
-		"money":       formatMoney,
-		"rublesInput": formatRublesInput,
-		"date":        formatDate,
-		"datetime":    formatDateTime,
-		"safeHTML":    func(value string) template.HTML { return template.HTML(value) }, // #nosec G203 -- HTML is sanitized in the application layer.
-		"pageURL":     pageURL,
-		"seq":         sequence,
-		"statusLabel": paymentStatusLabel,
-		"statusClass": paymentStatusClass,
-		"roleLabel":         roleLabel,
-		"auditActionLabel":  auditActionLabel,
-		"auditEntityLabel":  auditEntityLabel,
-		"auditMeta":         auditMeta,
-		"feedbackStatus":    feedbackStatusLabel,
-		"feedbackClass":     feedbackStatusClass,
-		"initials":          initials,
-		"query":             queryURL,
-		"fileSize":          formatFileSize,
-		"accent":            accentClass,
-		"isImage":           isImagePath,
+		"money":            formatMoney,
+		"rublesInput":      formatRublesInput,
+		"date":             formatDate,
+		"datetime":         formatDateTime,
+		"safeHTML":         func(value string) template.HTML { return template.HTML(value) }, // #nosec G203 -- HTML is sanitized in the application layer.
+		"pageURL":          pageURL,
+		"seq":              sequence,
+		"statusLabel":      paymentStatusLabel,
+		"statusClass":      paymentStatusClass,
+		"roleLabel":        roleLabel,
+		"auditActionLabel": auditActionLabel,
+		"auditEntityLabel": auditEntityLabel,
+		"auditMeta":        auditMeta,
+		"feedbackStatus":   feedbackStatusLabel,
+		"feedbackClass":    feedbackStatusClass,
+		"initials":         initials,
+		"query":            queryURL,
+		"fileSize":         formatFileSize,
+		"accent":           accentClass,
+		"isImage":          isImagePath,
 	}
 	pages := []string{
 		"home", "content", "news-list", "news-detail", "cards", "tariffs",
@@ -106,7 +106,7 @@ func NewRenderer() (*Renderer, error) {
 		"admin-catalog-form", "admin-user-detail", "admin-holiday-themes", "error",
 	}
 	result := &Renderer{
-		templates: make(map[string]*template.Template, len(pages)),
+		templates:        make(map[string]*template.Template, len(pages)),
 		holidayTemplates: make(map[domain.HolidayThemeKey]map[string]*template.Template),
 	}
 	for _, page := range pages {

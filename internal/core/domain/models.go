@@ -271,31 +271,31 @@ type CardTransaction struct {
 }
 
 type AdminUserDetail struct {
-	User           User
-	Summary        UserAuditSummary
-	AuditEntries   []AuditEntry
-	AuditActions   []string
-	AuditAction    string
-	AuditOrder     string
-	AuditPage      int
+	User            User
+	Summary         UserAuditSummary
+	AuditEntries    []AuditEntry
+	AuditActions    []string
+	AuditAction     string
+	AuditOrder      string
+	AuditPage       int
 	AuditTotalPages int
-	AuditTotal     int
-	Cards          []TransportCard
-	Payments       []Payment
-	Transactions   []CardTransaction
-	TxKind         string
-	TxCardID       string
-	TxOrder        string
-	TxID           string
-	TxFrom         string
-	TxTo           string
-	TxPage         int
-	TxTotalPages   int
-	TxTotal        int
-	PaidTotal      int64
-	SpentTotal     int64
-	PaymentCount   int
-	TripCount      int
+	AuditTotal      int
+	Cards           []TransportCard
+	Payments        []Payment
+	Transactions    []CardTransaction
+	TxKind          string
+	TxCardID        string
+	TxOrder         string
+	TxID            string
+	TxFrom          string
+	TxTo            string
+	TxPage          int
+	TxTotalPages    int
+	TxTotal         int
+	PaidTotal       int64
+	SpentTotal      int64
+	PaymentCount    int
+	TripCount       int
 }
 
 type Upload struct {
