@@ -142,6 +142,7 @@
   {{if .User.Role.IsAdmin}}
   <a class="{{if or (eq .AdminSection "users") (eq .AdminSection "user-detail")}}active{{end}}" href="/admin/users"><svg aria-hidden="true"><use href="/static/img/icons.svg#users"></use></svg>Пользователи</a>
   <a class="{{if eq .AdminSection "audit"}}active{{end}}" href="/admin/audit"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>Журнал действий</a>
+  <a class="{{if eq .AdminSection "holiday-themes"}}active{{end}}" href="/admin/holiday-themes"><svg aria-hidden="true"><use href="/static/img/icons.svg#settings"></use></svg>Праздничные темы</a>
   {{end}}
   <a href="/" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть сайт</a>
 </nav>

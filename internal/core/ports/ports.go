@@ -96,6 +96,13 @@ type AuditRepository interface {
 	AuditSummaryByActor(context.Context, string) (domain.UserAuditSummary, error)
 }
 
+type HolidayThemeRepository interface {
+	HolidayThemeState(context.Context) (domain.HolidayThemeState, error)
+	HolidayThemeConfig(context.Context, domain.HolidayThemeKey) (domain.HolidayThemeConfig, error)
+	ListHolidayThemeConfigs(context.Context) ([]domain.HolidayThemeConfig, error)
+	SaveHolidayTheme(context.Context, domain.HolidayThemeState, domain.HolidayThemeConfig) (domain.HolidayThemeState, error)
+}
+
 type HealthRepository interface {
 	Ping(context.Context) error
 }

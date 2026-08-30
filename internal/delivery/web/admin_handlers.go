@@ -2,6 +2,8 @@ package web
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -107,6 +109,233 @@ func (s *Server) adminUserDetail(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) adminAudit(w http.ResponseWriter, r *http.Request) {
 	s.renderAdminSection(w, r, "audit")
+}
+
+func (s *Server) adminHolidayThemes(w http.ResponseWriter, r *http.Request) {
+	s.renderAdminHolidayThemes(w, r, http.StatusOK, r.URL.Query().Get("theme"), nil, nil)
+}
+
+func (s *Server) adminHolidayThemesSave(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		s.renderAdminHolidayThemes(w, r, http.StatusUnprocessableEntity, "", nil, map[string]string{
+			"_form": "Не удалось прочитать отправленные данные. Повторите попытку.",
+		})
+		return
+	}
+	actor := *userFromContext(r.Context())
+	update, form := holidayThemeUpdateFromForm(r)
+	if fields := validateHolidayThemeForm(form); len(fields) > 0 {
+		s.renderAdminHolidayThemes(w, r, http.StatusUnprocessableEntity, string(update.ThemeKey), form, fields)
+		return
+	}
+	if _, err := s.holiday.Save(r.Context(), actor, update, clientIP(r)); err != nil {
+		var validation domain.ValidationErrors
+		if errors.As(err, &validation) {
+			s.renderAdminHolidayThemes(w, r, http.StatusUnprocessableEntity, string(update.ThemeKey), form, validation.ByField())
+			return
+		}
+		s.renderError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/holiday-themes?theme="+url.QueryEscape(string(update.ThemeKey))+"&status=holiday-theme-saved", http.StatusSeeOther)
+}
+
+func (s *Server) renderAdminHolidayThemes(
+	w http.ResponseWriter,
+	r *http.Request,
+	status int,
+	requestedTheme string,
+	form, fields map[string]string,
+) {
+	actor := *userFromContext(r.Context())
+	settings, err := s.holiday.Settings(r.Context(), actor)
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
+	selected, ok := selectHolidayTheme(settings, requestedTheme)
+	if !ok {
+		s.renderError(w, r, domain.ErrNotFound)
+		return
+	}
+	data := s.baseData(r, "Праздничные темы — ОТК", "Управление праздничным оформлением сайта.", "admin")
+	data.HolidayThemes = settings
+	data.EditHolidayTheme = selected
+	data.HolidayThemeActiveName = holidayThemeName(settings, settings.State.ActiveThemeKey)
+	data.AdminSection = "holiday-themes"
+	if form == nil {
+		form = holidayThemeForm(selected.Theme, settings.State.Enabled)
+	}
+	data.Form = form
+	if fields != nil {
+		data.Errors = fields
+	}
+	if err := s.render.Render(w, status, "admin-holiday-themes", data); err != nil {
+		s.renderError(w, r, err)
+	}
+}
+
+func selectHolidayTheme(
+	settings domain.HolidayThemeSettings,
+	requested string,
+) (domain.HolidayThemeConfiguration, bool) {
+	requestedKey := domain.HolidayThemeKey(strings.TrimSpace(requested))
+	if requestedKey != "" {
+		for _, theme := range settings.Themes {
+			if theme.Definition.Key == requestedKey {
+				return theme, true
+			}
+		}
+	}
+	if settings.State.ActiveThemeKey != "" {
+		for _, theme := range settings.Themes {
+			if theme.Definition.Key == settings.State.ActiveThemeKey {
+				return theme, true
+			}
+		}
+	}
+	if len(settings.Themes) == 0 {
+		return domain.HolidayThemeConfiguration{}, false
+	}
+	return settings.Themes[0], true
+}
+
+func holidayThemeName(settings domain.HolidayThemeSettings, key domain.HolidayThemeKey) string {
+	for _, theme := range settings.Themes {
+		if theme.Definition.Key == key {
+			return theme.Definition.Name
+		}
+	}
+	if key == "" {
+		return "Не выбрана"
+	}
+	return "Неизвестная тема"
+}
+
+func holidayThemeForm(theme domain.ActiveHolidayTheme, enabled bool) map[string]string {
+	form := map[string]string{
+		"theme":             string(theme.Key),
+		"greeting_title":    theme.GreetingTitle,
+		"greeting_text":     theme.GreetingText,
+		"primary":           theme.Palette.Primary,
+		"primary_dark":      theme.Palette.PrimaryDark,
+		"accent":            theme.Palette.Accent,
+		"accent_soft":       theme.Palette.AccentSoft,
+		"hero_background":   theme.Palette.HeroBackground,
+		"footer_background": theme.Palette.FooterBackground,
+		"surface":           theme.Palette.Surface,
+		"text":              theme.Palette.Text,
+		"intensity":         string(theme.Effects.Intensity),
+	}
+	if enabled {
+		form["enabled"] = "on"
+	}
+	if theme.Effects.Enabled {
+		form["effects_enabled"] = "on"
+	}
+	if theme.NewYear != nil {
+		form["snow_density"] = strconv.Itoa(theme.NewYear.SnowDensity)
+		if theme.NewYear.LightTwinkle {
+			form["light_twinkle"] = "on"
+		}
+	}
+	if theme.Spring != nil {
+		form["petal_count"] = strconv.Itoa(theme.Spring.PetalCount)
+		if theme.Spring.PetalDrift {
+			form["petal_drift"] = "on"
+		}
+		if theme.Spring.BotanicalGrowth {
+			form["botanical_growth"] = "on"
+		}
+	}
+	return form
+}
+
+func holidayThemeUpdateFromForm(r *http.Request) (domain.HolidayThemeUpdate, map[string]string) {
+	form := map[string]string{
+		"theme":             r.FormValue("theme"),
+		"enabled":           r.FormValue("enabled"),
+		"greeting_title":    r.FormValue("greeting_title"),
+		"greeting_text":     r.FormValue("greeting_text"),
+		"primary":           r.FormValue("primary"),
+		"primary_dark":      r.FormValue("primary_dark"),
+		"accent":            r.FormValue("accent"),
+		"accent_soft":       r.FormValue("accent_soft"),
+		"hero_background":   r.FormValue("hero_background"),
+		"footer_background": r.FormValue("footer_background"),
+		"surface":           r.FormValue("surface"),
+		"text":              r.FormValue("text"),
+		"effects_enabled":   r.FormValue("effects_enabled"),
+		"intensity":         r.FormValue("intensity"),
+		"snow_density":      r.FormValue("snow_density"),
+		"light_twinkle":     r.FormValue("light_twinkle"),
+		"petal_count":       r.FormValue("petal_count"),
+		"petal_drift":       r.FormValue("petal_drift"),
+		"botanical_growth":  r.FormValue("botanical_growth"),
+	}
+	key := domain.HolidayThemeKey(form["theme"])
+	update := domain.HolidayThemeUpdate{
+		Enabled:       form["enabled"] == "on",
+		ThemeKey:      key,
+		GreetingTitle: form["greeting_title"],
+		GreetingText:  form["greeting_text"],
+		Palette: map[string]string{
+			"primary":           form["primary"],
+			"primary_dark":      form["primary_dark"],
+			"accent":            form["accent"],
+			"accent_soft":       form["accent_soft"],
+			"hero_background":   form["hero_background"],
+			"footer_background": form["footer_background"],
+			"surface":           form["surface"],
+			"text":              form["text"],
+		},
+		EffectConfig: map[string]json.RawMessage{
+			"effects_enabled": holidayThemeBooleanValue(form["effects_enabled"]),
+			"intensity":       holidayThemeStringValue(form["intensity"]),
+		},
+	}
+	switch key {
+	case domain.HolidayThemeNewYear:
+		update.EffectConfig["snow_density"] = holidayThemeNumberValue(form["snow_density"])
+		update.EffectConfig["light_twinkle"] = holidayThemeBooleanValue(form["light_twinkle"])
+	case domain.HolidayThemeSpring:
+		update.EffectConfig["petal_count"] = holidayThemeNumberValue(form["petal_count"])
+		update.EffectConfig["petal_drift"] = holidayThemeBooleanValue(form["petal_drift"])
+		update.EffectConfig["botanical_growth"] = holidayThemeBooleanValue(form["botanical_growth"])
+	}
+	return update, form
+}
+
+func validateHolidayThemeForm(form map[string]string) map[string]string {
+	if value := form["enabled"]; value != "" && value != "on" {
+		return map[string]string{"enabled": "Некорректное значение переключателя оформления"}
+	}
+	return nil
+}
+
+func holidayThemeBooleanValue(value string) json.RawMessage {
+	switch value {
+	case "":
+		return json.RawMessage("false")
+	case "on":
+		return json.RawMessage("true")
+	default:
+		return holidayThemeStringValue(value)
+	}
+}
+
+func holidayThemeNumberValue(value string) json.RawMessage {
+	number, err := strconv.Atoi(strings.TrimSpace(value))
+	if err != nil {
+		return holidayThemeStringValue(value)
+	}
+	encoded, _ := json.Marshal(number)
+	return json.RawMessage(encoded)
+}
+
+func holidayThemeStringValue(value string) json.RawMessage {
+	encoded, _ := json.Marshal(value)
+	return json.RawMessage(encoded)
 }
 
 func (s *Server) renderAdminSection(w http.ResponseWriter, r *http.Request, section string) {

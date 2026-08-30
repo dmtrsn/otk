@@ -51,6 +51,9 @@ type ViewData struct {
 	Admin         domain.AdminOverview
 	AdminSection  string
 	AdminUser     domain.AdminUserDetail
+	HolidayThemes domain.HolidayThemeSettings
+	EditHolidayTheme domain.HolidayThemeConfiguration
+	HolidayThemeActiveName string
 	EditPage      domain.Page
 	EditNews      domain.NewsItem
 	EditFAQ       domain.FAQ
@@ -98,7 +101,7 @@ func NewRenderer() (*Renderer, error) {
 		"home", "content", "news-list", "news-detail", "cards", "tariffs",
 		"faq", "documents", "contacts", "fiscal", "auth", "account",
 		"admin-dashboard", "admin-page-form", "admin-news-form",
-		"admin-catalog-form", "admin-user-detail", "error",
+		"admin-catalog-form", "admin-user-detail", "admin-holiday-themes", "error",
 	}
 	result := &Renderer{templates: make(map[string]*template.Template, len(pages))}
 	for _, page := range pages {

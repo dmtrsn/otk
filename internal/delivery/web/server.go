@@ -42,6 +42,7 @@ type Server struct {
 	support *service.Support
 	admin   *service.Admin
 	catalog *service.Catalog
+	holiday *service.HolidayThemes
 	health  ports.HealthRepository
 	limiter *rateLimiter
 }
@@ -63,6 +64,7 @@ func NewServer(
 	support *service.Support,
 	admin *service.Admin,
 	catalog *service.Catalog,
+	holiday *service.HolidayThemes,
 	health ports.HealthRepository,
 ) (*Server, error) {
 	renderer, err := NewRenderer()
@@ -72,7 +74,7 @@ func NewServer(
 	return &Server{
 		config: config, logger: logger, render: renderer, auth: auth,
 		content: content, account: account, support: support, admin: admin,
-		catalog: catalog, health: health, limiter: newRateLimiter(),
+		catalog: catalog, holiday: holiday, health: health, limiter: newRateLimiter(),
 	}, nil
 }
 
@@ -139,8 +141,10 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/users", s.requireAdmin(http.HandlerFunc(s.adminUsers)))
 	mux.Handle("GET /admin/users/{id}", s.requireAdmin(http.HandlerFunc(s.adminUserDetail)))
 	mux.Handle("GET /admin/audit", s.requireAdmin(http.HandlerFunc(s.adminAudit)))
+	mux.Handle("GET /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemes)))
 	mux.Handle("POST /admin/users", s.requireAdmin(http.HandlerFunc(s.adminUserCreate)))
 	mux.Handle("POST /admin/users/{id}/active", s.requireAdmin(http.HandlerFunc(s.adminUserActive)))
+	mux.Handle("POST /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemesSave)))
 	mux.Handle("POST /admin/uploads", s.requireEditor(http.HandlerFunc(s.adminUpload)))
 
 	mux.HandleFunc("GET /{slug}", s.staticPage)
@@ -529,6 +533,8 @@ func noticeText(code string) string {
 		return "Обращение закрыто."
 	case "feedback-reopened":
 		return "Обращение снова открыто."
+	case "holiday-theme-saved":
+		return "Настройки праздничной темы сохранены."
 	default:
 		return ""
 	}

@@ -29,6 +29,37 @@
     field.addEventListener("change", () => field.form?.requestSubmit());
   });
 
+  document.querySelectorAll("[data-color-pair]").forEach((pair) => {
+    const picker = pair.querySelector("[data-color-picker]");
+    const hex = pair.querySelector("[data-color-hex]");
+    if (!picker || !hex) return;
+    const isHexColor = (value) => /^#[0-9a-f]{6}$/i.test(value.trim());
+    picker.addEventListener("input", () => {
+      hex.value = picker.value.toUpperCase();
+    });
+    hex.addEventListener("input", () => {
+      if (isHexColor(hex.value)) picker.value = hex.value;
+    });
+  });
+
+  document.querySelectorAll("[data-submit-state]").forEach((form) => {
+    const button = form.querySelector("[data-submit-button]");
+    if (!button) return;
+    const label = button.textContent;
+    const reset = () => {
+      button.disabled = false;
+      button.textContent = label;
+      form.removeAttribute("aria-busy");
+    };
+    form.addEventListener("submit", () => {
+      if (!form.checkValidity() || button.disabled) return;
+      button.disabled = true;
+      button.textContent = "Сохранение…";
+      form.setAttribute("aria-busy", "true");
+    });
+    window.addEventListener("pageshow", reset);
+  });
+
   document.querySelectorAll("[data-password-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
       const input = button.closest(".password-wrap")?.querySelector("[data-password]");

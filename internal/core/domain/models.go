@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 type Role string
 
@@ -341,4 +344,106 @@ type AdminOverview struct {
 	FeedbackCounts FeedbackCounts
 	AuditEntries   []AuditEntry
 	Uploads        []Upload
+}
+
+type HolidayThemeKey string
+
+const (
+	HolidayThemeNewYear HolidayThemeKey = "new-year"
+	HolidayThemeSpring  HolidayThemeKey = "spring"
+)
+
+type HolidayThemeState struct {
+	Enabled        bool
+	ActiveThemeKey HolidayThemeKey
+	UpdatedBy      string
+	UpdatedAt      time.Time
+}
+
+// HolidayThemeConfig is the persisted, untrusted configuration shape. The
+// service validates and normalizes its JSON-backed values before exposing them
+// to callers that could render a public theme.
+type HolidayThemeConfig struct {
+	ThemeKey      HolidayThemeKey
+	GreetingTitle string
+	GreetingText  string
+	Palette       map[string]string
+	EffectConfig  map[string]json.RawMessage
+	UpdatedBy     string
+	UpdatedAt     time.Time
+}
+
+type HolidayThemePalette struct {
+	Primary          string
+	PrimaryDark      string
+	Accent           string
+	AccentSoft       string
+	HeroBackground   string
+	FooterBackground string
+	Surface          string
+	Text             string
+}
+
+type HolidayThemeIntensity string
+
+const (
+	HolidayThemeIntensityLow    HolidayThemeIntensity = "low"
+	HolidayThemeIntensityMedium HolidayThemeIntensity = "medium"
+)
+
+type HolidayThemeEffects struct {
+	Enabled   bool
+	Intensity HolidayThemeIntensity
+}
+
+type NewYearHolidayThemeOptions struct {
+	SnowDensity  int
+	LightTwinkle bool
+}
+
+type SpringHolidayThemeOptions struct {
+	PetalCount      int
+	PetalDrift      bool
+	BotanicalGrowth bool
+}
+
+// ActiveHolidayTheme is the validated configuration that later public
+// rendering phases may consume. It intentionally contains no raw JSON, CSS,
+// HTML, template names, or placement data.
+type ActiveHolidayTheme struct {
+	Key           HolidayThemeKey
+	GreetingTitle string
+	GreetingText  string
+	Palette       HolidayThemePalette
+	Effects       HolidayThemeEffects
+	NewYear       *NewYearHolidayThemeOptions
+	Spring        *SpringHolidayThemeOptions
+	UpdatedAt     time.Time
+}
+
+type HolidayThemeDefinition struct {
+	Key  HolidayThemeKey
+	Name string
+}
+
+type HolidayThemeConfiguration struct {
+	Definition HolidayThemeDefinition
+	Theme      ActiveHolidayTheme
+}
+
+type HolidayThemeSettings struct {
+	State  HolidayThemeState
+	Themes []HolidayThemeConfiguration
+}
+
+// HolidayThemeUpdate is the core-service input used by the future admin form.
+// Palette and effect values are validated against the selected code-defined
+// theme before persistence.
+type HolidayThemeUpdate struct {
+	Enabled       bool
+	ThemeKey      HolidayThemeKey
+	GreetingTitle string
+	GreetingText  string
+	Palette       map[string]string
+	EffectConfig  map[string]json.RawMessage
 }
