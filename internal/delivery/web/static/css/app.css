@@ -16,6 +16,11 @@
   --line: #dce5eb;
   --surface: #ffffff;
   --soft: #f5f8fa;
+  --theme-accent: var(--blue-700);
+  --theme-accent-soft: var(--blue-100);
+  --theme-hero-background-start: #f7fbfe;
+  --theme-hero-background-end: #eaf6fc;
+  --theme-footer-background: #092f4c;
   --danger: #ba3b46;
   --danger-soft: #fff0f1;
   --success: #19795e;
@@ -581,10 +586,45 @@ h3 {
   border: 1px solid #bfe6d9;
 }
 
+/* Shared holiday theme shell */
+.holiday-greeting {
+  color: var(--ink);
+  background: var(--surface);
+  border-bottom: 1px solid var(--theme-accent-soft);
+}
+
+.holiday-greeting-inner {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: .35rem 1rem;
+  padding-block: .85rem;
+  border-left: 4px solid var(--theme-accent);
+  padding-left: 1rem;
+}
+
+.holiday-greeting-title,
+.holiday-greeting-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.holiday-greeting-title {
+  font-weight: 760;
+}
+
+.holiday-greeting-text {
+  white-space: pre-line;
+}
+
+[data-holiday-decoration],
+[data-holiday-decoration] * {
+  pointer-events: none;
+}
+
 .site-footer {
   padding-top: 4rem;
   color: #b9ccd9;
-  background: #092f4c;
+  background: var(--theme-footer-background);
 }
 
 .footer-grid {
@@ -671,7 +711,7 @@ h3 {
   padding: clamp(4rem, 7vw, 7rem) 0 5rem;
   background:
     radial-gradient(circle at 72% 35%, rgba(19, 130, 196, .12), transparent 25rem),
-    linear-gradient(135deg, #f7fbfe 0%, #eaf6fc 100%);
+    linear-gradient(135deg, var(--theme-hero-background-start) 0%, var(--theme-hero-background-end) 100%);
 }
 
 .hero::before {
@@ -4632,6 +4672,10 @@ td small {
     display: grid;
   }
 
+  .holiday-greeting-inner {
+    grid-template-columns: 1fr;
+  }
+
   .hero-visual {
     min-height: 285px;
   }
@@ -4812,6 +4856,13 @@ td small {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
+  [data-holiday-decoration],
+  [data-holiday-decoration] * {
+    transition: none !important;
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

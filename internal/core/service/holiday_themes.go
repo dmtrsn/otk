@@ -164,6 +164,7 @@ func (s *HolidayThemes) Active(ctx context.Context) (domain.ActiveHolidayTheme, 
 	if len(validation) > 0 {
 		return domain.ActiveHolidayTheme{}, validation
 	}
+	theme.UpdatedAt = state.UpdatedAt
 	return theme, nil
 }
 

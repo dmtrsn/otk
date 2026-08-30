@@ -2,6 +2,8 @@ package web
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -15,6 +17,139 @@ import (
 	"github.com/sotk/site/internal/core/ports"
 	"github.com/sotk/site/internal/core/service"
 )
+
+func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	configureActiveHolidayTheme(repository, domain.HolidayThemeNewYear)
+
+	request := httptest.NewRequest(http.MethodGet, "/cards", nil)
+	data := server.baseData(request, "Карты — ОТК", "Описание", "cards")
+	if !data.HolidayTheme.Enabled || data.HolidayTheme.Key != domain.HolidayThemeNewYear {
+		t.Fatalf("public holiday view = %#v", data.HolidayTheme)
+	}
+	if data.HolidayTheme.NewYear == nil || data.HolidayTheme.NewYear.SnowDensity != 12 {
+		t.Fatalf("public effect metadata = %#v", data.HolidayTheme.NewYear)
+	}
+
+	data.Status = http.StatusOK
+	data.Message = "Содержимое"
+	response := httptest.NewRecorder()
+	if err := server.render.Render(response, http.StatusOK, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		`<meta name="theme-color" content="#0B3B60">`,
+		`href="/holiday-theme.css?v=`,
+		`class="holiday-theme holiday-theme-new-year" data-holiday-theme="new-year"`,
+		`aria-label="Праздничное поздравление"`,
+		`&lt;strong&gt;С Новым годом&lt;/strong&gt;`,
+		"Счастливых\nпоездок!",
+	} {
+		if !strings.Contains(body, expected) {
+			t.Fatalf("active public output does not contain %q: %s", expected, body)
+		}
+	}
+
+	adminRequest := httptest.NewRequest(http.MethodGet, "/admin/holiday-themes", nil)
+	adminData := server.baseData(adminRequest, "CMS", "", "admin")
+	if adminData.HolidayTheme.Enabled {
+		t.Fatalf("admin holiday view = %#v, want disabled", adminData.HolidayTheme)
+	}
+}
+
+func TestHolidayThemeDisabledAndLookupFailurePreserveDefaultOutput(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	request := httptest.NewRequest(http.MethodGet, "/login", nil)
+	data := server.baseData(request, "Вход — ОТК", "", "")
+	data.Status = http.StatusOK
+	data.Message = "Содержимое"
+
+	response := httptest.NewRecorder()
+	if err := server.render.Render(response, http.StatusOK, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, `<meta name="theme-color" content="#0b6aa9">`) ||
+		!strings.Contains(body, `<body class="">`) {
+		t.Fatalf("disabled output did not preserve default theme: %s", body)
+	}
+	for _, forbidden := range []string{"/holiday-theme.css", "data-holiday-theme=", "holiday-greeting"} {
+		if strings.Contains(body, forbidden) {
+			t.Fatalf("disabled output contains %q: %s", forbidden, body)
+		}
+	}
+
+	repository.stateErr = errors.New("database unavailable")
+	data = server.baseData(request, "Вход — ОТК", "", "")
+	if data.HolidayTheme.Enabled {
+		t.Fatalf("lookup failure holiday view = %#v, want disabled", data.HolidayTheme)
+	}
+}
+
+func TestHolidayThemeStylesheetEndpointSupportsRevalidationAndDisable(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	configureActiveHolidayTheme(repository, domain.HolidayThemeNewYear)
+	handler := server.Handler()
+
+	request := httptest.NewRequest(http.MethodGet, "/holiday-theme.css", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("stylesheet status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if contentType := response.Header().Get("Content-Type"); contentType != "text/css; charset=utf-8" {
+		t.Fatalf("stylesheet Content-Type = %q", contentType)
+	}
+	if cacheControl := response.Header().Get("Cache-Control"); cacheControl != "public, max-age=0, must-revalidate" {
+		t.Fatalf("stylesheet Cache-Control = %q", cacheControl)
+	}
+	stylesheet := response.Body.String()
+	for _, expected := range []string{
+		"--blue-700: #0B3B60;",
+		"--theme-accent: #C79A2B;",
+		"--theme-hero-background-end: #EAF3F8;",
+		"--theme-footer-background: #06243C;",
+	} {
+		if !strings.Contains(stylesheet, expected) {
+			t.Fatalf("stylesheet does not contain %q: %s", expected, stylesheet)
+		}
+	}
+	etag := response.Header().Get("ETag")
+	if etag == "" {
+		t.Fatal("stylesheet ETag is empty")
+	}
+
+	request = httptest.NewRequest(http.MethodGet, "/holiday-theme.css", nil)
+	request.Header.Set("If-None-Match", etag)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusNotModified || response.Body.Len() != 0 {
+		t.Fatalf("conditional stylesheet status = %d, body = %q", response.Code, response.Body.String())
+	}
+
+	repository.state.Enabled = false
+	request = httptest.NewRequest(http.MethodGet, "/holiday-theme.css", nil)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusNoContent || response.Body.Len() != 0 {
+		t.Fatalf("disabled stylesheet status = %d, body = %q", response.Code, response.Body.String())
+	}
+}
+
+func TestHolidayThemeStylesheetFailsClosedForUntrustedPersistedColor(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	configureActiveHolidayTheme(repository, domain.HolidayThemeNewYear)
+	config := repository.configs[domain.HolidayThemeNewYear]
+	config.Palette["primary"] = "#0B3B60;}body{display:none"
+	repository.configs[domain.HolidayThemeNewYear] = config
+
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/holiday-theme.css", nil))
+	if response.Code != http.StatusNoContent || response.Body.Len() != 0 {
+		t.Fatalf("invalid stylesheet status = %d, body = %q", response.Code, response.Body.String())
+	}
+}
 
 func TestHolidayThemeAdminRequiresAdministrator(t *testing.T) {
 	server, _ := newHolidayThemeWebServer(t)
@@ -196,9 +331,14 @@ type holidayThemeWebRepository struct {
 	state       domain.HolidayThemeState
 	stateExists bool
 	configs     map[domain.HolidayThemeKey]domain.HolidayThemeConfig
+	stateErr    error
+	configErr   error
 }
 
 func (r *holidayThemeWebRepository) HolidayThemeState(context.Context) (domain.HolidayThemeState, error) {
+	if r.stateErr != nil {
+		return domain.HolidayThemeState{}, r.stateErr
+	}
 	if !r.stateExists {
 		return domain.HolidayThemeState{}, domain.ErrNotFound
 	}
@@ -209,6 +349,9 @@ func (r *holidayThemeWebRepository) HolidayThemeConfig(
 	_ context.Context,
 	key domain.HolidayThemeKey,
 ) (domain.HolidayThemeConfig, error) {
+	if r.configErr != nil {
+		return domain.HolidayThemeConfig{}, r.configErr
+	}
 	config, ok := r.configs[key]
 	if !ok {
 		return domain.HolidayThemeConfig{}, domain.ErrNotFound
@@ -247,4 +390,34 @@ type holidayThemeWebClock struct{}
 
 func (holidayThemeWebClock) Now() time.Time {
 	return time.Date(2026, time.January, 2, 3, 4, 5, 0, time.UTC)
+}
+
+func configureActiveHolidayTheme(repository *holidayThemeWebRepository, key domain.HolidayThemeKey) {
+	updatedAt := time.Date(2026, time.January, 2, 3, 4, 5, 6, time.UTC)
+	repository.state = domain.HolidayThemeState{
+		Enabled: true, ActiveThemeKey: key, UpdatedAt: updatedAt,
+	}
+	repository.stateExists = true
+	repository.configs[key] = domain.HolidayThemeConfig{
+		ThemeKey:      key,
+		GreetingTitle: "<strong>С Новым годом</strong>",
+		GreetingText:  "Счастливых\nпоездок!",
+		Palette: map[string]string{
+			"primary":           "#0B3B60",
+			"primary_dark":      "#06243C",
+			"accent":            "#C79A2B",
+			"accent_soft":       "#F4E4B5",
+			"hero_background":   "#EAF3F8",
+			"footer_background": "#06243C",
+			"surface":           "#FFFFFF",
+			"text":              "#132235",
+		},
+		EffectConfig: map[string]json.RawMessage{
+			"effects_enabled": json.RawMessage("true"),
+			"intensity":       json.RawMessage(`"low"`),
+			"snow_density":    json.RawMessage("12"),
+			"light_twinkle":   json.RawMessage("true"),
+		},
+		UpdatedAt: updatedAt.Add(-time.Hour),
+	}
 }

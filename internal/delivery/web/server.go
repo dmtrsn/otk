@@ -92,6 +92,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /health/ready", s.ready)
 	mux.HandleFunc("GET /robots.txt", s.robots)
 	mux.HandleFunc("GET /sitemap.xml", s.sitemap)
+	mux.HandleFunc("GET /holiday-theme.css", s.holidayThemeCSS)
 
 	mux.HandleFunc("GET /", s.home)
 	mux.HandleFunc("GET /news", s.newsList)
@@ -166,7 +167,7 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 	if err != nil {
 		s.logger.Error("load menu", "error", err, "request_id", requestID(r))
 	}
-	return ViewData{
+	data := ViewData{
 		Title: title, Description: description,
 		Canonical: s.config.PublicURL + r.URL.Path,
 		Active:    active, Year: time.Now().Year(),
@@ -175,6 +176,8 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		User:   userPointer(r), Menu: buildMenu(menu),
 		Form: map[string]string{}, Errors: map[string]string{},
 	}
+	data.HolidayTheme = s.publicHolidayTheme(r)
+	return data
 }
 
 func buildMenu(pages []domain.Page) []MenuItem {

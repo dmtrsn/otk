@@ -192,10 +192,12 @@ func TestHolidayThemesValidationRejectsUnsafeConfiguration(t *testing.T) {
 }
 
 func TestHolidayThemesActiveUsesDefaultsAndFailsClosed(t *testing.T) {
+	updatedAt := time.Date(2026, time.January, 5, 6, 7, 8, 0, time.UTC)
 	repository := &holidayThemeRepositoryFake{
 		state: domain.HolidayThemeState{
 			Enabled:        true,
 			ActiveThemeKey: domain.HolidayThemeNewYear,
+			UpdatedAt:      updatedAt,
 		},
 	}
 	holidayThemes := newHolidayThemesForTest(repository)
@@ -206,6 +208,9 @@ func TestHolidayThemesActiveUsesDefaultsAndFailsClosed(t *testing.T) {
 	}
 	if theme.Key != domain.HolidayThemeNewYear || theme.NewYear == nil || theme.NewYear.SnowDensity != 12 {
 		t.Fatalf("Active() missing config = %#v", theme)
+	}
+	if !theme.UpdatedAt.Equal(updatedAt) {
+		t.Fatalf("Active() UpdatedAt = %v, want state timestamp %v", theme.UpdatedAt, updatedAt)
 	}
 
 	repository.state.ActiveThemeKey = "retired-theme"

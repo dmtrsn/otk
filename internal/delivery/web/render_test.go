@@ -15,6 +15,25 @@ func TestTemplatesParse(t *testing.T) {
 	}
 }
 
+func TestTemplatesExposeHolidayDecorationHooks(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for page, view := range renderer.templates {
+		for _, hook := range []string{
+			"holiday-header-decoration",
+			"holiday-footer-decoration",
+			"holiday-home-decoration",
+		} {
+			if view.Lookup(hook) == nil {
+				t.Errorf("template %s does not expose %s", page, hook)
+			}
+		}
+	}
+}
+
 func TestTemplatesExecute(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()

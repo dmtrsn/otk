@@ -4,18 +4,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b6aa9">
+  <meta name="theme-color" content="{{if .HolidayTheme.Enabled}}{{.HolidayTheme.Palette.Primary}}{{else}}#0b6aa9{{end}}">
   <meta name="description" content="{{.Description}}">
   <link rel="canonical" href="{{.Canonical}}">
   <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/app.css">
+  {{if .HolidayTheme.Enabled}}<link rel="stylesheet" href="{{.HolidayTheme.StylesheetURL}}">{{end}}
   <script src="/static/js/app.js" defer></script>
   <title>{{.Title}}</title>
 </head>
-<body class="{{if eq .Active "admin"}}admin-body{{end}}">
+<body class="{{if eq .Active "admin"}}admin-body{{else if .HolidayTheme.Enabled}}holiday-theme {{.HolidayTheme.BodyClass}}{{end}}"{{if .HolidayTheme.Enabled}} data-holiday-theme="{{.HolidayTheme.Key}}"{{end}}>
   <a class="skip-link" href="#content">К содержанию</a>
   {{template "header" .}}
   <main id="content">
+    {{if .HolidayTheme.HasGreeting}}
+      <aside class="holiday-greeting" aria-label="Праздничное поздравление">
+        <div class="container holiday-greeting-inner">
+          {{if .HolidayTheme.GreetingTitle}}<p class="holiday-greeting-title">{{.HolidayTheme.GreetingTitle}}</p>{{end}}
+          {{if .HolidayTheme.GreetingText}}<p class="holiday-greeting-text">{{.HolidayTheme.GreetingText}}</p>{{end}}
+        </div>
+      </aside>
+    {{end}}
     {{if .Notice}}
       <div class="container notice notice-success" role="status">
         <svg aria-hidden="true"><use href="/static/img/icons.svg#check"></use></svg>

@@ -54,6 +54,7 @@ type ViewData struct {
 	HolidayThemes domain.HolidayThemeSettings
 	EditHolidayTheme domain.HolidayThemeConfiguration
 	HolidayThemeActiveName string
+	HolidayTheme HolidayThemeView
 	EditPage      domain.Page
 	EditNews      domain.NewsItem
 	EditFAQ       domain.FAQ
@@ -72,6 +73,7 @@ type ViewData struct {
 
 type Renderer struct {
 	templates map[string]*template.Template
+	holidayTemplates map[domain.HolidayThemeKey]map[string]*template.Template
 }
 
 func NewRenderer() (*Renderer, error) {
@@ -103,18 +105,38 @@ func NewRenderer() (*Renderer, error) {
 		"admin-dashboard", "admin-page-form", "admin-news-form",
 		"admin-catalog-form", "admin-user-detail", "admin-holiday-themes", "error",
 	}
-	result := &Renderer{templates: make(map[string]*template.Template, len(pages))}
+	result := &Renderer{
+		templates: make(map[string]*template.Template, len(pages)),
+		holidayTemplates: make(map[domain.HolidayThemeKey]map[string]*template.Template),
+	}
 	for _, page := range pages {
 		parsed, err := template.New("layout").Funcs(functions).ParseFS(
 			assets,
 			"templates/layout.gohtml",
 			"templates/partials.gohtml",
+			"templates/holiday/hooks.gohtml",
 			"templates/"+page+".gohtml",
 		)
 		if err != nil {
 			return nil, fmt.Errorf("шаблон %s: %w", page, err)
 		}
 		result.templates[page] = parsed
+		for key, plugin := range holidayThemeFrontendPlugins {
+			if len(plugin.templateFiles) == 0 {
+				continue
+			}
+			variant, cloneErr := parsed.Clone()
+			if cloneErr != nil {
+				return nil, fmt.Errorf("копирование шаблона %s для темы %s: %w", page, key, cloneErr)
+			}
+			if _, parseErr := variant.ParseFS(assets, plugin.templateFiles...); parseErr != nil {
+				return nil, fmt.Errorf("шаблон %s для темы %s: %w", page, key, parseErr)
+			}
+			if result.holidayTemplates[key] == nil {
+				result.holidayTemplates[key] = make(map[string]*template.Template, len(pages))
+			}
+			result.holidayTemplates[key][page] = variant
+		}
 	}
 	return result, nil
 }
@@ -123,6 +145,13 @@ func (r *Renderer) Render(w http.ResponseWriter, status int, name string, data V
 	view, ok := r.templates[name]
 	if !ok {
 		return fmt.Errorf("неизвестный шаблон %q", name)
+	}
+	if data.HolidayTheme.Enabled {
+		if themedPages := r.holidayTemplates[data.HolidayTheme.Key]; themedPages != nil {
+			if themedView := themedPages[name]; themedView != nil {
+				view = themedView
+			}
+		}
 	}
 	var output bytes.Buffer
 	if err := view.ExecuteTemplate(&output, "layout", data); err != nil {

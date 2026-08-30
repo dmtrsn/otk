@@ -2,84 +2,88 @@
 
 ## Completed work
 
-- Completed Phase 1: disabled-by-default persistence, domain/port contracts,
-  PostgreSQL store, supported-theme registry, validation, core service, and
-  focused unit tests.
-- Completed Phase 2: admin-only management page, GET configuration selector,
-  CSRF-protected POST save, server-side validation display, navigation entry,
-  responsive form styles, color-picker/HEX synchronization, and focused
-  handler tests.
-- Added `new-year` and `spring` defaults. Public pages remain unchanged: no
-  active-theme lookup, palette stylesheet, greeting, or decorations are wired.
+- Completed Phases 1 and 2: persistence/core service and admin configuration.
+- Completed Phase 3: public activation shell, palette, greeting, and frontend
+  extension infrastructure.
+- Public SSR requests resolve `HolidayThemes.Active`; lookup/validation failures
+  are logged and fail closed to the normal site. `/admin` requests never resolve
+  or apply the public theme.
+- Active public output receives a validated body class/data attribute, themed
+  `theme-color`, versioned palette stylesheet link, typed effect metadata, and
+  an escaped optional greeting below the header.
+- `GET /holiday-theme.css` emits only a fixed CSS-property allowlist, uses the
+  activation timestamp for its ETag/version, requires revalidation, and returns
+  204 when disabled or invalid.
+- Disabled output retains the original empty public body class, default meta
+  color, base design-token values, and has no holiday link, greeting, or markup.
+- Added shared non-interactive decoration and reduced-motion guards. No holiday
+  visual decorations were implemented in this phase.
 
 ## Important architecture decisions
 
-- `holiday_theme_state` is the singleton activation row; it retains the last
-  selected key even when disabled. `holiday_theme_configs` keeps one saved row
-  per theme. `SaveHolidayTheme` upserts both in one transaction.
-- The service registry is the authority for supported keys, display names,
-  default palette, allowed effect keys, and option bounds. Unknown active keys
-  fail closed to the disabled public-theme value.
-- Persisted JSON maps are untrusted and remain inside the repository/service
-  boundary. `ActiveHolidayTheme` exposes only normalized palette/effect types;
-  raw CSS, HTML, scripts, template names, and placement data are absent.
-- `HolidayThemes.Save` is admin-only, validates strict hex colors and required
-  contrast pairs, then writes a bounded `holiday_theme:update` audit record
-  containing only `theme_key` and `enabled`.
-- `GET /admin/holiday-themes?theme=<key>` selects a code-supported
-  configuration without changing it. Its POST saves that configuration and,
-  when enabled, makes it the sole active theme. Disabling preserves every
-  saved value and returns public pages to the normal appearance in Phase 3.
-- The admin form submits only named, typed fields; it never exposes JSON, CSS,
-  template identifiers, placement controls, or arbitrary effect values. The
-  optional JavaScript only synchronizes a native color picker with its HEX
-  field and gives the save button a loading state; HEX inputs remain usable
-  without JavaScript.
-- The CMS remains visually neutral. Do not resolve or apply holiday settings
-  from `baseData` until Phase 3.
+- `HolidayThemeView` is the zero-value-safe frontend model. It contains only
+  normalized domain values plus code-owned presentation metadata; persisted
+  JSON/CSS/HTML never reaches templates.
+- `holidayThemeFrontendPlugins` is the visual registry. Each holiday owns its
+  body class and may register its own template files. `NewRenderer` clones the
+  base page template set per registered visual implementation, avoiding a
+  central component/dispatcher with per-holiday conditionals.
+- Base templates expose empty `holiday-header-decoration`,
+  `holiday-footer-decoration`, and `holiday-home-decoration` hooks. A holiday
+  plugin file replaces those hooks only in that holiday's cloned template set,
+  so implementations may use substantially different markup.
+- The generated palette overrides existing public color tokens where possible
+  and adds semantic accent, hero-background, and footer-background tokens.
+  Admin pages load only `app.css` defaults and remain a neutral recovery path.
+- Decoration plugin roots must use `data-holiday-decoration`, be
+  `aria-hidden`, and remain code-owned. Shared CSS disables pointer interaction
+  and all decoration animation under `prefers-reduced-motion`.
+- `HolidayThemes.Active` now exposes the singleton state `UpdatedAt`, ensuring
+  activation changes version the public palette even when saved config values
+  are unchanged.
 
 ## Relevant files
 
-- Migration: `internal/platform/database/migrations/004_holiday_themes.sql`
-- Domain and port: `internal/core/domain/models.go`,
-  `internal/core/ports/ports.go`
-- Core service/tests: `internal/core/service/holiday_themes.go`,
-  `internal/core/service/holiday_themes_test.go`
-- PostgreSQL adapter: `internal/platform/database/holiday_theme_store.go`
-- Application/web wiring: `cmd/server/main.go`,
-  `internal/delivery/web/server.go`, `internal/delivery/web/admin_handlers.go`,
-  `internal/delivery/web/render.go`
-- Admin UI: `internal/delivery/web/templates/admin-holiday-themes.gohtml`,
+- Runtime/registry/CSS handler: `internal/delivery/web/holiday_handlers.go`
+- Public server integration: `internal/delivery/web/server.go`
+- View model and renderer variants: `internal/delivery/web/render.go`
+- Shared visual hooks: `internal/delivery/web/templates/holiday/hooks.gohtml`
+- Layout/global/home integration:
+  `internal/delivery/web/templates/layout.gohtml`,
   `internal/delivery/web/templates/partials.gohtml`,
-  `internal/delivery/web/static/css/app.css`,
-  `internal/delivery/web/static/js/app.js`
-- Handler tests: `internal/delivery/web/holiday_handlers_test.go`
+  `internal/delivery/web/templates/home.gohtml`
+- Shared tokens, greeting, pointer, responsive, and reduced-motion rules:
+  `internal/delivery/web/static/css/app.css`
+- Cache-version timestamp: `internal/core/service/holiday_themes.go`
+- Tests: `internal/delivery/web/holiday_handlers_test.go`,
+  `internal/delivery/web/render_test.go`,
+  `internal/core/service/holiday_themes_test.go`
 
 ## Tests executed
 
 - `go test ./internal/delivery/web ./internal/core/service` — passed.
 - `go test -race ./...` — passed.
-- `make test` — passed.
 - `go vet ./...` — passed.
-- `go build ./cmd/server` — passed.
-- `make check` — stopped at its existing formatting gate. `gofmt -l cmd internal`
-  reports only pre-existing differences in `internal/core/domain/models.go`,
-  `internal/delivery/web/render.go`, and
-  `internal/delivery/web/render_test.go`; all new Phase 2 Go files are formatted.
+- `CGO_ENABLED=0 go build -trimpath ./cmd/server` (output in `/tmp`) — passed.
+- `make check` — stopped at the existing formatting gate. `gofmt -l cmd
+  internal` still reports only the previously documented files:
+  `internal/core/domain/models.go`, `internal/delivery/web/render.go`, and
+  `internal/delivery/web/render_test.go`.
 
 ## Known issues / constraints
 
-- Phase 2 wires `HolidayThemes` only into the admin route; public pages still
-  do not consult it, so administrators cannot yet visually preview saved
-  palette, greeting, or effect values on the public site.
-- There is no PostgreSQL integration-test setup. Store behavior is covered by
-  the migration/transaction implementation and service fake-repository tests.
-- Preserve the existing unrelated formatting differences above.
+- No New Year or Spring decoration markup/assets/styles exist yet; active themes
+  currently apply only palette, identity, greeting, and typed metadata.
+- No browser/screenshot harness exists. Responsive, keyboard, zoom,
+  forced-colors, and reduced-motion visual acceptance remains for each visual
+  implementation phase.
+- There is still no PostgreSQL integration-test setup.
 
 ## Exact next implementation phase
 
-**Phase 3 — Public activation shell, palette, and greeting.** Resolve only the
-validated active configuration into public `ViewData`; add the safe generated
-palette stylesheet endpoint, body/meta/link/greeting integration, and disabled
-fallback tests. Keep admin pages neutral and do not add theme-specific
-decorations or effects yet.
+**Phase 4 — New Year visual implementation only.** Add a distinct code-owned
+New Year plugin template (register its file in
+`holidayThemeFrontendPlugins`) that replaces the header/footer/home hooks, then
+add scoped assets/styles, bounded effects, responsive compositions, explicit
+static reduced-motion behavior, and focused renderer/static tests. Complete the
+New Year visual/accessibility/performance acceptance before starting Spring.
