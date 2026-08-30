@@ -1,0 +1,104 @@
+{{/* Spring owns a sparse botanical composition rather than a reusable holiday ornament. */}}
+{{define "holiday-header-decoration"}}
+<div class="spring-header-sprig{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.Spring .HolidayTheme.Spring.BotanicalGrowth}} spring-botanical-growth{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 250 78" role="presentation" focusable="false">
+    <path class="spring-stem spring-header-stem" pathLength="1" d="M248 7c-34 1-26 30-65 35-39 4-39 27-84 28"/>
+    <path class="spring-stem spring-header-stem-secondary" pathLength="1" d="M202 36c-19-7-27-18-31-31"/>
+    <g class="spring-leaves spring-header-leaves">
+      <path d="M221 23c-15-12-25-8-27 3 12 4 21 2 27-3Z"/>
+      <path d="M195 39c11-15 22-15 27-5-9 8-18 10-27 5Z"/>
+      <path d="M166 48c-13-11-24-6-24 5 11 4 19 1 24-5Z"/>
+      <path d="M140 61c8-14 19-16 24-6-7 8-15 10-24 6Z"/>
+      <path d="M184 22c-15 0-21-8-16-17 10 3 15 8 16 17Z"/>
+    </g>
+    <g class="spring-bloom spring-header-bloom" transform="translate(169 7)">
+      <ellipse cx="0" cy="-7" rx="4.6" ry="7"/>
+      <ellipse cx="6.5" cy="-1.5" rx="4.6" ry="7" transform="rotate(72 6.5 -1.5)"/>
+      <ellipse cx="4" cy="6" rx="4.6" ry="7" transform="rotate(144 4 6)"/>
+      <ellipse cx="-4" cy="6" rx="4.6" ry="7" transform="rotate(216 -4 6)"/>
+      <ellipse cx="-6.5" cy="-1.5" rx="4.6" ry="7" transform="rotate(288 -6.5 -1.5)"/>
+      <circle cx="0" cy="0" r="3"/>
+    </g>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="spring-footer-botanical{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.Spring .HolidayTheme.Spring.BotanicalGrowth}} spring-botanical-growth{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 270 160" role="presentation" focusable="false">
+    <path class="spring-footer-stem" pathLength="1" d="M4 155C42 132 39 91 82 74c35-14 46-36 52-68M72 80c-5-24 4-42 26-56M84 73c26 2 44-7 57-29"/>
+    <g class="spring-footer-leaves">
+      <path d="M29 132c4-24 18-32 33-24-5 17-16 25-33 24Z"/>
+      <path d="M53 103c-23 2-32-8-28-22 17 0 27 7 28 22Z"/>
+      <path d="M78 77c-17-13-15-28-2-34 12 10 13 22 2 34Z"/>
+      <path d="M91 68c8-21 22-26 35-16-7 15-18 21-35 16Z"/>
+      <path d="M101 39c-12-16-7-29 6-31 8 12 6 23-6 31Z"/>
+      <path d="M126 54c7-20 21-24 33-13-7 14-17 19-33 13Z"/>
+    </g>
+    <g class="spring-bloom spring-footer-bloom spring-footer-bloom-large" transform="translate(137 8)">
+      <ellipse cx="0" cy="-10" rx="6" ry="10"/>
+      <ellipse cx="9" cy="-3" rx="6" ry="10" transform="rotate(72 9 -3)"/>
+      <ellipse cx="5.5" cy="8" rx="6" ry="10" transform="rotate(144 5.5 8)"/>
+      <ellipse cx="-5.5" cy="8" rx="6" ry="10" transform="rotate(216 -5.5 8)"/>
+      <ellipse cx="-9" cy="-3" rx="6" ry="10" transform="rotate(288 -9 -3)"/>
+      <circle cx="0" cy="0" r="4"/>
+    </g>
+    <g class="spring-bloom spring-footer-bloom spring-footer-bloom-small" transform="translate(99 24)">
+      <circle cx="0" cy="-6" r="5"/><circle cx="5.5" cy="2" r="5"/><circle cx="-5.5" cy="2" r="5"/><circle cx="0" cy="0" r="2.5"/>
+    </g>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="spring-hero-botanical{{if eq .HolidayTheme.Effects.Intensity "medium"}} spring-hero-botanical-medium{{end}}{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.Spring .HolidayTheme.Spring.BotanicalGrowth}} spring-botanical-growth{{end}}" aria-hidden="true" data-holiday-decoration>
+  {{if and .HolidayTheme.Effects.Enabled .HolidayTheme.Spring .HolidayTheme.Spring.PetalDrift}}
+  <div class="spring-petal-drift">
+    {{range seq 1 .HolidayTheme.Spring.PetalCount}}<i class="spring-loose-petal"></i>{{end}}
+  </div>
+  {{end}}
+  <svg class="spring-route-vine" viewBox="0 0 560 390" preserveAspectRatio="none" role="presentation" focusable="false">
+    <path class="spring-route-stem" pathLength="1" d="M70 338C24 270 46 122 136 54 220-9 420 13 516 111c24 24 29 55 19 87"/>
+    <path class="spring-route-shoot" pathLength="1" d="M370 27c20 17 30 37 30 62"/>
+    <g class="spring-route-leaves">
+      <path d="M67 301c-25-5-35-18-27-33 18 4 28 15 27 33Z"/>
+      <path d="M51 241c18-18 35-17 44-3-14 12-28 14-44 3Z"/>
+      <path d="M67 160c-22-9-27-23-16-35 16 7 22 18 16 35Z"/>
+      <path d="M101 85c17-17 33-16 42-2-13 11-27 13-42 2Z"/>
+      <path d="M196 28c-8-21 1-33 16-32 5 16 0 27-16 32Z"/>
+      <path d="M285 15c13-18 28-19 39-7-10 13-23 16-39 7Z"/>
+      <path d="M399 44c-1-23 11-32 25-27 0 17-8 26-25 27Z"/>
+      <path d="M476 84c17-13 32-9 38 5-14 8-27 6-38-5Z"/>
+      <path d="M528 143c-19-7-25-19-17-32 15 5 22 16 17 32Z"/>
+      <path d="M399 87c-15-11-16-23-5-31 11 8 13 18 5 31Z"/>
+    </g>
+    <g class="spring-bloom spring-route-bloom spring-route-bloom-one" transform="translate(210 28)">
+      <ellipse cx="0" cy="-8" rx="5" ry="8"/><ellipse cx="7" cy="-2" rx="5" ry="8" transform="rotate(72 7 -2)"/><ellipse cx="4" cy="7" rx="5" ry="8" transform="rotate(144 4 7)"/><ellipse cx="-4" cy="7" rx="5" ry="8" transform="rotate(216 -4 7)"/><ellipse cx="-7" cy="-2" rx="5" ry="8" transform="rotate(288 -7 -2)"/><circle cx="0" cy="0" r="3.2"/>
+    </g>
+    <g class="spring-bloom spring-route-bloom spring-route-bloom-two" transform="translate(368 27)">
+      <circle cx="0" cy="-6" r="5"/><circle cx="5.5" cy="2" r="5"/><circle cx="-5.5" cy="2" r="5"/><circle cx="0" cy="0" r="2.4"/>
+    </g>
+    <g class="spring-bloom spring-route-bloom spring-route-bloom-three" transform="translate(533 198)">
+      <ellipse cx="0" cy="-7" rx="4.5" ry="7"/><ellipse cx="6" cy="2" rx="4.5" ry="7" transform="rotate(120 6 2)"/><ellipse cx="-6" cy="2" rx="4.5" ry="7" transform="rotate(240 -6 2)"/><circle cx="0" cy="0" r="2.6"/>
+    </g>
+  </svg>
+  <svg class="spring-card-posy" viewBox="0 0 128 92" role="presentation" focusable="false">
+    <path class="spring-posy-stems" pathLength="1" d="M11 85c25-17 40-38 47-69M18 84c20-8 40-18 57-40M24 85c27-3 51 0 74-14"/>
+    <g class="spring-posy-leaves">
+      <path d="M29 69C12 68 5 59 11 49c12 2 19 9 18 20Z"/>
+      <path d="M42 55c4-15 14-20 24-13-4 11-12 16-24 13Z"/>
+      <path d="M65 50c-10-12-6-22 4-24 7 9 6 17-4 24Z"/>
+      <path d="M76 70c8-14 19-16 27-8-7 10-16 13-27 8Z"/>
+    </g>
+    <g class="spring-bloom spring-posy-bloom spring-posy-bloom-one" transform="translate(60 15)">
+      <circle cx="0" cy="-7" r="5.5"/><circle cx="6.5" cy="2" r="5.5"/><circle cx="-6.5" cy="2" r="5.5"/><circle cx="0" cy="0" r="2.7"/>
+    </g>
+    <g class="spring-bloom spring-posy-bloom spring-posy-bloom-two" transform="translate(77 43)">
+      <ellipse cx="0" cy="-6" rx="4.5" ry="6.5"/><ellipse cx="5.5" cy="2" rx="4.5" ry="6.5" transform="rotate(120 5.5 2)"/><ellipse cx="-5.5" cy="2" rx="4.5" ry="6.5" transform="rotate(240 -5.5 2)"/><circle cx="0" cy="0" r="2.4"/>
+    </g>
+    <g class="spring-bloom spring-posy-bloom spring-posy-bloom-three" transform="translate(101 70)">
+      <circle cx="0" cy="-5" r="4"/><circle cx="4.8" cy="1.5" r="4"/><circle cx="-4.8" cy="1.5" r="4"/><circle cx="0" cy="0" r="2"/>
+    </g>
+  </svg>
+</div>
+{{end}}

@@ -257,6 +257,135 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 	}
 }
 
+func TestSpringVisualThemeComposition(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := ViewData{
+		Title: "ОТК", Year: 2026,
+		Home: domain.HomeContent{Page: domain.Page{Lead: "Поездки по Самарской области"}},
+		HolidayTheme: HolidayThemeView{
+			Enabled:       true,
+			Key:           domain.HolidayThemeSpring,
+			BodyClass:     "holiday-theme-spring",
+			GreetingTitle: "С весной!",
+			GreetingText:  "Пусть каждая поездка будет лёгкой.",
+			HasGreeting:   true,
+			Effects: domain.HolidayThemeEffects{
+				Enabled: true, Intensity: domain.HolidayThemeIntensityMedium,
+			},
+			Spring: &domain.SpringHolidayThemeOptions{
+				PetalCount: 6, PetalDrift: true, BotanicalGrowth: true,
+			},
+		},
+	}
+
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, 200, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		`class="spring-header-sprig spring-botanical-growth" aria-hidden="true" data-holiday-decoration`,
+		`class="spring-footer-botanical spring-botanical-growth" aria-hidden="true" data-holiday-decoration`,
+		`spring-hero-botanical-medium spring-botanical-growth`,
+		`class="spring-route-vine"`,
+		`class="spring-card-posy"`,
+		`С весной!`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("Spring home output does not contain %q", expected)
+		}
+	}
+	if count := strings.Count(body, `class="spring-loose-petal"`); count != 6 {
+		t.Errorf("loose petal count = %d, want configured count 6", count)
+	}
+	if count := strings.Count(body, `data-holiday-decoration`); count != 3 {
+		t.Errorf("decoration root count = %d, want header, home, and footer roots", count)
+	}
+	if strings.Contains(body, "new-year-") {
+		t.Error("New Year visual markup leaked into the Spring theme")
+	}
+
+	data.HolidayTheme.Effects.Enabled = false
+	response = httptest.NewRecorder()
+	if err := renderer.Render(response, 200, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	body = response.Body.String()
+	if strings.Contains(body, "spring-loose-petal") || strings.Contains(body, "spring-botanical-growth") {
+		t.Error("disabled effects rendered Spring drift or growth motion hooks")
+	}
+	for _, expected := range []string{
+		"spring-header-sprig", "spring-footer-botanical", "spring-route-vine", "spring-card-posy",
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("disabled effects removed static composition %q", expected)
+		}
+	}
+}
+
+func TestSpringGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	spring := HolidayThemeView{
+		Enabled: true, Key: domain.HolidayThemeSpring, BodyClass: "holiday-theme-spring",
+		Effects: domain.HolidayThemeEffects{Intensity: domain.HolidayThemeIntensityLow},
+		Spring:  &domain.SpringHolidayThemeOptions{PetalCount: 3},
+	}
+	data := ViewData{Title: "ОТК", Year: 2026, Status: 404, Message: "Не найдено", HolidayTheme: spring}
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, 404, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "spring-header-sprig") || !strings.Contains(body, "spring-footer-botanical") {
+		t.Error("Spring global decoration is missing from a non-home page")
+	}
+	if strings.Contains(body, "spring-route-vine") || strings.Contains(body, "spring-card-posy") {
+		t.Error("Spring homepage botanical decoration leaked into a non-home page")
+	}
+
+	data.HolidayTheme = HolidayThemeView{
+		Enabled: true, Key: domain.HolidayThemeNewYear, BodyClass: "holiday-theme-new-year",
+		NewYear: &domain.NewYearHolidayThemeOptions{SnowDensity: 4},
+	}
+	response = httptest.NewRecorder()
+	if err := renderer.Render(response, 404, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(response.Body.String(), "spring-") {
+		t.Error("Spring visual markup leaked into the New Year theme")
+	}
+}
+
+func TestSpringStylesHaveMotionAndInteractionGuards(t *testing.T) {
+	t.Parallel()
+	contents, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheet := string(contents)
+	for _, expected := range []string{
+		"@keyframes spring-stem-grow",
+		"@keyframes spring-bloom-open",
+		"@keyframes spring-petal-float",
+		"[data-holiday-decoration] * {\n  pointer-events: none;",
+		"@media (prefers-reduced-motion: reduce)",
+		".holiday-theme-spring .spring-loose-petal {\n    transform: none !important;\n    animation: none !important;",
+		".holiday-theme-spring [data-holiday-decoration]",
+	} {
+		if !strings.Contains(stylesheet, expected) {
+			t.Errorf("Spring stylesheet does not contain guard %q", expected)
+		}
+	}
+}
+
 func TestFormatMoney(t *testing.T) {
 	t.Parallel()
 	tests := map[int64]string{

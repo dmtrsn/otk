@@ -4361,6 +4361,335 @@ td small {
   to { transform: translate3d(14px, 190px, 0); }
 }
 
+/* Spring botanical composition */
+.holiday-theme-spring .site-header {
+  box-shadow: 0 8px 28px rgba(30, 73, 48, .08);
+}
+
+.holiday-theme-spring .header-top {
+  background: linear-gradient(90deg, var(--blue-900), var(--blue-800));
+}
+
+.holiday-theme-spring .header-top,
+.holiday-theme-spring .header-main,
+.holiday-theme-spring .main-nav {
+  position: relative;
+  z-index: 2;
+}
+
+.spring-header-sprig {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -34px;
+  width: clamp(180px, 19vw, 250px);
+  height: 78px;
+  overflow: hidden;
+}
+
+.spring-header-sprig svg,
+.spring-footer-botanical svg,
+.spring-route-vine,
+.spring-card-posy {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spring-stem {
+  fill: none;
+  stroke: var(--blue-700);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.3;
+}
+
+.spring-header-stem-secondary {
+  stroke-width: 1.7;
+  opacity: .78;
+}
+
+.spring-leaves,
+.spring-route-leaves,
+.spring-posy-leaves {
+  fill: var(--blue-700);
+  stroke: var(--blue-900);
+  stroke-width: .55;
+  opacity: .67;
+}
+
+.spring-bloom {
+  fill: var(--theme-accent-soft);
+  stroke: var(--theme-accent);
+  stroke-width: .75;
+}
+
+.spring-bloom circle:last-child {
+  fill: var(--theme-accent);
+  stroke: var(--surface);
+  stroke-width: .7;
+}
+
+.holiday-theme-spring .holiday-greeting {
+  background:
+    radial-gradient(ellipse at 92% 20%, var(--theme-accent-soft), transparent 12rem),
+    linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
+  border-bottom-color: rgba(47, 107, 70, .2);
+}
+
+.holiday-theme-spring .holiday-greeting-inner {
+  border-left-color: var(--blue-700);
+}
+
+.holiday-theme-spring .holiday-greeting-title {
+  color: var(--blue-900);
+}
+
+.holiday-theme-spring .hero {
+  background:
+    radial-gradient(ellipse at 80% 23%, rgba(255, 255, 255, .88), transparent 20rem),
+    radial-gradient(ellipse at 94% 78%, var(--theme-accent-soft), transparent 15rem),
+    linear-gradient(132deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+}
+
+.holiday-theme-spring .hero::before {
+  border-color: rgba(255, 255, 255, .42);
+}
+
+.holiday-theme-spring .transport-card {
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, .18), transparent 52%),
+    linear-gradient(135deg, var(--blue-700), var(--blue-900));
+  box-shadow: 0 28px 60px rgba(30, 73, 48, .24);
+}
+
+.holiday-theme-spring .route-line-one {
+  border-color: rgba(47, 107, 70, .25);
+}
+
+.holiday-theme-spring .route-line-two {
+  border-color: rgba(182, 72, 116, .18);
+}
+
+.spring-hero-botanical {
+  position: absolute;
+  inset: 0;
+}
+
+.spring-route-vine {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.spring-route-stem,
+.spring-route-shoot,
+.spring-posy-stems {
+  fill: none;
+  stroke: var(--blue-700);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.spring-route-shoot {
+  stroke-width: 1.65;
+}
+
+.spring-route-leaves {
+  opacity: .58;
+}
+
+.spring-route-bloom-one {
+  fill: var(--theme-accent-soft);
+}
+
+.spring-route-bloom-two {
+  fill: #eadcf4;
+  stroke: #8b5ba6;
+}
+
+.spring-route-bloom-three {
+  fill: #fff4f0;
+}
+
+.spring-card-posy {
+  position: absolute;
+  z-index: 3;
+  top: 248px;
+  left: 22px;
+  width: 128px;
+  height: 92px;
+  filter: drop-shadow(0 6px 8px rgba(30, 73, 48, .12));
+  transform: rotate(-7deg);
+  transform-origin: 12% 90%;
+}
+
+.spring-posy-stems {
+  stroke-width: 2;
+}
+
+.spring-posy-leaves {
+  opacity: .82;
+}
+
+.spring-posy-bloom-one {
+  fill: var(--theme-accent-soft);
+}
+
+.spring-posy-bloom-two {
+  fill: #eadcf4;
+  stroke: #8b5ba6;
+}
+
+.spring-posy-bloom-three {
+  fill: #fff4f0;
+}
+
+.spring-petal-drift {
+  position: absolute;
+  z-index: 1;
+  inset: 3% 4% 4% 6%;
+  overflow: hidden;
+  border-radius: 42% 28% 38% 30%;
+  opacity: .58;
+}
+
+.spring-hero-botanical-medium .spring-petal-drift {
+  opacity: .76;
+}
+
+.spring-loose-petal {
+  position: absolute;
+  top: 12%;
+  left: 26%;
+  display: block;
+  width: 9px;
+  height: 14px;
+  background: var(--theme-accent-soft);
+  border: 1px solid rgba(182, 72, 116, .48);
+  border-radius: 80% 18% 72% 24%;
+  box-shadow: 0 2px 5px rgba(93, 52, 72, .08);
+  rotate: 18deg;
+  animation: spring-petal-float 7.6s ease-in-out infinite alternate;
+}
+
+.spring-loose-petal:nth-child(2) { top: 23%; left: 44%; rotate: -34deg; animation-delay: -5.2s; animation-duration: 8.8s; }
+.spring-loose-petal:nth-child(3) { top: 7%; left: 62%; rotate: 51deg; animation-delay: -2.4s; animation-duration: 9.4s; }
+.spring-loose-petal:nth-child(4) { top: 20%; left: 76%; rotate: -16deg; animation-delay: -7.1s; animation-duration: 8.1s; }
+.spring-loose-petal:nth-child(5) { top: 39%; left: 89%; rotate: 67deg; animation-delay: -3.8s; animation-duration: 10.2s; }
+.spring-loose-petal:nth-child(6) { top: 56%; left: 83%; rotate: 26deg; animation-delay: -6.3s; animation-duration: 9.7s; }
+.spring-loose-petal:nth-child(7) { top: 68%; left: 92%; rotate: -48deg; animation-delay: -1.7s; animation-duration: 8.5s; }
+.spring-loose-petal:nth-child(8) { top: 78%; left: 72%; rotate: 38deg; animation-delay: -5.8s; animation-duration: 10.4s; }
+.spring-loose-petal:nth-child(9) { top: 86%; left: 57%; rotate: -25deg; animation-delay: -4.4s; animation-duration: 9.1s; }
+.spring-loose-petal:nth-child(10) { top: 49%; left: 17%; rotate: 58deg; animation-delay: -7.6s; animation-duration: 10.7s; }
+.spring-loose-petal:nth-child(11) { top: 71%; left: 28%; rotate: -39deg; animation-delay: -2.9s; animation-duration: 8.9s; }
+.spring-loose-petal:nth-child(12) { top: 34%; left: 8%; rotate: 31deg; animation-delay: -6.9s; animation-duration: 9.9s; }
+
+.holiday-theme-spring .quick-grid {
+  border-color: rgba(47, 107, 70, .2);
+}
+
+.holiday-theme-spring .site-footer {
+  position: relative;
+  overflow: hidden;
+  padding-top: 5.5rem;
+}
+
+.holiday-theme-spring .footer-grid,
+.holiday-theme-spring .footer-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.spring-footer-botanical {
+  position: absolute;
+  z-index: 1;
+  top: -48px;
+  left: 0;
+  width: clamp(190px, 22vw, 270px);
+  height: 160px;
+  opacity: .84;
+}
+
+.spring-footer-stem {
+  fill: none;
+  stroke: #9bc2a5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.spring-footer-leaves {
+  fill: #79a985;
+  stroke: #b1d0b7;
+  stroke-width: .55;
+}
+
+.spring-footer-bloom {
+  fill: var(--theme-accent-soft);
+  stroke: #fff4f8;
+}
+
+.spring-footer-bloom-small {
+  fill: #ded0eb;
+}
+
+.spring-botanical-growth .spring-header-stem,
+.spring-botanical-growth .spring-footer-stem,
+.spring-botanical-growth .spring-route-stem,
+.spring-botanical-growth .spring-route-shoot,
+.spring-botanical-growth .spring-posy-stems {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: spring-stem-grow 1.45s cubic-bezier(.22, .7, .3, 1) forwards;
+}
+
+.spring-botanical-growth .spring-leaves,
+.spring-botanical-growth .spring-footer-leaves,
+.spring-botanical-growth .spring-route-leaves,
+.spring-botanical-growth .spring-posy-leaves {
+  opacity: 0;
+  animation: spring-leaves-unfold .75s ease-out .72s forwards;
+}
+
+.spring-botanical-growth .spring-bloom {
+  opacity: 0;
+  animation: spring-bloom-open .62s ease-out 1.05s forwards;
+}
+
+.spring-botanical-growth .spring-route-bloom-two,
+.spring-botanical-growth .spring-posy-bloom-two,
+.spring-botanical-growth .spring-footer-bloom-small {
+  animation-delay: 1.2s;
+}
+
+.spring-botanical-growth .spring-route-bloom-three,
+.spring-botanical-growth .spring-posy-bloom-three {
+  animation-delay: 1.35s;
+}
+
+@keyframes spring-stem-grow {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes spring-leaves-unfold {
+  from { opacity: 0; transform: translate3d(0, 3px, 0); }
+  to { opacity: .72; transform: none; }
+}
+
+@keyframes spring-bloom-open {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes spring-petal-float {
+  from { transform: translate3d(-5px, -5px, 0) rotate(-8deg); }
+  to { transform: translate3d(13px, 18px, 0) rotate(16deg); }
+}
+
 .sticky-panel {
   position: sticky;
   top: 125px;
@@ -4626,6 +4955,15 @@ td small {
     z-index: 4;
   }
 
+  .spring-header-sprig {
+    bottom: -32px;
+    width: 220px;
+  }
+
+  .holiday-theme-spring .main-nav {
+    z-index: 4;
+  }
+
   .header-main {
     min-height: 70px;
     grid-template-columns: auto auto 1fr;
@@ -4815,6 +5153,33 @@ td small {
 
   .holiday-theme-new-year .site-footer {
     padding-top: 4.5rem;
+  }
+
+  .spring-header-sprig {
+    bottom: -28px;
+    width: 185px;
+    height: 68px;
+  }
+
+  .spring-card-posy {
+    top: 210px;
+    left: 2px;
+    width: 112px;
+    height: 80px;
+  }
+
+  .spring-loose-petal:nth-child(n+9) {
+    display: none;
+  }
+
+  .holiday-theme-spring .site-footer {
+    padding-top: 5rem;
+  }
+
+  .spring-footer-botanical {
+    top: -42px;
+    width: 220px;
+    height: 145px;
   }
 
   .container,
@@ -5048,6 +5413,42 @@ td small {
     padding-top: 4rem;
   }
 
+  .spring-header-sprig {
+    bottom: -21px;
+    width: 142px;
+    height: 56px;
+  }
+
+  .spring-header-stem-secondary,
+  .spring-header-leaves path:nth-child(n+4) {
+    display: none;
+  }
+
+  .spring-route-vine {
+    opacity: .82;
+  }
+
+  .spring-card-posy {
+    top: 166px;
+    left: -3px;
+    width: 92px;
+    height: 66px;
+  }
+
+  .spring-loose-petal:nth-child(n+7) {
+    display: none;
+  }
+
+  .holiday-theme-spring .site-footer {
+    padding-top: 4.5rem;
+  }
+
+  .spring-footer-botanical {
+    top: -32px;
+    width: 165px;
+    height: 118px;
+  }
+
   h1 {
     font-size: 2.25rem;
   }
@@ -5257,6 +5658,36 @@ td small {
     opacity: .82;
   }
 
+  .holiday-theme-spring .spring-header-stem,
+  .holiday-theme-spring .spring-footer-stem,
+  .holiday-theme-spring .spring-route-stem,
+  .holiday-theme-spring .spring-route-shoot,
+  .holiday-theme-spring .spring-posy-stems {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+
+  .holiday-theme-spring .spring-leaves,
+  .holiday-theme-spring .spring-footer-leaves,
+  .holiday-theme-spring .spring-route-leaves,
+  .holiday-theme-spring .spring-posy-leaves,
+  .holiday-theme-spring .spring-bloom,
+  .holiday-theme-spring .spring-loose-petal {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .holiday-theme-spring .spring-leaves,
+  .holiday-theme-spring .spring-footer-leaves,
+  .holiday-theme-spring .spring-route-leaves,
+  .holiday-theme-spring .spring-posy-leaves {
+    opacity: .72;
+  }
+
+  .holiday-theme-spring .spring-bloom {
+    opacity: 1;
+  }
+
   [data-holiday-decoration],
   [data-holiday-decoration] * {
     transition: none !important;
@@ -5274,11 +5705,13 @@ td small {
 }
 
 @media (forced-colors: active) {
-  .holiday-theme-new-year [data-holiday-decoration] {
+  .holiday-theme-new-year [data-holiday-decoration],
+  .holiday-theme-spring [data-holiday-decoration] {
     display: none;
   }
 
-  .holiday-theme-new-year .holiday-greeting-inner {
+  .holiday-theme-new-year .holiday-greeting-inner,
+  .holiday-theme-spring .holiday-greeting-inner {
     border-left-color: Highlight;
   }
 }

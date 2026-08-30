@@ -40,7 +40,10 @@ var holidayThemeFrontendPlugins = map[domain.HolidayThemeKey]holidayThemeFronten
 		bodyClass:     "holiday-theme-new-year",
 		templateFiles: []string{"templates/holiday/new-year.gohtml"},
 	},
-	domain.HolidayThemeSpring: {bodyClass: "holiday-theme-spring"},
+	domain.HolidayThemeSpring: {
+		bodyClass:     "holiday-theme-spring",
+		templateFiles: []string{"templates/holiday/spring.gohtml"},
+	},
 }
 
 func newHolidayThemeView(theme domain.ActiveHolidayTheme) HolidayThemeView {
