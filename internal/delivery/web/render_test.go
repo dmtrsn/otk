@@ -248,7 +248,7 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 		"@keyframes new-year-snow-drift-left",
 		"@keyframes new-year-light-twinkle",
 		"@media (prefers-reduced-motion: reduce)",
-		".holiday-theme-new-year .new-year-snowflake {\n    transform: none !important;\n    animation: none !important;",
+		".holiday-theme-new-year .new-year-snowflake {\n    animation: none !important;",
 		"@media (forced-colors: active)",
 	} {
 		if !strings.Contains(stylesheet, expected) {
@@ -377,12 +377,20 @@ func TestSpringStylesHaveMotionAndInteractionGuards(t *testing.T) {
 		"@keyframes spring-petal-float",
 		"[data-holiday-decoration] * {\n  pointer-events: none;",
 		"@media (prefers-reduced-motion: reduce)",
-		".holiday-theme-spring .spring-loose-petal {\n    transform: none !important;\n    animation: none !important;",
+		".holiday-theme-spring .spring-loose-petal {\n    animation: none !important;",
 		".holiday-theme-spring [data-holiday-decoration]",
 	} {
 		if !strings.Contains(stylesheet, expected) {
 			t.Errorf("Spring stylesheet does not contain guard %q", expected)
 		}
+	}
+	reducedStart := strings.Index(stylesheet, "@media (prefers-reduced-motion: reduce)")
+	forcedColorsStart := strings.Index(stylesheet, "@media (forced-colors: active)")
+	if reducedStart < 0 || forcedColorsStart <= reducedStart {
+		t.Fatal("could not isolate reduced-motion stylesheet")
+	}
+	if strings.Contains(stylesheet[reducedStart:forcedColorsStart], "transform: none !important") {
+		t.Error("reduced-motion rules override code-owned SVG placement transforms")
 	}
 }
 

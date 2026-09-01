@@ -27,9 +27,9 @@ type HolidayThemeView struct {
 }
 
 // holidayThemeFrontendPlugin is the frontend extension boundary. A visual
-// phase can attach a code-owned template file to one theme; NewRenderer clones
-// the base page set for that key, so another holiday can replace the same
-// header/footer/home hooks with entirely different markup.
+// implementation attaches a code-owned template file to one theme; NewRenderer
+// clones the base page set for that key, so another holiday can replace the
+// same header/footer/home hooks with entirely different markup.
 type holidayThemeFrontendPlugin struct {
 	bodyClass     string
 	templateFiles []string
@@ -139,6 +139,7 @@ func holidayThemeStylesheet(palette domain.HolidayThemePalette) string {
   --blue-100: %s;
   --blue-50: %s;
   --ink: %s;
+  --muted: %s;
   --surface: %s;
   --theme-accent: %s;
   --theme-accent-soft: %s;
@@ -153,6 +154,7 @@ func holidayThemeStylesheet(palette domain.HolidayThemePalette) string {
 		palette.Primary,
 		palette.AccentSoft,
 		palette.HeroBackground,
+		palette.Text,
 		palette.Text,
 		palette.Surface,
 		palette.Accent,

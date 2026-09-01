@@ -407,9 +407,9 @@ type SpringHolidayThemeOptions struct {
 	BotanicalGrowth bool
 }
 
-// ActiveHolidayTheme is the validated configuration that later public
-// rendering phases may consume. It intentionally contains no raw JSON, CSS,
-// HTML, template names, or placement data.
+// ActiveHolidayTheme is the validated configuration consumed by public
+// rendering. It intentionally contains no raw JSON, CSS, HTML, template names,
+// or placement data.
 type ActiveHolidayTheme struct {
 	Key           HolidayThemeKey
 	GreetingTitle string
@@ -427,8 +427,9 @@ type HolidayThemeDefinition struct {
 }
 
 type HolidayThemeConfiguration struct {
-	Definition HolidayThemeDefinition
-	Theme      ActiveHolidayTheme
+	Definition  HolidayThemeDefinition
+	Theme       ActiveHolidayTheme
+	NeedsRepair bool
 }
 
 type HolidayThemeSettings struct {
@@ -436,9 +437,9 @@ type HolidayThemeSettings struct {
 	Themes []HolidayThemeConfiguration
 }
 
-// HolidayThemeUpdate is the core-service input used by the future admin form.
-// Palette and effect values are validated against the selected code-defined
-// theme before persistence.
+// HolidayThemeUpdate is the core-service input used by the admin form. Palette
+// and effect values are validated against the selected code-defined theme
+// before persistence.
 type HolidayThemeUpdate struct {
 	Enabled       bool
 	ThemeKey      HolidayThemeKey

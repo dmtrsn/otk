@@ -107,6 +107,7 @@ func TestHolidayThemeStylesheetEndpointSupportsRevalidationAndDisable(t *testing
 	stylesheet := response.Body.String()
 	for _, expected := range []string{
 		"--blue-700: #0B3B60;",
+		"--muted: #132235;",
 		"--theme-accent: #C79A2B;",
 		"--theme-hero-background-end: #EAF3F8;",
 		"--theme-footer-background: #06243C;",
@@ -220,6 +221,30 @@ func TestHolidayThemeAdminRendersSelectedThemeAndSave(t *testing.T) {
 	}
 }
 
+func TestHolidayThemeAdminCanRecoverInvalidSavedConfiguration(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	configureActiveHolidayTheme(repository, domain.HolidayThemeNewYear)
+	config := repository.configs[domain.HolidayThemeNewYear]
+	config.EffectConfig["snow_density"] = json.RawMessage("99")
+	repository.configs[domain.HolidayThemeNewYear] = config
+	handler := server.Handler()
+	admin := domain.User{ID: "00000000-0000-0000-0000-000000000001", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	request := httptest.NewRequest(http.MethodGet, "/admin/holiday-themes?theme=new-year", nil)
+	request = request.WithContext(context.WithValue(request.Context(), userContextKey, &admin))
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("recovery GET status = %d, want %d; body = %s", response.Code, http.StatusOK, response.Body.String())
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "больше не проходят проверку безопасности") ||
+		!strings.Contains(body, `name="snow_density" value="12"`) {
+		t.Fatalf("recovery form did not show warning and safe defaults: %s", body)
+	}
+}
+
 func TestHolidayThemeAdminRejectsInvalidConfigurationAndCSRF(t *testing.T) {
 	server, _ := newHolidayThemeWebServer(t)
 	handler := server.Handler()
@@ -262,6 +287,31 @@ func TestHolidayThemeAdminRejectsInvalidConfigurationAndCSRF(t *testing.T) {
 	handler.ServeHTTP(response, request)
 	if response.Code != http.StatusForbidden {
 		t.Fatalf("POST without CSRF status = %d, want %d", response.Code, http.StatusForbidden)
+	}
+}
+
+func TestHolidayThemeAdminSaveFailureRendersGenericError(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	repository.saveErr = errors.New("sensitive database detail")
+	handler := server.Handler()
+	admin := domain.User{ID: "00000000-0000-0000-0000-000000000001", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	form := validHolidayThemeForm(domain.HolidayThemeNewYear)
+	request := httptest.NewRequest(http.MethodPost, "/admin/holiday-themes", strings.NewReader(form.Encode()))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request.AddCookie(&http.Cookie{Name: "otk_csrf", Value: "token"})
+	request = request.WithContext(context.WithValue(request.Context(), userContextKey, &admin))
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusInternalServerError {
+		t.Fatalf("save failure status = %d, want %d", response.Code, http.StatusInternalServerError)
+	}
+	if strings.Contains(response.Body.String(), "sensitive database detail") {
+		t.Fatalf("save failure exposed internal error: %s", response.Body.String())
+	}
+	if repository.stateExists {
+		t.Fatalf("save failure changed state: %#v", repository.state)
 	}
 }
 
@@ -333,6 +383,7 @@ type holidayThemeWebRepository struct {
 	configs     map[domain.HolidayThemeKey]domain.HolidayThemeConfig
 	stateErr    error
 	configErr   error
+	saveErr     error
 }
 
 func (r *holidayThemeWebRepository) HolidayThemeState(context.Context) (domain.HolidayThemeState, error) {
@@ -372,6 +423,9 @@ func (r *holidayThemeWebRepository) SaveHolidayTheme(
 	state domain.HolidayThemeState,
 	config domain.HolidayThemeConfig,
 ) (domain.HolidayThemeState, error) {
+	if r.saveErr != nil {
+		return domain.HolidayThemeState{}, r.saveErr
+	}
 	state.UpdatedAt = time.Date(2026, time.January, 2, 3, 4, 5, 0, time.UTC)
 	r.state, r.stateExists = state, true
 	r.configs[config.ThemeKey] = config

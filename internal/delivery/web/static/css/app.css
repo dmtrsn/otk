@@ -5650,7 +5650,6 @@ td small {
   .holiday-theme-new-year .new-year-light,
   .holiday-theme-new-year .new-year-route-sparkles i,
   .holiday-theme-new-year .new-year-snowflake {
-    transform: none !important;
     animation: none !important;
   }
 
@@ -5673,7 +5672,6 @@ td small {
   .holiday-theme-spring .spring-posy-leaves,
   .holiday-theme-spring .spring-bloom,
   .holiday-theme-spring .spring-loose-petal {
-    transform: none !important;
     animation: none !important;
   }
 

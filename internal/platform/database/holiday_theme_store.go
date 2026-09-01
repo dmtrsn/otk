@@ -126,11 +126,33 @@ func scanHolidayThemeConfig(row scanner) (domain.HolidayThemeConfig, error) {
 	); err != nil {
 		return domain.HolidayThemeConfig{}, err
 	}
-	if err := json.Unmarshal(palette, &config.Palette); err != nil {
+	decodedPalette, err := decodeHolidayThemePalette(palette)
+	if err != nil {
 		return domain.HolidayThemeConfig{}, fmt.Errorf("чтение палитры праздничной темы: %w", err)
 	}
+	config.Palette = decodedPalette
 	if err := json.Unmarshal(effectConfig, &config.EffectConfig); err != nil {
 		return domain.HolidayThemeConfig{}, fmt.Errorf("чтение эффектов праздничной темы: %w", err)
 	}
 	return config, nil
+}
+
+// decodeHolidayThemePalette preserves wrong-typed JSON object values as
+// invalid strings. The core service then rejects them for public rendering and
+// can still open the neutral admin recovery form with safe defaults.
+func decodeHolidayThemePalette(encoded []byte) (map[string]string, error) {
+	var rawValues map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &rawValues); err != nil {
+		return nil, err
+	}
+	values := make(map[string]string, len(rawValues))
+	for key, rawValue := range rawValues {
+		var value string
+		if err := json.Unmarshal(rawValue, &value); err != nil {
+			values[key] = string(rawValue)
+			continue
+		}
+		values[key] = value
+	}
+	return values, nil
 }

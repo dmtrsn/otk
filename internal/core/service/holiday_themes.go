@@ -90,7 +90,7 @@ func NewHolidayThemes(
 
 // Settings returns every code-supported theme with its saved configuration or
 // registry defaults. It is intentionally admin-only because it exposes the
-// global activation state before the public rendering phase is wired.
+// global activation state and editable configuration.
 func (s *HolidayThemes) Settings(
 	ctx context.Context,
 	actor domain.User,
@@ -124,12 +124,17 @@ func (s *HolidayThemes) Settings(
 			config = definition.defaultConfig()
 		}
 		theme, validation := normalizeHolidayTheme(definition, config)
-		if len(validation) > 0 {
-			return domain.HolidayThemeSettings{}, validation
+		needsRepair := len(validation) > 0
+		if needsRepair {
+			theme, validation = recoverHolidayThemeForAdmin(definition, config)
+			if len(validation) > 0 {
+				return domain.HolidayThemeSettings{}, validation
+			}
 		}
 		settings.Themes = append(settings.Themes, domain.HolidayThemeConfiguration{
-			Definition: definition.definition,
-			Theme:      theme,
+			Definition:  definition.definition,
+			Theme:       theme,
+			NeedsRepair: needsRepair,
 		})
 	}
 	return settings, nil
@@ -271,6 +276,37 @@ func normalizeHolidayTheme(
 	}, nil
 }
 
+// recoverHolidayThemeForAdmin keeps the neutral admin recovery surface usable
+// when a configuration saved by an older binary no longer passes current
+// validation. Invalid sections fall back to code-owned defaults; valid greeting
+// fields are retained so the administrator can repair, disable, and save.
+func recoverHolidayThemeForAdmin(
+	definition holidayThemeDefinition,
+	config domain.HolidayThemeConfig,
+) (domain.ActiveHolidayTheme, domain.ValidationErrors) {
+	recovered, validation := normalizeHolidayTheme(definition, definition.defaultConfig())
+	if len(validation) > 0 {
+		return domain.ActiveHolidayTheme{}, validation
+	}
+	recovered.UpdatedAt = config.UpdatedAt
+
+	if title, titleValidation := normalizeHolidayGreeting(config.GreetingTitle, 160, false, "greeting_title"); len(titleValidation) == 0 {
+		recovered.GreetingTitle = title
+	}
+	if text, textValidation := normalizeHolidayGreeting(config.GreetingText, 500, true, "greeting_text"); len(textValidation) == 0 {
+		recovered.GreetingText = text
+	}
+	if palette, paletteValidation := normalizeHolidayPalette(config.Palette, definition.palette); len(paletteValidation) == 0 {
+		recovered.Palette = palette
+	}
+	if effects, newYear, spring, effectsValidation := normalizeHolidayEffects(definition, config.EffectConfig); len(effectsValidation) == 0 {
+		recovered.Effects = effects
+		recovered.NewYear = newYear
+		recovered.Spring = spring
+	}
+	return recovered, nil
+}
+
 func normalizeHolidayGreeting(
 	value string,
 	limit int,
@@ -388,9 +424,20 @@ func validateHolidayThemePaletteContrast(palette domain.HolidayThemePalette) dom
 	}{
 		{field: "palette.text", foreground: palette.Text, background: palette.Surface},
 		{field: "palette.text", foreground: palette.Text, background: palette.HeroBackground},
+		// Several existing public panels deliberately retain a white background.
+		// Keep the configured text token readable on those surfaces as well as on
+		// the configurable surface token.
+		{field: "palette.text", foreground: palette.Text, background: "#FFFFFF"},
 		{field: "palette.primary", foreground: "#FFFFFF", background: palette.Primary},
+		{field: "palette.primary", foreground: palette.Primary, background: palette.Surface},
+		{field: "palette.primary", foreground: palette.Primary, background: palette.HeroBackground},
+		{field: "palette.accent_soft", foreground: palette.Primary, background: palette.AccentSoft},
 		{field: "palette.primary_dark", foreground: "#FFFFFF", background: palette.PrimaryDark},
+		{field: "palette.primary_dark", foreground: "#D8EAF6", background: palette.PrimaryDark},
+		{field: "palette.primary_dark", foreground: palette.PrimaryDark, background: palette.HeroBackground},
+		{field: "palette.accent_soft", foreground: palette.PrimaryDark, background: palette.AccentSoft},
 		{field: "palette.footer_background", foreground: "#FFFFFF", background: palette.FooterBackground},
+		{field: "palette.footer_background", foreground: "#A9C0CF", background: palette.FooterBackground},
 	}
 	var validation domain.ValidationErrors
 	for _, pair := range pairs {

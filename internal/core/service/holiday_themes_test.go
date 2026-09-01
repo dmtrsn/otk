@@ -150,6 +150,44 @@ func TestHolidayThemesValidationRejectsUnsafeConfiguration(t *testing.T) {
 			field: "palette.text",
 		},
 		{
+			name: "text unsafe on retained white panels",
+			update: func() domain.HolidayThemeUpdate {
+				update := validHolidayThemeUpdate(domain.HolidayThemeNewYear)
+				update.Palette = map[string]string{
+					"text": "#FFFFFF", "surface": "#000000", "hero_background": "#000000",
+				}
+				return update
+			}(),
+			field: "palette.text",
+		},
+		{
+			name: "primary unsafe on soft accent",
+			update: func() domain.HolidayThemeUpdate {
+				update := validHolidayThemeUpdate(domain.HolidayThemeNewYear)
+				update.Palette = map[string]string{"accent_soft": "#0B3B60"}
+				return update
+			}(),
+			field: "palette.accent_soft",
+		},
+		{
+			name: "header secondary text contrast",
+			update: func() domain.HolidayThemeUpdate {
+				update := validHolidayThemeUpdate(domain.HolidayThemeNewYear)
+				update.Palette = map[string]string{"primary_dark": "#767676"}
+				return update
+			}(),
+			field: "palette.primary_dark",
+		},
+		{
+			name: "footer secondary text contrast",
+			update: func() domain.HolidayThemeUpdate {
+				update := validHolidayThemeUpdate(domain.HolidayThemeNewYear)
+				update.Palette = map[string]string{"footer_background": "#767676"}
+				return update
+			}(),
+			field: "palette.footer_background",
+		},
+		{
 			name: "unknown effect option",
 			update: func() domain.HolidayThemeUpdate {
 				update := validHolidayThemeUpdate(domain.HolidayThemeNewYear)
@@ -225,12 +263,25 @@ func TestHolidayThemesActiveUsesDefaultsAndFailsClosed(t *testing.T) {
 	repository.state.ActiveThemeKey = domain.HolidayThemeNewYear
 	repository.configs = map[domain.HolidayThemeKey]domain.HolidayThemeConfig{
 		domain.HolidayThemeNewYear: {
-			ThemeKey:     domain.HolidayThemeNewYear,
-			EffectConfig: effectConfig(map[string]any{"snow_density": 99}),
+			ThemeKey:      domain.HolidayThemeNewYear,
+			GreetingTitle: "  С праздником!  ",
+			EffectConfig:  effectConfig(map[string]any{"snow_density": 99}),
 		},
 	}
 	_, err = holidayThemes.Active(context.Background())
 	assertHolidayThemeValidationField(t, err, "effect_config.snow_density")
+
+	settings, err := holidayThemes.Settings(context.Background(), holidayThemeAdmin())
+	if err != nil {
+		t.Fatalf("Settings() with invalid saved config error = %v", err)
+	}
+	if !settings.Themes[0].NeedsRepair {
+		t.Fatal("Settings() did not mark invalid saved config for repair")
+	}
+	if settings.Themes[0].Theme.GreetingTitle != "С праздником!" ||
+		settings.Themes[0].Theme.NewYear == nil || settings.Themes[0].Theme.NewYear.SnowDensity != 12 {
+		t.Fatalf("recovered admin theme = %#v, want valid greeting and default effects", settings.Themes[0].Theme)
+	}
 }
 
 func TestHolidayThemesDisableRetainsSavedConfiguration(t *testing.T) {

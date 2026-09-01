@@ -29,6 +29,7 @@
 
     <div class="editor-main">
       {{with index .Errors "_form"}}<div class="form-alert" role="alert">{{.}}</div>{{end}}
+      {{if .EditHolidayTheme.NeedsRepair}}<div class="form-alert" role="alert">Сохранённые настройки этой темы больше не проходят проверку безопасности. Показаны безопасные значения; проверьте их и сохраните тему заново или выключите оформление.</div>{{end}}
 
       <section class="admin-panel editor-panel">
         <div>
@@ -55,42 +56,42 @@
         <div class="holiday-palette-grid">
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-primary">Основной цвет</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.Primary}}" aria-label="Выбрать основной цвет" data-color-picker><input id="palette-primary" name="primary" value="{{index .Form "primary"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "primary"}}" aria-label="Выбрать основной цвет" data-color-picker><input id="palette-primary" name="primary" value="{{index .Form "primary"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.primary")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-primary-dark">Тёмный основной цвет</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.PrimaryDark}}" aria-label="Выбрать тёмный основной цвет" data-color-picker><input id="palette-primary-dark" name="primary_dark" value="{{index .Form "primary_dark"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "primary_dark"}}" aria-label="Выбрать тёмный основной цвет" data-color-picker><input id="palette-primary-dark" name="primary_dark" value="{{index .Form "primary_dark"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.primary_dark")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-accent">Акцентный цвет</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.Accent}}" aria-label="Выбрать акцентный цвет" data-color-picker><input id="palette-accent" name="accent" value="{{index .Form "accent"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "accent"}}" aria-label="Выбрать акцентный цвет" data-color-picker><input id="palette-accent" name="accent" value="{{index .Form "accent"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.accent")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-accent-soft">Мягкий акцент</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.AccentSoft}}" aria-label="Выбрать мягкий акцент" data-color-picker><input id="palette-accent-soft" name="accent_soft" value="{{index .Form "accent_soft"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "accent_soft"}}" aria-label="Выбрать мягкий акцент" data-color-picker><input id="palette-accent-soft" name="accent_soft" value="{{index .Form "accent_soft"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.accent_soft")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-hero-background">Фон первого экрана</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.HeroBackground}}" aria-label="Выбрать фон первого экрана" data-color-picker><input id="palette-hero-background" name="hero_background" value="{{index .Form "hero_background"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "hero_background"}}" aria-label="Выбрать фон первого экрана" data-color-picker><input id="palette-hero-background" name="hero_background" value="{{index .Form "hero_background"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.hero_background")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-footer-background">Фон подвала</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.FooterBackground}}" aria-label="Выбрать фон подвала" data-color-picker><input id="palette-footer-background" name="footer_background" value="{{index .Form "footer_background"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "footer_background"}}" aria-label="Выбрать фон подвала" data-color-picker><input id="palette-footer-background" name="footer_background" value="{{index .Form "footer_background"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.footer_background")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-surface">Фон поверхностей</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.Surface}}" aria-label="Выбрать фон поверхностей" data-color-picker><input id="palette-surface" name="surface" value="{{index .Form "surface"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "surface"}}" aria-label="Выбрать фон поверхностей" data-color-picker><input id="palette-surface" name="surface" value="{{index .Form "surface"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.surface")}}
           </div>
           <div class="holiday-color-field" data-color-pair>
             <label for="palette-text">Основной текст</label>
-            <div><input type="color" value="{{.EditHolidayTheme.Theme.Palette.Text}}" aria-label="Выбрать цвет основного текста" data-color-picker><input id="palette-text" name="text" value="{{index .Form "text"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
+            <div><input type="color" value="{{index .Form "text"}}" aria-label="Выбрать цвет основного текста" data-color-picker><input id="palette-text" name="text" value="{{index .Form "text"}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex></div>
             {{template "form-error" (index .Errors "palette.text")}}
           </div>
         </div>
@@ -99,7 +100,7 @@
       <section class="admin-panel editor-panel">
         <div>
           <h2>Параметры эффектов</h2>
-          <p class="holiday-panel-note">Эти параметры ограничены для производительности. В следующей фазе они будут применены к публичному оформлению.</p>
+          <p class="holiday-panel-note">Эти параметры применяются к публичному оформлению и ограничены для стабильной производительности.</p>
         </div>
         <label>Интенсивность
           <select name="intensity" required>
@@ -108,7 +109,7 @@
           </select>
           {{template "form-error" (index .Errors "effect_config.intensity")}}
         </label>
-        <label class="check-row"><input type="checkbox" name="effects_enabled" {{if index .Form "effects_enabled"}}checked{{end}}><span><strong>Использовать эффекты</strong><small>При отключении тема остаётся доступной без анимации и декоративных эффектов.</small></span></label>
+        <label class="check-row"><input type="checkbox" name="effects_enabled" {{if index .Form "effects_enabled"}}checked{{end}}><span><strong>Использовать эффекты</strong><small>При отключении тема сохраняет статичную композицию без движения и мерцания.</small></span></label>
         {{template "form-error" (index .Errors "effect_config.effects_enabled")}}
 
         {{if eq .EditHolidayTheme.Definition.Key "new-year"}}
