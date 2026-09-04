@@ -315,6 +315,8 @@
     const imageKeepRatio = imageDialog?.querySelector("[data-editor-image-keep-ratio]");
     const imageNaturalSize = imageDialog?.querySelector("[data-editor-image-natural-size]");
     let naturalImageSize = null;
+    let editingImage = null;
+    const imageKeepRatioPreferences = new WeakMap();
 
     const validImageDimension = (value) => {
       if (!/^[0-9]+$/.test(value)) return false;
@@ -324,9 +326,13 @@
 
     const updateNaturalSizeHint = () => {
       if (!imageNaturalSize) return;
-      imageNaturalSize.textContent = naturalImageSize
-        ? `Исходный размер изображения: ${naturalImageSize.width} × ${naturalImageSize.height} px.`
-        : "Если размеры изображения известны, изменение одной стороны обновит другую.";
+      if (!naturalImageSize) {
+        imageNaturalSize.textContent = "Исходные размеры недоступны: ширину и высоту можно указать независимо.";
+      } else if (imageKeepRatio?.checked) {
+        imageNaturalSize.textContent = `Исходный размер изображения: ${naturalImageSize.width} × ${naturalImageSize.height} px. При изменении одной стороны другая обновляется автоматически.`;
+      } else {
+        imageNaturalSize.textContent = `Исходный размер изображения: ${naturalImageSize.width} × ${naturalImageSize.height} px. Пропорции можно изменить независимо.`;
+      }
     };
 
     const syncImageSizeMode = () => {
@@ -379,14 +385,46 @@
       if (imageHeight) imageHeight.value = "";
       if (imageKeepRatio) imageKeepRatio.checked = true;
       naturalImageSize = null;
+      editingImage = null;
       updateNaturalSizeHint();
       syncImageSizeMode();
+    };
+
+    const populateImageDialog = (image) => {
+      editingImage = image;
+      if (imageURL) imageURL.value = image.getAttribute("src") || "";
+      const alt = imageDialog?.querySelector("[data-editor-image-alt]");
+      if (alt) alt.value = image.getAttribute("alt") || "";
+      const percentage = image.dataset.size || "";
+      const width = image.getAttribute("width") || "";
+      const height = image.getAttribute("height") || "";
+      if (imageSizeMode) imageSizeMode.value = percentage && imageSizes.has(percentage) ? "percentage" : "exact";
+      if (imageSize) imageSize.value = percentage && imageSizes.has(percentage) ? percentage : "100";
+      if (imageWidth) imageWidth.value = validImageDimension(width) ? width : "";
+      if (imageHeight) imageHeight.value = validImageDimension(height) ? height : "";
+      if (imageKeepRatio) imageKeepRatio.checked = imageKeepRatioPreferences.get(image) ?? true;
+      naturalImageSize = null;
+      updateNaturalSizeHint();
+      syncImageSizeMode();
+      loadNaturalImageSize();
+    };
+
+    const selectedImage = () => {
+      const selection = window.getSelection();
+      if (!selection || !selection.rangeCount) return null;
+      const range = selection.getRangeAt(0);
+      const images = [...surface.querySelectorAll("img")].filter((image) => range.intersectsNode(image));
+      return images.length === 1 ? images[0] : null;
     };
 
     imageSizeMode?.addEventListener("change", syncImageSizeMode);
     imageURL?.addEventListener("change", loadNaturalImageSize);
     imageWidth?.addEventListener("input", () => syncLockedDimension("width"));
     imageHeight?.addEventListener("input", () => syncLockedDimension("height"));
+    imageKeepRatio?.addEventListener("change", () => {
+      if (editingImage) imageKeepRatioPreferences.set(editingImage, imageKeepRatio.checked);
+      updateNaturalSizeHint();
+    });
 
     const openDialog = (kind) => {
       const dialog = editor.querySelector(`[data-editor-dialog="${kind}"]`);
@@ -401,7 +439,9 @@
         if (url) url.value = "";
         if (newWindow) newWindow.checked = false;
       } else {
-        resetImageDialog();
+        const image = selectedImage();
+        if (image) populateImageDialog(image);
+        else resetImageDialog();
       }
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
@@ -432,6 +472,11 @@
       });
       dialog.addEventListener("click", (event) => {
         if (event.target === dialog) closeDialog(dialog);
+      });
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        dialog.querySelector("[data-editor-link-submit], [data-editor-image-submit]")?.click();
       });
     });
     editor.querySelector("[data-editor-link-submit]")?.addEventListener("click", () => {
@@ -467,7 +512,7 @@
         setDialogError(dialog, "Укажите HTTPS-адрес или внутренний путь к изображению.");
         return;
       }
-      const image = document.createElement("img");
+      const image = editingImage && surface.contains(editingImage) ? editingImage : document.createElement("img");
       image.src = url;
       image.alt = alt;
       if (imageSizeMode?.value === "exact") {
@@ -477,6 +522,9 @@
           setDialogError(dialog, "Укажите ширину или высоту целым числом от 1 до 4000 пикселей.");
           return;
         }
+        image.removeAttribute("data-size");
+        image.removeAttribute("width");
+        image.removeAttribute("height");
         if (width) image.setAttribute("width", width);
         if (height) image.setAttribute("height", height);
       } else {
@@ -485,10 +533,30 @@
           setDialogError(dialog, "Выберите размер изображения.");
           return;
         }
+        image.removeAttribute("width");
+        image.removeAttribute("height");
         image.dataset.size = size;
       }
-      insertNode(image);
+      if (image === editingImage) {
+        sync();
+        editingImage = null;
+      } else {
+        insertNode(image);
+      }
       closeDialog(dialog);
+    });
+    surface.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLImageElement) {
+        editingImage = event.target;
+        const range = document.createRange();
+        range.selectNode(editingImage);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        savedRange = range.cloneRange();
+      } else {
+        editingImage = null;
+      }
     });
     surface.addEventListener("input", sync);
     surface.addEventListener("paste", (event) => {

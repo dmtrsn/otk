@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/sotk/site/internal/core/domain"
+	"golang.org/x/net/html"
 )
 
 func TestTemplatesParse(t *testing.T) {
@@ -137,6 +138,77 @@ func TestTemplatesExecute(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRichEditorControlsDoNotBlockAdminFormSubmission(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := ViewData{
+		Title: "ОТК", Year: 2026, CSRF: "token",
+		User: &domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true},
+		Form: map[string]string{}, Errors: map[string]string{},
+		EditPage: domain.Page{Title: "Страница", BodyHTML: "<p>Текст</p>", Published: true},
+		EditNews: domain.NewsItem{Title: "Новость", Excerpt: "Анонс", BodyHTML: "<p>Текст</p>", Published: true},
+	}
+	for _, name := range []string{"admin-page-form", "admin-news-form"} {
+		name := name
+		t.Run(name, func(t *testing.T) {
+			var output bytes.Buffer
+			if err := renderer.templates[name].ExecuteTemplate(&output, "layout", data); err != nil {
+				t.Fatalf("execute %s: %v", name, err)
+			}
+			document, err := html.Parse(strings.NewReader(output.String()))
+			if err != nil {
+				t.Fatalf("parse %s: %v", name, err)
+			}
+			assertRichEditorControlsAreSafe(t, document)
+		})
+	}
+}
+
+func assertRichEditorControlsAreSafe(t *testing.T, node *html.Node) {
+	t.Helper()
+	var walk func(*html.Node, bool)
+	walk = func(current *html.Node, inEditor bool) {
+		if current.Type == html.ElementNode {
+			_, isEditor := attribute(current, "data-rich-editor")
+			inEditor = inEditor || isEditor
+			if inEditor && current.Data == "button" {
+				buttonType, ok := attribute(current, "type")
+				if !ok || buttonType != "button" {
+					t.Errorf("rich-editor button %q has type %q, want button", current.FirstChild.Data, buttonType)
+				}
+			}
+			if inEditor && (current.Data == "input" || current.Data == "select") {
+				for _, attribute := range current.Attr {
+					if strings.HasPrefix(attribute.Key, "data-editor-") && hasAttribute(current, "required") {
+						t.Errorf("rich-editor control %q must not invalidate the outer form", attribute.Key)
+					}
+				}
+			}
+		}
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			walk(child, inEditor)
+		}
+	}
+	walk(node, false)
+}
+
+func attribute(node *html.Node, key string) (string, bool) {
+	for _, attribute := range node.Attr {
+		if attribute.Key == key {
+			return attribute.Val, true
+		}
+	}
+	return "", false
+}
+
+func hasAttribute(node *html.Node, key string) bool {
+	_, ok := attribute(node, key)
+	return ok
 }
 
 func TestNewYearVisualThemeComposition(t *testing.T) {

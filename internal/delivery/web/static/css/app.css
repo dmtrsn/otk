@@ -4835,6 +4835,14 @@ td small {
   gap: .75rem;
 }
 
+.editor-image-keep-ratio {
+  margin-top: .9rem;
+}
+
+.editor-image-natural-size {
+  margin-top: .7rem;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

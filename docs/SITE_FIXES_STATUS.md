@@ -15,16 +15,19 @@
 
 - Completed phases: Phase 1 — shared rich-text editor improvements.
 - Current phase: complete; do not begin the catalog-description migration or another phase without explicit authorization.
-- Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`.
+- Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
-  - The image dialog accepts an image URL/path, optional alt text, and either a responsive percentage (25%, 50%, 75%, or 100%) or a validated exact pixel width/height with an aspect-ratio lock when natural image dimensions are available.
+  - The image dialog accepts an image URL/path, optional alt text, and either a responsive percentage (25%, 50%, 75%, or 100%) or a validated exact pixel width/height. Existing selected images can be edited in place, with their stored sizing loaded into the matching mode.
+  - Exact dimensions have optional aspect-ratio preservation when natural image dimensions are available. The helper text reflects whether automatic proportional updates are currently possible, and its checkbox/helper spacing follows the admin form layout.
+  - Editor controls are explicitly non-submitting and their dialog fields do not participate in the surrounding admin form's native validation; page and news Save actions remain available.
   - Card and tariff descriptions remain plain text intentionally; their rich-text migration is a later authorized content phase.
 
 ## Rich-text HTML and sanitizer contract
 
 - Image size is stored either as `data-size="25"`, `data-size="50"`, `data-size="75"`, or `data-size="100"` on an `img` element, or as standard positive integer `width` and/or `height` attributes in pixels. The two representations are mutually exclusive when the editor inserts an image.
+- When an existing image is edited, switching modes removes the obsolete sizing attributes before saving the current mode, so percentage and exact dimensions never conflict.
 - CSS maps percentage values to responsive widths and constrains all rich-content images with `max-width: 100%` and automatic height, so both percentage and exact dimensions fit mobile containers without distortion.
 - The server-side allowlist remains the trust boundary. It permits only the four exact `data-size` values and positive digit-only `width`/`height` values up to 4000 on `img`; arbitrary `style`, `class`, event-handler, and other attributes remain removed.
 - Sanitizer coverage verifies allowed internal, HTTPS, mailto, and tel links; `_blank` rel protection; safe image URLs, percentage and exact dimensions; rejection of JavaScript URLs and unsafe dimensions; and removal of styles and event handlers.
