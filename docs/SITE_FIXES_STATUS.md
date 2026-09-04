@@ -20,6 +20,7 @@
 - Phase 3 commit: `fix: improve admin user creation errors`.
 - Phase 4 commit: `feat: add safe user deletion`.
 - Phase 5 commit: `feat: add site branding settings`.
+- Phase 5 regression fix: `fix: repair site settings page`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -47,6 +48,13 @@
 - `ports.SiteSettingsRepository` exposes one load and one save operation. PostgreSQL implements it with the singleton row `site_settings.id = 1`; the web layer never queries settings storage directly.
 - `service.SiteSettings` owns admin authorization, whitespace normalization, URL/image-format validation, safe defaults, render-ready favicon metadata, persistence, and audit writes. `Server.baseData` asks this service for validated `SiteBranding`, so shared templates have one authoritative configured logo.
 - Infrastructure configuration remains environment-backed. The new database row is intentionally limited to global editorial settings and is not a generic CMS key/value framework.
+
+## Phase 5 regression repair
+
+- Root cause: the affected existing database already contained an applied migration named `007_site_settings.sql` from an earlier release line. That historical migration created a wider `site_settings` singleton without the Phase 5 `logo_url` and `updated_by` columns. Phase 5 reused the same exact filename, so the filename-based migration journal treated the new file as already applied. Its `CREATE TABLE IF NOT EXISTS` would also not have evolved the existing table. The settings store consequently failed on `SELECT logo_url ...` with PostgreSQL's `column "logo_url" does not exist`, and the strict administrator settings load correctly surfaced that storage error as HTTP 500.
+- Fix: forward-only migration `009_site_branding_logo.sql` uses a new immutable filename, creates the singleton table when absent, additively supplies `logo_url`, `updated_by`, and `updated_at` when an older table exists, and ensures the `id = 1` row. It preserves all pre-existing settings columns and data. No handler fallback masks schema errors; the existing legitimate no-row path still returns empty CMS settings and built-in branding defaults.
+- The repair was applied to the affected local database through the application's normal embedded migration runner. The journal now contains `009_site_branding_logo.sql`; the existing singleton row and historical settings columns were preserved, and the required branding columns have the expected nullability/defaults.
+- Phase 5 is complete after this repair. Phase 6 (or any later phase) has not started.
 
 ## Phase 4 deletion strategy and historical-data safety
 
@@ -98,11 +106,21 @@
 - `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
 - Added service coverage for missing/default, lookup-failure, invalid persisted data, authorization, normalization, save, clear, favicon MIME, and audit behavior. Added handler/template coverage for admin/CSRF boundaries, validation recovery, persistence/clear flows, admin navigation, shared header/footer rendering, favicon references, and code-owned fallbacks.
 
+## Checks for the Phase 5 regression repair
+
+- `go test ./internal/platform/database ./internal/core/service ./internal/delivery/web` — passed.
+- `make check` — passed (`gofmt` check, `go vet ./...`, `go test ./...`).
+- `make test` — passed (`go test -race ./...`).
+- `make build` — passed (`CGO_ENABLED=0 go build ... ./cmd/server`).
+- Added regression coverage for the embedded additive repair migration, database-row scan destinations, the legitimate missing-row/empty settings state, built-in logo fallback, and shared public/admin rendering during a branding lookup failure.
+- End-to-end verification against the migrated PostgreSQL installation passed: `GET /admin/site-settings`, `GET /admin`, and `GET /` returned HTTP 200 from the repaired application; the empty settings form rendered the built-in logo and favicon. The already-running local deployment also returned HTTP 200 for `GET /admin/site-settings` immediately after the normal migration completed.
+
 ## Phase migrations
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
 - `006_user_soft_delete.sql` adds nullable `users.deleted_at` with `ADD COLUMN IF NOT EXISTS` and an undeleted-user listing index. It preserves every existing user and all referencing rows.
 - `007_site_settings.sql` creates a singleton `site_settings` table with an empty logo default, a bounded logo URL column, nullable updater reference, and timestamp. The seeded `id = 1` row makes existing installations deterministic while the service still handles an absent row safely.
+- `009_site_branding_logo.sql` repairs upgrades from installations whose migration journal already contains a different historical `007_site_settings.sql`. It creates the table if absent, uses `ADD COLUMN IF NOT EXISTS` for the Phase 5 branding columns, and idempotently ensures the singleton row without removing older site-setting columns or data.
 
 ## Known existing partial implementations
 

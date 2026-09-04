@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -33,6 +34,63 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 	} {
 		if !strings.Contains(response.Body.String(), expected) {
 			t.Errorf("GET body does not contain %q", expected)
+		}
+	}
+}
+
+func TestSiteSettingsAdminRendersEmptyStateWithBuiltInLogo(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	repository.loadErr = domain.ErrNotFound
+	request := siteSettingsAdminRequest(http.MethodGet, "/admin/site-settings", nil, siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+
+	server.Handler().ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET empty settings status = %d, want %d; body = %s", response.Code, http.StatusOK, response.Body.String())
+	}
+	for _, expected := range []string{
+		`name="logo_url" value=""`,
+		`src="/static/img/logo.svg"`,
+		"Встроенный логотип",
+	} {
+		if !strings.Contains(response.Body.String(), expected) {
+			t.Errorf("empty settings body does not contain %q", expected)
+		}
+	}
+}
+
+func TestSharedPublicAndAdminRenderingSurvivesBrandingLookupFailure(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	repository.loadErr = errors.New("database unavailable")
+
+	publicRequest := httptest.NewRequest(http.MethodGet, "/", nil)
+	publicData := server.baseData(publicRequest, "ОТК", "Описание", "")
+	publicData.Status = http.StatusOK
+	publicData.Message = "Содержимое"
+	if publicData.Branding != service.DefaultSiteBranding() {
+		t.Fatalf("public branding = %#v, want built-in defaults", publicData.Branding)
+	}
+	publicResponse := httptest.NewRecorder()
+	if err := server.render.Render(publicResponse, http.StatusOK, "error", publicData); err != nil {
+		t.Fatalf("render public page: %v", err)
+	}
+
+	adminRequest := siteSettingsAdminRequest(http.MethodGet, "/admin", nil, siteSettingsWebAdmin())
+	adminData := server.baseData(adminRequest, "CMS", "", "admin")
+	if adminData.Branding != service.DefaultSiteBranding() {
+		t.Fatalf("admin branding = %#v, want built-in defaults", adminData.Branding)
+	}
+	adminResponse := httptest.NewRecorder()
+	if err := server.render.Render(adminResponse, http.StatusOK, "admin-dashboard", adminData); err != nil {
+		t.Fatalf("render admin page: %v", err)
+	}
+
+	for name, body := range map[string]string{
+		"public": publicResponse.Body.String(), "admin": adminResponse.Body.String(),
+	} {
+		if !strings.Contains(body, `class="brand-mark" src="/static/img/logo.svg"`) {
+			t.Errorf("%s page does not render the built-in logo", name)
 		}
 	}
 }
@@ -152,11 +210,12 @@ func siteSettingsWebAdmin() *domain.User {
 
 type siteSettingsWebRepository struct {
 	settings  domain.SiteSettings
+	loadErr   error
 	saveCalls int
 }
 
 func (r *siteSettingsWebRepository) SiteSettings(context.Context) (domain.SiteSettings, error) {
-	return r.settings, nil
+	return r.settings, r.loadErr
 }
 
 func (r *siteSettingsWebRepository) SaveSiteSettings(_ context.Context, settings domain.SiteSettings) (domain.SiteSettings, error) {
