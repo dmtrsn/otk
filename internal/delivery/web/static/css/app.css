@@ -1073,6 +1073,33 @@ h3 {
   color: rgba(11, 106, 169, .16);
 }
 
+.product-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.product-illustration.has-product-image::after {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border: 4px solid rgba(11, 106, 169, .32);
+	content: "";
+}
+
+.accent-green .product-illustration.has-product-image::after {
+	border-color: rgba(18, 100, 79, .36);
+}
+
+.accent-violet .product-illustration.has-product-image::after {
+	border-color: rgba(81, 71, 158, .36);
+}
+
+.accent-orange .product-illustration.has-product-image::after {
+	border-color: rgba(159, 80, 23, .36);
+}
+
 .product-card-mini {
   position: absolute;
   z-index: 2;
@@ -1136,10 +1163,43 @@ h3 {
   font-size: 1.12rem;
 }
 
-.product-card p {
-  min-height: 4.5em;
-  color: var(--muted);
-  font-size: .85rem;
+.product-description {
+	min-height: 4.5em;
+	color: var(--muted);
+	font-size: .85rem;
+	line-height: 1.6;
+}
+
+.product-description h2,
+.product-description h3,
+.tariff-description h2,
+.tariff-description h3 {
+	margin: .8rem 0 .45rem;
+	font-size: 1rem;
+}
+
+.product-description p,
+.product-description ul,
+.product-description ol,
+.tariff-description p,
+.tariff-description ul,
+.tariff-description ol {
+	margin: 0 0 .65rem;
+}
+
+.product-description ul,
+.product-description ol,
+.tariff-description ul,
+.tariff-description ol {
+	padding-left: 1.2rem;
+}
+
+.product-description img,
+.tariff-description img {
+	max-width: 100%;
+	height: auto;
+	margin: .65rem 0;
+	border-radius: 8px;
 }
 
 .product-card > a:not(.button) {
@@ -1892,10 +1952,11 @@ h3 {
   font-size: 1.15rem;
 }
 
-.tariff-card > p {
-  flex: 1;
-  color: var(--muted);
-  font-size: .85rem;
+.tariff-description {
+	flex: 1;
+	color: var(--muted);
+	font-size: .85rem;
+	line-height: 1.6;
 }
 
 .tariff-price {
@@ -3959,6 +4020,19 @@ td small {
 .rich-editor-surface img {
   max-width: 100%;
   height: auto;
+}
+
+.catalog-image-preview {
+	max-width: 360px;
+	margin: 0;
+}
+
+.catalog-image-preview img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--line);
+	border-radius: 9px;
 }
 
 .code-editor {

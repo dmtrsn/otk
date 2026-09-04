@@ -352,7 +352,7 @@ func (s *Store) ListOffices(ctx context.Context) ([]domain.Office, error) {
 
 func (s *Store) ListCardProducts(ctx context.Context, city string) ([]domain.CardProduct, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, slug, name, audience, description, accent, sort_order, published
+		SELECT id, city, slug, name, audience, description, accent, image_url, sort_order, published
 		FROM card_products
 		WHERE published AND ($1 = '' OR city = $1)
 		ORDER BY sort_order, name`, city)
@@ -366,7 +366,7 @@ func (s *Store) ListCardProducts(ctx context.Context, city string) ([]domain.Car
 		var item domain.CardProduct
 		if err := rows.Scan(
 			&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-			&item.Description, &item.Accent, &item.SortOrder, &item.Published,
+			&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
 		); err != nil {
 			return nil, fmt.Errorf("вид карты: %w", err)
 		}

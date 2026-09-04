@@ -83,13 +83,15 @@
     <div class="product-grid">
       {{range .Home.CardProducts}}
       <article class="product-card accent-{{accent .Accent}}">
-        <div class="product-illustration">
+        <div class="product-illustration{{if .ImageURL}} has-product-image{{end}}">
+          {{if .ImageURL}}<img class="product-image" src="{{.ImageURL}}" alt="{{.Name}}">{{else}}
           <span class="product-card-mini"><b>ОТК</b><small>{{.City}}</small></span>
           <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
+          {{end}}
         </div>
         <span class="product-audience">{{.Audience}}</span>
         <h3>{{.Name}}</h3>
-        <p>{{.Description}}</p>
+        <div class="product-description prose">{{safeHTML .Description}}</div>
         <a href="/cards?city={{.City}}">Подробнее <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
       </article>
       {{end}}

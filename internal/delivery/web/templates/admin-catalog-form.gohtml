@@ -56,7 +56,17 @@
           </div>
           <label>Адрес карточки<input name="slug" value="{{.EditProduct.Slug}}" maxlength="140" pattern="[a-z0-9-]+" placeholder="samara-civil" required>{{template "form-error" (index .Errors "slug")}}</label>
           <label>Для кого<input name="audience" value="{{.EditProduct.Audience}}" maxlength="160" placeholder="Для регулярных поездок"></label>
-          <label>Описание<textarea name="description" rows="7">{{.EditProduct.Description}}</textarea></label>
+          <div class="field-group">
+            {{template "rich-editor" (richEditor "card-description" "description" "Описание" .EditProduct.Description)}}
+            <small>Используйте панель форматирования. Небезопасный HTML удаляется автоматически.</small>
+            {{template "form-error" (index .Errors "description")}}
+          </div>
+          <label>Изображение карты
+            <input name="image_url" value="{{.EditProduct.ImageURL}}" maxlength="2000" placeholder="/uploads/2026/07/card.jpg">
+            <small>Загрузите изображение в разделе «Файлы» и вставьте полученную ссылку. Если поле пустое, будет показано стандартное оформление карты.</small>
+            {{template "form-error" (index .Errors "image_url")}}
+          </label>
+          {{if .EditProduct.ImageURL}}<figure class="catalog-image-preview"><img src="{{.EditProduct.ImageURL}}" alt="Предпросмотр: {{.EditProduct.Name}}"></figure>{{end}}
           <label>Цвет<select name="accent"><option value="blue" {{if eq .EditProduct.Accent "blue"}}selected{{end}}>Синий</option><option value="green" {{if eq .EditProduct.Accent "green"}}selected{{end}}>Зелёный</option><option value="violet" {{if eq .EditProduct.Accent "violet"}}selected{{end}}>Фиолетовый</option><option value="orange" {{if eq .EditProduct.Accent "orange"}}selected{{end}}>Оранжевый</option></select></label>
         {{else if eq .CatalogMode "tariffs"}}
           <h2>Тариф</h2>
@@ -64,7 +74,11 @@
             <label>Город<input name="city" value="{{.EditTariff.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
             <label>Название<input name="name" value="{{.EditTariff.Name}}" maxlength="220" required>{{template "form-error" (index .Errors "name")}}</label>
           </div>
-          <label>Описание<textarea name="description" rows="7">{{.EditTariff.Description}}</textarea></label>
+          <div class="field-group">
+            {{template "rich-editor" (richEditor "tariff-description" "description" "Описание" .EditTariff.Description)}}
+            <small>Используйте панель форматирования. Небезопасный HTML удаляется автоматически.</small>
+            {{template "form-error" (index .Errors "description")}}
+          </div>
           <div class="form-row">
             <label>Стоимость, ₽<input name="price" value="{{rublesInput .EditTariff.PriceKopeks}}" inputmode="decimal" required>{{template "form-error" (index .Errors "price")}}</label>
             <label>Период<input name="period" value="{{.EditTariff.Period}}" maxlength="120" placeholder="за поездку / 30 дней" required>{{template "form-error" (index .Errors "period")}}</label>

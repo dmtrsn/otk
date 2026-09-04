@@ -26,7 +26,7 @@
         <div class="tariff-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#ticket"></use></svg></div>
         <span class="tag">{{.City}}</span>
         <h2>{{.Name}}</h2>
-        <p>{{.Description}}</p>
+        <div class="tariff-description prose">{{safeHTML .Description}}</div>
         <div class="tariff-price"><strong>{{money .PriceKopeks}}</strong><span>{{.Period}}</span></div>
         <a class="button button-outline button-full" href="/account">Пополнить карту</a>
       </article>

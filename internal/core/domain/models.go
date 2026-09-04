@@ -120,6 +120,7 @@ type CardProduct struct {
 	Audience    string
 	Description string
 	Accent      string
+	ImageURL    string
 	SortOrder   int
 	Published   bool
 }

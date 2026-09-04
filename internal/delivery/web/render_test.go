@@ -150,22 +150,69 @@ func TestRichEditorControlsDoNotBlockAdminFormSubmission(t *testing.T) {
 		Title: "ОТК", Year: 2026, CSRF: "token",
 		User: &domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true},
 		Form: map[string]string{}, Errors: map[string]string{},
-		EditPage: domain.Page{Title: "Страница", BodyHTML: "<p>Текст</p>", Published: true},
-		EditNews: domain.NewsItem{Title: "Новость", Excerpt: "Анонс", BodyHTML: "<p>Текст</p>", Published: true},
+		EditPage:    domain.Page{Title: "Страница", BodyHTML: "<p>Текст</p>", Published: true},
+		EditNews:    domain.NewsItem{Title: "Новость", Excerpt: "Анонс", BodyHTML: "<p>Текст</p>", Published: true},
+		EditProduct: domain.CardProduct{Description: "<p>Описание</p>"},
+		EditTariff:  domain.Tariff{Description: "<p>Описание</p>"},
 	}
-	for _, name := range []string{"admin-page-form", "admin-news-form"} {
-		name := name
-		t.Run(name, func(t *testing.T) {
+	forms := []struct {
+		name        string
+		catalogMode string
+	}{
+		{name: "admin-page-form"},
+		{name: "admin-news-form"},
+		{name: "admin-catalog-form", catalogMode: "cards"},
+		{name: "admin-catalog-form", catalogMode: "tariffs"},
+	}
+	for _, form := range forms {
+		form := form
+		t.Run(form.name+"-"+form.catalogMode, func(t *testing.T) {
+			data.CatalogMode = form.catalogMode
 			var output bytes.Buffer
-			if err := renderer.templates[name].ExecuteTemplate(&output, "layout", data); err != nil {
-				t.Fatalf("execute %s: %v", name, err)
+			if err := renderer.templates[form.name].ExecuteTemplate(&output, "layout", data); err != nil {
+				t.Fatalf("execute %s: %v", form.name, err)
 			}
 			document, err := html.Parse(strings.NewReader(output.String()))
 			if err != nil {
-				t.Fatalf("parse %s: %v", name, err)
+				t.Fatalf("parse %s: %v", form.name, err)
 			}
 			assertRichEditorControlsAreSafe(t, document)
 		})
+	}
+}
+
+func TestCatalogPublicTemplatesRenderRichDescriptionsAndImageFallback(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := ViewData{
+		Title: "ОТК", Page: domain.Page{Title: "Каталог"}, Form: map[string]string{}, Errors: map[string]string{},
+		Products: []domain.CardProduct{
+			{Name: "Карта с изображением", City: "Самара", Description: `<p><strong>Форматированное</strong> описание</p>`, ImageURL: "/uploads/card.jpg"},
+			{Name: "Карта без изображения", City: "Самара", Description: "Обычное описание"},
+		},
+		Tariffs: []domain.Tariff{{Name: "Тариф", City: "Самара", Description: `<ul><li>Список</li></ul>`, PriceKopeks: 4000}},
+	}
+
+	for _, page := range []string{"cards", "tariffs"} {
+		response := httptest.NewRecorder()
+		if err := renderer.Render(response, 200, page, data); err != nil {
+			t.Fatalf("Render(%q) error = %v", page, err)
+		}
+		body := response.Body.String()
+		if page == "cards" {
+			for _, expected := range []string{`class="product-image" src="/uploads/card.jpg"`, `<strong>Форматированное</strong> описание`, `class="product-card-mini"`} {
+				if !strings.Contains(body, expected) {
+					t.Errorf("cards output does not contain %q", expected)
+				}
+			}
+			continue
+		}
+		if !strings.Contains(body, `<ul><li>Список</li></ul>`) {
+			t.Errorf("tariffs output does not contain rich description: %s", body)
+		}
 	}
 }
 

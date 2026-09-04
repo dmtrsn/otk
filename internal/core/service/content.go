@@ -54,6 +54,7 @@ func (c *Content) Home(ctx context.Context) (domain.HomeContent, error) {
 	if err != nil {
 		return domain.HomeContent{}, err
 	}
+	c.sanitizeCardProductDescriptions(products)
 	if len(products) > 4 {
 		products = products[:4]
 	}
@@ -106,11 +107,33 @@ func (c *Content) Offices(ctx context.Context) ([]domain.Office, error) {
 }
 
 func (c *Content) CardProducts(ctx context.Context, city string) ([]domain.CardProduct, error) {
-	return c.repository.ListCardProducts(ctx, strings.TrimSpace(city))
+	items, err := c.repository.ListCardProducts(ctx, strings.TrimSpace(city))
+	if err != nil {
+		return nil, err
+	}
+	c.sanitizeCardProductDescriptions(items)
+	return items, nil
 }
 
 func (c *Content) Tariffs(ctx context.Context, city string) ([]domain.Tariff, error) {
-	return c.repository.ListTariffs(ctx, strings.TrimSpace(city))
+	items, err := c.repository.ListTariffs(ctx, strings.TrimSpace(city))
+	if err != nil {
+		return nil, err
+	}
+	c.sanitizeTariffDescriptions(items)
+	return items, nil
+}
+
+func (c *Content) sanitizeCardProductDescriptions(items []domain.CardProduct) {
+	for index := range items {
+		items[index].Description = c.sanitizer.Sanitize(items[index].Description)
+	}
+}
+
+func (c *Content) sanitizeTariffDescriptions(items []domain.Tariff) {
+	for index := range items {
+		items[index].Description = c.sanitizer.Sanitize(items[index].Description)
+	}
 }
 
 func (c *Content) AdminPages(ctx context.Context, actor domain.User) ([]domain.Page, error) {

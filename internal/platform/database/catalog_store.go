@@ -153,7 +153,7 @@ func (s *Store) DeleteOffice(ctx context.Context, id string) error {
 
 func (s *Store) ListAllCardProducts(ctx context.Context) ([]domain.CardProduct, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, slug, name, audience, description, accent, sort_order, published
+		SELECT id, city, slug, name, audience, description, accent, image_url, sort_order, published
 		FROM card_products ORDER BY sort_order, city, name`)
 	if err != nil {
 		return nil, fmt.Errorf("все виды карт: %w", err)
@@ -164,7 +164,7 @@ func (s *Store) ListAllCardProducts(ctx context.Context) ([]domain.CardProduct, 
 		var item domain.CardProduct
 		if err := rows.Scan(
 			&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-			&item.Description, &item.Accent, &item.SortOrder, &item.Published,
+			&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
 		); err != nil {
 			return nil, fmt.Errorf("вид карты: %w", err)
 		}
@@ -176,11 +176,11 @@ func (s *Store) ListAllCardProducts(ctx context.Context) ([]domain.CardProduct, 
 func (s *Store) CardProductByID(ctx context.Context, id string) (domain.CardProduct, error) {
 	var item domain.CardProduct
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, city, slug, name, audience, description, accent, sort_order, published
+		SELECT id, city, slug, name, audience, description, accent, image_url, sort_order, published
 		FROM card_products WHERE id = $1`, id,
 	).Scan(
 		&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-		&item.Description, &item.Accent, &item.SortOrder, &item.Published,
+		&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
 	)
 	if err != nil {
 		return domain.CardProduct{}, mapError(err)
@@ -193,24 +193,24 @@ func (s *Store) SaveCardProduct(ctx context.Context, item domain.CardProduct) (d
 	if item.ID == "" {
 		row = s.pool.QueryRow(ctx, `
 			INSERT INTO card_products (
-				city, slug, name, audience, description, accent, sort_order, published
-			) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-			RETURNING id, city, slug, name, audience, description, accent, sort_order, published`,
+				city, slug, name, audience, description, accent, image_url, sort_order, published
+			) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+			RETURNING id, city, slug, name, audience, description, accent, image_url, sort_order, published`,
 			item.City, item.Slug, item.Name, item.Audience, item.Description,
-			item.Accent, item.SortOrder, item.Published)
+			item.Accent, item.ImageURL, item.SortOrder, item.Published)
 	} else {
 		row = s.pool.QueryRow(ctx, `
 			UPDATE card_products SET
 				city=$2, slug=$3, name=$4, audience=$5, description=$6,
-				accent=$7, sort_order=$8, published=$9
+				accent=$7, image_url=$8, sort_order=$9, published=$10
 			WHERE id=$1
-			RETURNING id, city, slug, name, audience, description, accent, sort_order, published`,
+			RETURNING id, city, slug, name, audience, description, accent, image_url, sort_order, published`,
 			item.ID, item.City, item.Slug, item.Name, item.Audience,
-			item.Description, item.Accent, item.SortOrder, item.Published)
+			item.Description, item.Accent, item.ImageURL, item.SortOrder, item.Published)
 	}
 	if err := row.Scan(
 		&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-		&item.Description, &item.Accent, &item.SortOrder, &item.Published,
+		&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
 	); err != nil {
 		return domain.CardProduct{}, mapError(err)
 	}

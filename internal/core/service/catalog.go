@@ -14,15 +14,17 @@ import (
 type Catalog struct {
 	repository ports.ContentRepository
 	audit      ports.AuditRepository
+	sanitizer  ports.HTMLSanitizer
 	clock      ports.Clock
 }
 
 func NewCatalog(
 	repository ports.ContentRepository,
 	audit ports.AuditRepository,
+	sanitizer ports.HTMLSanitizer,
 	clock ports.Clock,
 ) *Catalog {
-	return &Catalog{repository: repository, audit: audit, clock: clock}
+	return &Catalog{repository: repository, audit: audit, sanitizer: sanitizer, clock: clock}
 }
 
 func (c *Catalog) FAQ(ctx context.Context, actor domain.User, id string) (domain.FAQ, error) {
@@ -192,8 +194,9 @@ func (c *Catalog) SaveCardProduct(
 	item.Slug = strings.ToLower(strings.TrimSpace(item.Slug))
 	item.Name = strings.TrimSpace(item.Name)
 	item.Audience = strings.TrimSpace(item.Audience)
-	item.Description = strings.TrimSpace(item.Description)
+	item.Description = c.sanitizer.Sanitize(strings.TrimSpace(item.Description))
 	item.Accent = strings.ToLower(strings.TrimSpace(item.Accent))
+	item.ImageURL = strings.TrimSpace(item.ImageURL)
 	var validation domain.ValidationErrors
 	if item.City == "" || len([]rune(item.City)) > 120 {
 		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
@@ -203,6 +206,9 @@ func (c *Catalog) SaveCardProduct(
 	}
 	if item.Name == "" || len([]rune(item.Name)) > 220 {
 		validation = append(validation, domain.FieldError{Field: "name", Message: "Введите название"})
+	}
+	if len(item.ImageURL) > 2000 || (item.ImageURL != "" && !safeCatalogURL(item.ImageURL)) {
+		validation = append(validation, domain.FieldError{Field: "image_url", Message: "Укажите внутреннюю ссылку или HTTPS-адрес"})
 	}
 	if item.Accent != "blue" && item.Accent != "green" && item.Accent != "violet" && item.Accent != "orange" {
 		item.Accent = "blue"
@@ -243,7 +249,7 @@ func (c *Catalog) SaveTariff(
 	}
 	item.City = strings.TrimSpace(item.City)
 	item.Name = strings.TrimSpace(item.Name)
-	item.Description = strings.TrimSpace(item.Description)
+	item.Description = c.sanitizer.Sanitize(strings.TrimSpace(item.Description))
 	item.Period = strings.TrimSpace(item.Period)
 	var validation domain.ValidationErrors
 	if item.City == "" || len([]rune(item.City)) > 120 {
@@ -312,5 +318,5 @@ func safeCatalogURL(value string) bool {
 		return parsed.Host == "" && strings.HasPrefix(parsed.Path, "/") &&
 			!strings.HasPrefix(parsed.Path, "//")
 	}
-	return parsed.User == nil && parsed.Scheme == "https"
+	return parsed.User == nil && parsed.Host != "" && parsed.Scheme == "https"
 }

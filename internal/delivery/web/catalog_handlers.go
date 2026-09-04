@@ -102,6 +102,7 @@ func (s *Server) adminCatalogSave(w http.ResponseWriter, r *http.Request) {
 			ID: id, City: r.FormValue("city"), Slug: r.FormValue("slug"),
 			Name: r.FormValue("name"), Audience: r.FormValue("audience"),
 			Description: r.FormValue("description"), Accent: r.FormValue("accent"),
+			ImageURL:  r.FormValue("image_url"),
 			SortOrder: order, Published: published,
 		}
 		_, err = s.catalog.SaveCardProduct(r.Context(), actor, data.EditProduct, clientIP(r))

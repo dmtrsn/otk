@@ -102,7 +102,7 @@ func main() {
 		store, store, store, store, store, store, store,
 		cardCipher, transportAdapter, fileStorage, clock,
 	)
-	catalogService := service.NewCatalog(store, store, clock)
+	catalogService := service.NewCatalog(store, store, cleaner, clock)
 	holidayThemeService := service.NewHolidayThemes(store, store, clock)
 
 	webServer, err := web.NewServer(web.ServerConfig{

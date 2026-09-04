@@ -13,16 +13,18 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements.
-- Current phase: complete; do not begin the catalog-description migration or another phase without explicit authorization.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements.
+- Current phase: complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
+- Phase 2 commit: `feat: enhance card and tariff editing`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
   - The image dialog accepts an image URL/path, optional alt text, and either a responsive percentage (25%, 50%, 75%, or 100%) or a validated exact pixel width/height. Existing selected images can be edited in place, with their stored sizing loaded into the matching mode.
   - Exact dimensions have optional aspect-ratio preservation when natural image dimensions are available. The helper text reflects whether automatic proportional updates are currently possible, and its checkbox/helper spacing follows the admin form layout.
   - Editor controls are explicitly non-submitting and their dialog fields do not participate in the surrounding admin form's native validation; page and news Save actions remain available.
-  - Card and tariff descriptions remain plain text intentionally; their rich-text migration is a later authorized content phase.
+  - Card and tariff descriptions now use that same shared editor in the catalog form. They are sanitized by the catalog service before persistence and sanitized again by the public content service before safe HTML rendering, so pre-existing plain text remains legible and out-of-band unsafe HTML cannot reach a public template.
+  - Transport-card types now have an optional validated image URL/path. The admin form points editors to the Files upload workflow and shows a preview; public cards and the home-card listing use the configured image with the existing accent retained as a visual frame. Cards without an image keep the original accent-aware SVG/card illustration fallback.
 
 ## Rich-text HTML and sanitizer contract
 
@@ -38,14 +40,23 @@
 - `go test ./internal/platform/security ./internal/delivery/web` — passed.
 - `make check` — passed outside the sandbox with the approved Snap Go toolchain (the sandboxed invocation still lacks the required Snap capability).
 
+## Checks for Phase 2
+
+- `node --check internal/delivery/web/static/js/app.js` — passed.
+- `go test ./internal/core/service ./internal/platform/security ./internal/delivery/web` — passed.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+
+## Phase 2 migration
+
+- `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
+
 ## Known existing partial implementations
 
 - `/fiscalization` is already anonymously routable for both GET and POST; its POST remains rate-limited and does not require a session.
 - The published CMS page `/bank-cards` already exists and contains the required NSPK passenger-cabinet and SberBilet URLs. It is hidden from menu navigation (`in_menu=false`), so it is not currently discoverable.
 - Offices are already CMS-editable, including city, contacts, working hours, latitude, and longitude. The public map is still a hard-coded Yandex search iframe and does not consume the configured office coordinates.
-- Card and tariff descriptions are plain textarea fields, stored/rendered as text. News and generic pages already use a shared rich-text editor backed by server-side HTML sanitization.
-- The existing editor only prompts for a URL; it does not separately collect visible link text or a controlled image size.
-- Card products have an editable accent but no persisted image reference.
+- Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
+- Card products retain their editable accent and now persist an optional validated image reference.
 - Logo, favicon, support phone/email/info, footer text/contact values, and the support-recipient email are currently hard-coded; no general CMS site-settings model exists.
 - Staff creation currently renders generic error output on failure; Users has access enable/disable but no deletion action.
 
