@@ -13,9 +13,26 @@
 
 ## Phase status
 
-- Completed phases: none.
-- Current phase: preparation.
-- Product functionality implemented in this phase: none.
+- Completed phases: Phase 1 — shared rich-text editor improvements.
+- Current phase: complete; do not begin the catalog-description migration or another phase without explicit authorization.
+- Phase 1 commit: `feat: improve shared rich text editor`.
+- Product functionality implemented in this phase:
+  - News and generic CMS pages now use one reusable editor template partial and browser initializer.
+  - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
+  - The image dialog accepts an image URL/path, optional alt text, and one responsive size: 25%, 50%, 75%, or 100%.
+  - Card and tariff descriptions remain plain text intentionally; their rich-text migration is a later authorized content phase.
+
+## Rich-text HTML and sanitizer contract
+
+- Image size is stored only as `data-size="25"`, `data-size="50"`, `data-size="75"`, or `data-size="100"` on an `img` element. CSS maps those values to responsive widths, with `max-width: 100%` and automatic height so images cannot overflow their container on mobile.
+- The server-side allowlist remains the trust boundary. It now permits only the four exact `data-size` values on `img`; arbitrary `style`, `class`, event-handler, and other attributes remain removed.
+- Sanitizer coverage verifies allowed internal, HTTPS, mailto, and tel links; `_blank` rel protection; safe image URLs and sizing; rejection of JavaScript URLs; and removal of styles and event handlers.
+
+## Checks for Phase 1
+
+- `node --check internal/delivery/web/static/js/app.js` — passed.
+- `go test ./internal/platform/security ./internal/delivery/web` — passed.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (the sandboxed invocation still lacks the required Snap capability).
 
 ## Known existing partial implementations
 

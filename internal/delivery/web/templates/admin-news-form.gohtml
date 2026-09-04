@@ -24,22 +24,7 @@
           {{template "form-error" (index .Errors "excerpt")}}
         </label>
         <div class="field-group">
-          <label id="news-body-label" for="news-body">Полный текст</label>
-          <div class="rich-editor" data-rich-editor>
-            <div class="editor-toolbar" role="toolbar" aria-label="Форматирование текста" data-editor-toolbar hidden>
-              <button type="button" data-editor-command="bold" title="Полужирный" aria-label="Полужирный"><b>Ж</b></button>
-              <button type="button" data-editor-command="italic" title="Курсив" aria-label="Курсив"><i>К</i></button>
-              <button type="button" data-editor-command="underline" title="Подчёркнутый" aria-label="Подчёркнутый"><u>Ч</u></button>
-              <button type="button" data-editor-command="formatBlock" data-editor-value="h2" title="Заголовок" aria-label="Заголовок второго уровня">H2</button>
-              <button type="button" data-editor-command="insertUnorderedList" title="Маркированный список" aria-label="Маркированный список">• список</button>
-              <button type="button" data-editor-command="insertOrderedList" title="Нумерованный список" aria-label="Нумерованный список">1. список</button>
-              <button type="button" data-editor-link title="Добавить ссылку" aria-label="Добавить ссылку">Ссылка</button>
-              <button type="button" data-editor-image title="Добавить изображение" aria-label="Добавить изображение">Изображение</button>
-              <button type="button" data-editor-command="removeFormat" title="Очистить форматирование" aria-label="Очистить форматирование">Очистить</button>
-            </div>
-            <div class="rich-editor-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="news-body-label" data-editor-surface hidden></div>
-            <textarea id="news-body" class="code-editor" name="body_html" rows="18" data-editor-source>{{.EditNews.BodyHTML}}</textarea>
-          </div>
+          {{template "rich-editor" (richEditor "news-body" "body_html" "Полный текст" .EditNews.BodyHTML)}}
           <small>Используйте панель форматирования. Небезопасный HTML удаляется автоматически.</small>
           {{template "form-error" (index .Errors "body_html")}}
         </div>

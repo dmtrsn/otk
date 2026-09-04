@@ -115,6 +115,68 @@
   {{if .}}<span class="field-error">{{.}}</span>{{end}}
 {{end}}
 
+{{define "rich-editor"}}
+<div class="rich-editor" data-rich-editor>
+  <label id="{{.ID}}-label" for="{{.ID}}">{{.Label}}</label>
+  <div class="editor-toolbar" role="toolbar" aria-label="Форматирование текста" data-editor-toolbar hidden>
+    <button type="button" data-editor-command="bold" title="Полужирный" aria-label="Полужирный"><b>Ж</b></button>
+    <button type="button" data-editor-command="italic" title="Курсив" aria-label="Курсив"><i>К</i></button>
+    <button type="button" data-editor-command="underline" title="Подчёркнутый" aria-label="Подчёркнутый"><u>Ч</u></button>
+    <button type="button" data-editor-command="formatBlock" data-editor-value="h2" title="Заголовок" aria-label="Заголовок второго уровня">H2</button>
+    <button type="button" data-editor-command="insertUnorderedList" title="Маркированный список" aria-label="Маркированный список">• список</button>
+    <button type="button" data-editor-command="insertOrderedList" title="Нумерованный список" aria-label="Нумерованный список">1. список</button>
+    <button type="button" data-editor-link title="Добавить ссылку" aria-label="Добавить ссылку">Ссылка</button>
+    <button type="button" data-editor-image title="Добавить изображение" aria-label="Добавить изображение">Изображение</button>
+    <button type="button" data-editor-command="removeFormat" title="Очистить форматирование" aria-label="Очистить форматирование">Очистить</button>
+  </div>
+  <div class="rich-editor-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="{{.ID}}-label" data-editor-surface hidden></div>
+  <textarea id="{{.ID}}" class="code-editor" name="{{.Name}}" rows="18" data-editor-source>{{.Value}}</textarea>
+
+  <dialog class="dialog editor-dialog" data-editor-dialog="link" aria-labelledby="{{.ID}}-link-title">
+    <div class="dialog-header">
+      <div><h2 id="{{.ID}}-link-title">Добавить ссылку</h2></div>
+      <button type="button" data-editor-dialog-close aria-label="Закрыть">×</button>
+    </div>
+    <div class="editor-dialog-content">
+      <label>Текст ссылки<input type="text" data-editor-link-text maxlength="1000" required></label>
+      <label>Адрес ссылки<input type="text" inputmode="url" data-editor-link-url placeholder="https://example.ru или /страница" required></label>
+      <label class="check-row"><input type="checkbox" data-editor-link-new-window><span>Открывать в новом окне</span></label>
+      <p class="editor-dialog-hint">Поддерживаются HTTPS-ссылки, внутренние страницы, mailto: и tel:.</p>
+      <p class="field-error" data-editor-dialog-error role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-editor-dialog-close>Отмена</button>
+        <button class="button" type="button" data-editor-link-submit>Добавить ссылку</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog editor-dialog" data-editor-dialog="image" aria-labelledby="{{.ID}}-image-title">
+    <div class="dialog-header">
+      <div><h2 id="{{.ID}}-image-title">Добавить изображение</h2></div>
+      <button type="button" data-editor-dialog-close aria-label="Закрыть">×</button>
+    </div>
+    <div class="editor-dialog-content">
+      <label>Адрес изображения<input type="text" inputmode="url" data-editor-image-url placeholder="https://example.ru/image.jpg или /uploads/..." required></label>
+      <label>Описание изображения (alt)<input type="text" data-editor-image-alt maxlength="1000"></label>
+      <label>Размер
+        <select data-editor-image-size>
+          <option value="25">25% ширины</option>
+          <option value="50">50% ширины</option>
+          <option value="75">75% ширины</option>
+          <option value="100" selected>100% ширины</option>
+        </select>
+      </label>
+      <p class="editor-dialog-hint">Загрузите файл в разделе «Файлы» и вставьте полученную ссылку.</p>
+      <p class="field-error" data-editor-dialog-error role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-editor-dialog-close>Отмена</button>
+        <button class="button" type="button" data-editor-image-submit>Добавить изображение</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+{{end}}
+
 {{define "empty"}}
   <div class="empty-state">
     <svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg>

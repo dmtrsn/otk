@@ -37,9 +37,13 @@ func TestSanitizeHTML(t *testing.T) {
 	t.Parallel()
 	input := `<h2 onclick="alert(1)">Заголовок</h2><script>alert(1)</script>` +
 		`<p style="color:red">Текст <a href="javascript:alert(1)">опасно</a> ` +
-		`<a href="https://example.test" target="_blank">ссылка</a></p>`
+		`<a href="/contacts">внутренняя</a> <a href="https://example.test" target="_blank">ссылка</a> ` +
+		`<a href="mailto:info@example.test">почта</a> <a href="tel:+79990000000">телефон</a></p>` +
+		`<img src="/uploads/photo.jpg" alt="Фото" data-size="50" style="width:999px" onerror="alert(1)">` +
+		`<img src="https://example.test/photo.jpg" data-size="37" onload="alert(1)">` +
+		`<img src="javascript:alert(1)" data-size="100">`
 	output := SanitizeHTML(input)
-	for _, forbidden := range []string{"onclick", "<script", "alert(1)", "style=", "javascript:"} {
+	for _, forbidden := range []string{"onclick", "onerror", "onload", "<script", "alert(1)", "style=", "javascript:", `data-size="37"`} {
 		if strings.Contains(output, forbidden) {
 			t.Fatalf("SanitizeHTML() retained %q in %q", forbidden, output)
 		}
@@ -49,5 +53,17 @@ func TestSanitizeHTML(t *testing.T) {
 	}
 	if !strings.Contains(output, `rel="noopener noreferrer"`) {
 		t.Fatalf("SanitizeHTML() did not protect target=_blank: %q", output)
+	}
+	for _, allowed := range []string{
+		`href="/contacts"`, `href="https://example.test"`, `href="mailto:info@example.test"`,
+		`href="tel:+79990000000"`, `src="/uploads/photo.jpg"`, `src="https://example.test/photo.jpg"`,
+		`alt="Фото"`, `data-size="50"`,
+	} {
+		if !strings.Contains(output, allowed) {
+			t.Fatalf("SanitizeHTML() removed allowed %q from %q", allowed, output)
+		}
+	}
+	if strings.Contains(output, `src="javascript:alert(1)"`) {
+		t.Fatalf("SanitizeHTML() retained unsafe image URL: %q", output)
 	}
 }

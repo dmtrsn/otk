@@ -91,11 +91,22 @@ func sanitizeAttributes(element string, attributes []html.Attribute) []html.Attr
 			result = append(result, html.Attribute{Key: "src", Val: value})
 		case element == "img" && (name == "alt" || name == "title"):
 			result = append(result, html.Attribute{Key: name, Val: value})
+		case element == "img" && name == "data-size" && safeImageSize(value):
+			result = append(result, html.Attribute{Key: "data-size", Val: value})
 		case (element == "td" || element == "th") && (name == "colspan" || name == "rowspan"):
 			result = append(result, html.Attribute{Key: name, Val: value})
 		}
 	}
 	return result
+}
+
+func safeImageSize(value string) bool {
+	switch value {
+	case "25", "50", "75", "100":
+		return true
+	default:
+		return false
+	}
 }
 
 func safeURL(value string, image bool) bool {

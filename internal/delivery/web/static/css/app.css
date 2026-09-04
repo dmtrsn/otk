@@ -1508,9 +1508,30 @@ h3 {
 }
 
 .prose img {
+  max-width: 100%;
   height: auto;
   margin: 1.5rem 0;
   border-radius: var(--radius);
+}
+
+.prose img[data-size="25"],
+.rich-editor-surface img[data-size="25"] {
+  width: 25%;
+}
+
+.prose img[data-size="50"],
+.rich-editor-surface img[data-size="50"] {
+  width: 50%;
+}
+
+.prose img[data-size="75"],
+.rich-editor-surface img[data-size="75"] {
+  width: 75%;
+}
+
+.prose img[data-size="100"],
+.rich-editor-surface img[data-size="100"] {
+  width: 100%;
 }
 
 .prose blockquote {
@@ -4793,6 +4814,19 @@ td small {
   display: grid;
   gap: 1rem;
   padding: 1.4rem;
+}
+
+.editor-dialog-content {
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem;
+}
+
+.editor-dialog-hint {
+  margin: -.4rem 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.45;
 }
 
 .dialog-actions {

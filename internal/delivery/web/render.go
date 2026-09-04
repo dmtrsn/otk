@@ -21,6 +21,13 @@ type MenuItem struct {
 	Children []domain.Page
 }
 
+type richTextEditor struct {
+	ID    string
+	Name  string
+	Label string
+	Value string
+}
+
 type ViewData struct {
 	Title       string
 	Description string
@@ -98,6 +105,9 @@ func NewRenderer() (*Renderer, error) {
 		"fileSize":         formatFileSize,
 		"accent":           accentClass,
 		"isImage":          isImagePath,
+		"richEditor": func(id, name, label, value string) richTextEditor {
+			return richTextEditor{ID: id, Name: name, Label: label, Value: value}
+		},
 	}
 	pages := []string{
 		"home", "content", "news-list", "news-detail", "cards", "tariffs",

@@ -220,6 +220,8 @@
   });
 
   const safeEditorURL = (value, image = false) => {
+    value = value.trim();
+    if (!value) return false;
     if (value.startsWith("/") && !value.startsWith("//")) return true;
     try {
       const parsed = new URL(value);
@@ -229,6 +231,7 @@
       return false;
     }
   };
+  const imageSizes = new Set(["25", "50", "75", "100"]);
 
   document.querySelectorAll("[data-rich-editor]").forEach((editor) => {
     const source = editor.querySelector("[data-editor-source]");
@@ -249,6 +252,82 @@
     const sync = () => {
       source.value = surface.innerHTML;
     };
+    let savedRange = null;
+
+    const captureSelection = () => {
+      const selection = window.getSelection();
+      if (!selection || !selection.rangeCount) return "";
+      const range = selection.getRangeAt(0);
+      if (!surface.contains(range.commonAncestorContainer)) return "";
+      savedRange = range.cloneRange();
+      return range.toString();
+    };
+
+    const restoreSelection = () => {
+      surface.focus();
+      const selection = window.getSelection();
+      if (!selection) return null;
+      let range = savedRange;
+      if (!range || !surface.contains(range.commonAncestorContainer)) {
+        range = document.createRange();
+        range.selectNodeContents(surface);
+        range.collapse(false);
+      }
+      selection.removeAllRanges();
+      selection.addRange(range);
+      return range;
+    };
+
+    const insertNode = (node) => {
+      const range = restoreSelection();
+      if (!range) return;
+      range.deleteContents();
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      savedRange = range.cloneRange();
+      sync();
+    };
+
+    const setDialogError = (dialog, message) => {
+      const error = dialog.querySelector("[data-editor-dialog-error]");
+      if (!error) return;
+      error.textContent = message;
+      error.hidden = !message;
+    };
+
+    const closeDialog = (dialog) => {
+      if (dialog.open && typeof dialog.close === "function") dialog.close();
+    };
+
+    const openDialog = (kind) => {
+      const dialog = editor.querySelector(`[data-editor-dialog="${kind}"]`);
+      if (!dialog) return;
+      const selectedText = captureSelection();
+      setDialogError(dialog, "");
+      if (kind === "link") {
+        const text = dialog.querySelector("[data-editor-link-text]");
+        const url = dialog.querySelector("[data-editor-link-url]");
+        const newWindow = dialog.querySelector("[data-editor-link-new-window]");
+        if (text) text.value = selectedText;
+        if (url) url.value = "";
+        if (newWindow) newWindow.checked = false;
+      } else {
+        const url = dialog.querySelector("[data-editor-image-url]");
+        const alt = dialog.querySelector("[data-editor-image-alt]");
+        const size = dialog.querySelector("[data-editor-image-size]");
+        if (url) url.value = "";
+        if (alt) alt.value = "";
+        if (size) size.value = "100";
+      }
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      dialog.querySelector("input, select")?.focus();
+    };
+
     toolbar.hidden = false;
     surface.hidden = false;
     source.hidden = true;
@@ -262,18 +341,63 @@
       });
     });
     toolbar.querySelector("[data-editor-link]")?.addEventListener("click", () => {
-      const value = window.prompt("Введите адрес ссылки (https://, /страница, mailto: или tel:)");
-      if (!value || !safeEditorURL(value)) return;
-      surface.focus();
-      document.execCommand("createLink", false, value);
-      sync();
+      openDialog("link");
     });
     toolbar.querySelector("[data-editor-image]")?.addEventListener("click", () => {
-      const value = window.prompt("Введите HTTPS-ссылку или внутренний путь к изображению");
-      if (!value || !safeEditorURL(value, true)) return;
-      surface.focus();
-      document.execCommand("insertImage", false, value);
-      sync();
+      openDialog("image");
+    });
+    editor.querySelectorAll("[data-editor-dialog]").forEach((dialog) => {
+      dialog.querySelectorAll("[data-editor-dialog-close]").forEach((button) => {
+        button.addEventListener("click", () => closeDialog(dialog));
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) closeDialog(dialog);
+      });
+    });
+    editor.querySelector("[data-editor-link-submit]")?.addEventListener("click", () => {
+      const dialog = editor.querySelector('[data-editor-dialog="link"]');
+      const text = dialog?.querySelector("[data-editor-link-text]")?.value.trim() || "";
+      const url = dialog?.querySelector("[data-editor-link-url]")?.value.trim() || "";
+      const newWindow = dialog?.querySelector("[data-editor-link-new-window]")?.checked;
+      if (!dialog) return;
+      if (!text) {
+        setDialogError(dialog, "Введите текст ссылки.");
+        return;
+      }
+      if (!safeEditorURL(url)) {
+        setDialogError(dialog, "Укажите безопасный адрес ссылки.");
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = text;
+      if (newWindow) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      insertNode(link);
+      closeDialog(dialog);
+    });
+    editor.querySelector("[data-editor-image-submit]")?.addEventListener("click", () => {
+      const dialog = editor.querySelector('[data-editor-dialog="image"]');
+      const url = dialog?.querySelector("[data-editor-image-url]")?.value.trim() || "";
+      const alt = dialog?.querySelector("[data-editor-image-alt]")?.value.trim() || "";
+      const size = dialog?.querySelector("[data-editor-image-size]")?.value || "";
+      if (!dialog) return;
+      if (!safeEditorURL(url, true)) {
+        setDialogError(dialog, "Укажите HTTPS-адрес или внутренний путь к изображению.");
+        return;
+      }
+      if (!imageSizes.has(size)) {
+        setDialogError(dialog, "Выберите размер изображения.");
+        return;
+      }
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = alt;
+      image.dataset.size = size;
+      insertNode(image);
+      closeDialog(dialog);
     });
     surface.addEventListener("input", sync);
     surface.addEventListener("paste", (event) => {
