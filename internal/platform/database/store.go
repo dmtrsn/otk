@@ -18,6 +18,9 @@ type Store struct {
 	pool *pgxpool.Pool
 }
 
+const userColumns = `
+	id, login, email, password_hash, role, active, created_at, updated_at, deleted_at`
+
 func NewStore(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
 }
@@ -40,16 +43,12 @@ func (s *Store) CreateUser(ctx context.Context, user domain.User) (domain.User, 
 }
 
 func (s *Store) UserByLoginOrEmail(ctx context.Context, value string) (domain.User, error) {
-	var user domain.User
-	err := s.pool.QueryRow(ctx, `
-		SELECT id, login, email, password_hash, role, active, created_at, updated_at
+	user, err := scanUser(s.pool.QueryRow(ctx, `
+		SELECT `+userColumns+`
 		FROM users
-		WHERE lower(login) = lower($1) OR lower(email) = lower($1)
-		LIMIT 1`, value,
-	).Scan(
-		&user.ID, &user.Login, &user.Email, &user.PasswordHash, &user.Role,
-		&user.Active, &user.CreatedAt, &user.UpdatedAt,
-	)
+		WHERE (lower(login) = lower($1) OR lower(email) = lower($1))
+		  AND deleted_at IS NULL
+		LIMIT 1`, value))
 	if err != nil {
 		return domain.User{}, mapError(err)
 	}
@@ -57,14 +56,9 @@ func (s *Store) UserByLoginOrEmail(ctx context.Context, value string) (domain.Us
 }
 
 func (s *Store) UserByID(ctx context.Context, id string) (domain.User, error) {
-	var user domain.User
-	err := s.pool.QueryRow(ctx, `
-		SELECT id, login, email, password_hash, role, active, created_at, updated_at
-		FROM users WHERE id = $1`, id,
-	).Scan(
-		&user.ID, &user.Login, &user.Email, &user.PasswordHash, &user.Role,
-		&user.Active, &user.CreatedAt, &user.UpdatedAt,
-	)
+	user, err := scanUser(s.pool.QueryRow(ctx, `
+		SELECT `+userColumns+`
+		FROM users WHERE id = $1`, id))
 	if err != nil {
 		return domain.User{}, mapError(err)
 	}
@@ -76,8 +70,10 @@ func (s *Store) ListUsers(ctx context.Context, limit int) ([]domain.User, error)
 		limit = 100
 	}
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, login, email, password_hash, role, active, created_at, updated_at
-		FROM users ORDER BY created_at DESC LIMIT $1`, limit)
+		SELECT `+userColumns+`
+		FROM users
+		WHERE deleted_at IS NULL
+		ORDER BY created_at DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("список пользователей: %w", err)
 	}
@@ -85,11 +81,8 @@ func (s *Store) ListUsers(ctx context.Context, limit int) ([]domain.User, error)
 
 	users := make([]domain.User, 0)
 	for rows.Next() {
-		var user domain.User
-		if err := rows.Scan(
-			&user.ID, &user.Login, &user.Email, &user.PasswordHash, &user.Role,
-			&user.Active, &user.CreatedAt, &user.UpdatedAt,
-		); err != nil {
+		user, err := scanUser(rows)
+		if err != nil {
 			return nil, fmt.Errorf("чтение пользователя: %w", err)
 		}
 		users = append(users, user)
@@ -99,9 +92,24 @@ func (s *Store) ListUsers(ctx context.Context, limit int) ([]domain.User, error)
 
 func (s *Store) SetUserActive(ctx context.Context, id string, active bool) error {
 	tag, err := s.pool.Exec(ctx, `
-		UPDATE users SET active = $2, updated_at = now() WHERE id = $1`, id, active)
+		UPDATE users SET active = $2, updated_at = now()
+		WHERE id = $1 AND deleted_at IS NULL`, id, active)
 	if err != nil {
 		return fmt.Errorf("изменение пользователя: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}
+
+func (s *Store) SoftDeleteUser(ctx context.Context, id string, deletedAt time.Time) error {
+	tag, err := s.pool.Exec(ctx, `
+		UPDATE users
+		SET active = false, deleted_at = $2, updated_at = $2
+		WHERE id = $1 AND deleted_at IS NULL`, id, deletedAt)
+	if err != nil {
+		return fmt.Errorf("удаление пользователя: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
 		return domain.ErrNotFound
@@ -128,30 +136,31 @@ func (s *Store) EnsureAdmin(ctx context.Context, admin domain.User) error {
 }
 
 func (s *Store) CreateSession(ctx context.Context, session domain.Session) error {
-	_, err := s.pool.Exec(ctx, `
+	tag, err := s.pool.Exec(ctx, `
 		INSERT INTO sessions (token_hash, user_id, expires_at, ip, user_agent, created_at)
-		VALUES ($1, $2, $3, NULLIF($4, '')::inet, $5, $6)`,
+		SELECT $1, u.id, $3, NULLIF($4, '')::inet, $5, $6
+		FROM users u
+		WHERE u.id = $2 AND u.active AND u.deleted_at IS NULL`,
 		session.TokenHash, session.UserID, session.ExpiresAt,
 		session.IP, session.UserAgent, session.CreatedAt,
 	)
 	if err != nil {
 		return fmt.Errorf("создание сессии: %w", err)
 	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrUnauthorized
+	}
 	return nil
 }
 
 func (s *Store) UserBySession(ctx context.Context, tokenHash []byte, now time.Time) (domain.User, error) {
-	var user domain.User
-	err := s.pool.QueryRow(ctx, `
-		SELECT u.id, u.login, u.email, u.password_hash, u.role, u.active, u.created_at, u.updated_at
+	user, err := scanUser(s.pool.QueryRow(ctx, `
+		SELECT u.id, u.login, u.email, u.password_hash, u.role, u.active,
+		       u.created_at, u.updated_at, u.deleted_at
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
-		WHERE s.token_hash = $1 AND s.expires_at > $2 AND u.active`,
-		tokenHash, now,
-	).Scan(
-		&user.ID, &user.Login, &user.Email, &user.PasswordHash, &user.Role,
-		&user.Active, &user.CreatedAt, &user.UpdatedAt,
-	)
+		WHERE s.token_hash = $1 AND s.expires_at > $2
+		  AND u.active AND u.deleted_at IS NULL`, tokenHash, now))
 	if err != nil {
 		return domain.User{}, mapError(err)
 	}
@@ -301,6 +310,15 @@ func scanAuditRows(rows pgx.Rows) ([]domain.AuditEntry, error) {
 		entries = append(entries, entry)
 	}
 	return entries, rows.Err()
+}
+
+func scanUser(row scanner) (domain.User, error) {
+	var user domain.User
+	err := row.Scan(
+		&user.ID, &user.Login, &user.Email, &user.PasswordHash, &user.Role,
+		&user.Active, &user.CreatedAt, &user.UpdatedAt, &user.DeletedAt,
+	)
+	return user, err
 }
 
 func mapError(err error) error {

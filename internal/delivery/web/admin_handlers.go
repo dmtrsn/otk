@@ -579,6 +579,17 @@ func (s *Server) adminUserActive(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, next+"?status=user-updated", http.StatusSeeOther)
 }
 
+func (s *Server) adminUserDelete(w http.ResponseWriter, r *http.Request) {
+	actor := *userFromContext(r.Context())
+	if err := s.auth.DeleteUser(
+		r.Context(), actor, r.PathValue("id"), clientIP(r),
+	); err != nil {
+		s.renderError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/users?status=user-deleted", http.StatusSeeOther)
+}
+
 func (s *Server) adminUpload(w http.ResponseWriter, r *http.Request) {
 	actor := *userFromContext(r.Context())
 	file, header, err := r.FormFile("file")

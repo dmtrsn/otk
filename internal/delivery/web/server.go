@@ -145,6 +145,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemes)))
 	mux.Handle("POST /admin/users", s.requireAdmin(http.HandlerFunc(s.adminUserCreate)))
 	mux.Handle("POST /admin/users/{id}/active", s.requireAdmin(http.HandlerFunc(s.adminUserActive)))
+	mux.Handle("POST /admin/users/{id}/delete", s.requireAdmin(http.HandlerFunc(s.adminUserDelete)))
 	mux.Handle("POST /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemesSave)))
 	mux.Handle("POST /admin/uploads", s.requireEditor(http.HandlerFunc(s.adminUpload)))
 
@@ -530,6 +531,8 @@ func noticeText(code string) string {
 		return "Сотрудник добавлен."
 	case "user-updated":
 		return "Статус пользователя изменён."
+	case "user-deleted":
+		return "Пользователь удалён. История операций сохранена."
 	case "feedback-claimed":
 		return "Обращение взято в работу."
 	case "feedback-closed":

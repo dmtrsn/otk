@@ -16,8 +16,8 @@
             <p>{{$u.User.Email}} · {{roleLabel $u.User.Role}} · зарегистрирован {{date $u.User.CreatedAt}}</p>
           </div>
           <div class="user-detail-actions">
-            {{if $u.User.Active}}<span class="pill success">Активен</span>{{else}}<span class="pill danger">Отключён</span>{{end}}
-            {{if ne $u.User.ID .User.ID}}
+            {{if $u.User.DeletedAt}}<span class="pill danger">Удалён</span>{{else if $u.User.Active}}<span class="pill success">Активен</span>{{else}}<span class="pill danger">Отключён</span>{{end}}
+            {{if and (not $u.User.DeletedAt) (ne $u.User.ID .User.ID)}}
             <form method="post" action="/admin/users/{{$u.User.ID}}/active">
               <input type="hidden" name="_csrf" value="{{.CSRF}}">
               <input type="hidden" name="return_to" value="/admin/users/{{$u.User.ID}}">
@@ -42,6 +42,17 @@
           </div>
         </div>
       </section>
+
+      {{if and (not $u.User.DeletedAt) (ne $u.User.ID .User.ID)}}
+      <section class="admin-panel danger-zone">
+        <h2>Удаление пользователя</h2>
+        <p>Пользователь потеряет доступ, а все его сессии будут завершены. Карты, платежи и журнал действий сохранятся; логин и почта останутся зарезервированы.</p>
+        <form method="post" action="/admin/users/{{$u.User.ID}}/delete" data-confirm="Удалить пользователя {{$u.User.Login}}? Вход будет заблокирован, все сессии завершены.">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <button class="link-danger" type="submit"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg>Удалить пользователя</button>
+        </form>
+      </section>
+      {{end}}
 
       {{if $u.Cards}}
       <section class="admin-panel">

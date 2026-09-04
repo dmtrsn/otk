@@ -111,7 +111,7 @@ func (a *Auth) Login(ctx context.Context, input LoginInput) (SessionResult, erro
 		return SessionResult{}, domain.ErrUnauthorized
 	}
 	user, err := a.users.UserByLoginOrEmail(ctx, value)
-	if err != nil || !user.Active || a.hasher.Compare(user.PasswordHash, input.Password) != nil {
+	if err != nil || !user.Active || user.DeletedAt != nil || a.hasher.Compare(user.PasswordHash, input.Password) != nil {
 		return SessionResult{}, domain.ErrUnauthorized
 	}
 	result, err := a.createSession(ctx, user, input.IP, input.UserAgent)
@@ -128,6 +128,9 @@ func (a *Auth) Authenticate(ctx context.Context, token string) (domain.User, err
 	}
 	user, err := a.sessions.UserBySession(ctx, a.tokens.Hash(token), a.clock.Now())
 	if errors.Is(err, domain.ErrNotFound) {
+		return domain.User{}, domain.ErrUnauthorized
+	}
+	if err == nil && (!user.Active || user.DeletedAt != nil) {
 		return domain.User{}, domain.ErrUnauthorized
 	}
 	return user, err
@@ -208,6 +211,46 @@ func (a *Auth) SetUserActive(
 		_ = a.sessions.DeleteUserSessions(ctx, userID)
 	}
 	a.writeAudit(ctx, actor.ID, "set_active", "user", userID, ip, map[string]string{"active": fmt.Sprint(active)})
+	return nil
+}
+
+func (a *Auth) DeleteUser(
+	ctx context.Context,
+	actor domain.User,
+	userID string,
+	ip string,
+) error {
+	if !actor.Role.IsAdmin() {
+		return domain.ErrForbidden
+	}
+	target, err := a.users.UserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if actor.ID == target.ID {
+		return domain.ErrForbidden
+	}
+	if target.DeletedAt != nil {
+		return domain.ErrNotFound
+	}
+
+	now := a.clock.Now()
+	if err := a.users.SoftDeleteUser(ctx, userID, now); err != nil {
+		return err
+	}
+	sessionErr := a.sessions.DeleteUserSessions(ctx, userID)
+	auditErr := a.audit.AppendAudit(ctx, domain.AuditEntry{
+		ActorID: actor.ID, Action: "delete", Entity: "user", EntityID: userID,
+		IP: ip, CreatedAt: now, Metadata: map[string]string{
+			"login": target.Login, "role": string(target.Role),
+		},
+	})
+	if auditErr != nil {
+		return fmt.Errorf("запись удаления пользователя в аудит: %w", auditErr)
+	}
+	if sessionErr != nil {
+		return sessionErr
+	}
 	return nil
 }
 

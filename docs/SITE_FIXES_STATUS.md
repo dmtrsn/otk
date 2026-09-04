@@ -13,11 +13,12 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion.
 - Current phase: complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
+- Phase 4 commit: `feat: add safe user deletion`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -29,6 +30,18 @@
   - Administrator user creation now rerenders the Users page with HTTP 422 for credential and role validation failures. The Add User dialog reopens automatically with Russian field-level errors and a form-level recovery message; submitted login, email, and role are preserved, while the password is never emitted back to the page.
   - Duplicate login/email conflicts are converted to useful login and email field errors by the authoritative authentication service. Successful staff creation keeps its normal 303 redirect.
   - Standard application dialogs no longer close on ambiguous backdrop clicks, so text selection, drag selection, Ctrl+A, editing, and replacement inside the Add User form cannot dismiss it. Explicit close/cancel controls and native Escape behavior remain available.
+  - An administrator can delete another user from a clearly labelled danger zone on the user-detail page. The mutation is POST-only, uses the existing CSRF middleware, asks for explicit browser confirmation, and rejects self-deletion in the authentication service.
+  - User deletion is a soft delete: the user row is marked with `deleted_at` and made inactive, while sessions are revoked and both login and session authentication reject tombstoned accounts. Deleted records are omitted from normal user lists and cannot be re-enabled through the active/inactive action.
+  - A deleted user's detail URL remains an explicitly labelled, read-only tombstone so administrators can inspect retained cards, payments, transactions, and audit history without presenting the account as active or offering access/delete actions.
+  - Every successful deletion appends an administrator-attributed `delete` / `user` audit entry containing the target ID, login, and role. The success response is not returned unless session revocation and audit persistence both succeed.
+
+## Phase 4 deletion strategy and historical-data safety
+
+- Migration `006_user_soft_delete.sql` adds nullable `users.deleted_at` with `ADD COLUMN IF NOT EXISTS` and a partial index for normal undeleted listings. Existing rows remain undeleted without a data rewrite, so the migration is safe for existing databases.
+- No `users` row is physically deleted. Consequently, `payments.user_id` (`ON DELETE RESTRICT`), `transport_cards.user_id` (`ON DELETE CASCADE`), `audit_log.actor_id` (`ON DELETE SET NULL`), feedback assignees, uploads, and holiday-theme updater references all keep their current foreign-key targets and historical meaning.
+- `active=false, deleted_at=NULL` continues to mean a reversible access suspension. `deleted_at IS NOT NULL` is the separate terminal deletion state used by list, authentication, session, and access-management queries.
+- Login and email reuse is intentionally not enabled. The existing case-insensitive unique indexes remain unchanged and include tombstones, preventing a new person from inheriting an identifier that historical payments or audit records associate with the deleted user.
+- Session creation itself also verifies that the target user is active and not deleted. Together with session-row revocation and deleted-user filtering during every session lookup, this closes both stale-session and concurrent login/deletion paths.
 
 ## Rich-text HTML and sanitizer contract
 
@@ -57,9 +70,18 @@
 - `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
 - Added handler regression coverage for HTTP 422 invalid-password and duplicate-conflict responses, preserved non-sensitive input values, automatic dialog reopening, omitted password values, and the success redirect.
 
-## Phase 2 migration
+## Checks for Phase 4
+
+- `go test ./internal/core/service ./internal/delivery/web ./internal/platform/database` — passed outside the sandbox with the approved Snap Go toolchain.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+- `make test` — passed outside the sandbox with the approved Snap Go toolchain (`go test -race ./...`).
+- `make build` — passed outside the sandbox with the approved Snap Go toolchain (`CGO_ENABLED=0 go build ... ./cmd/server`).
+- Added regression coverage for rejected self-deletion, successful soft deletion, POST/CSRF and confirmation UI, exclusion from `/admin/users`, the read-only deleted detail state, audit persistence, session revocation, blocked password login, and rejected stale sessions.
+
+## Phase migrations
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
+- `006_user_soft_delete.sql` adds nullable `users.deleted_at` with `ADD COLUMN IF NOT EXISTS` and an undeleted-user listing index. It preserves every existing user and all referencing rows.
 
 ## Known existing partial implementations
 
@@ -69,7 +91,7 @@
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
 - Card products retain their editable accent and now persist an optional validated image reference.
 - Logo, favicon, support phone/email/info, footer text/contact values, and the support-recipient email are currently hard-coded; no general CMS site-settings model exists.
-- Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog; Users has access enable/disable but no deletion action.
+- Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog. Users now supports access enable/disable and safe soft deletion as distinct operations.
 
 ## Important architecture notes
 

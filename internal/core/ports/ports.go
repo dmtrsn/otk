@@ -14,6 +14,7 @@ type UserRepository interface {
 	UserByID(context.Context, string) (domain.User, error)
 	ListUsers(context.Context, int) ([]domain.User, error)
 	SetUserActive(context.Context, string, bool) error
+	SoftDeleteUser(context.Context, string, time.Time) error
 	EnsureAdmin(context.Context, domain.User) error
 }
 
