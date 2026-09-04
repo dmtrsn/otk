@@ -9,12 +9,7 @@
   </div>
   <div class="container header-main">
     <a class="brand" href="/" aria-label="ОТК — на главную">
-      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M7 12.5C7 8.9 9.9 6 13.5 6h21C38.1 6 41 8.9 41 12.5v17c0 3.6-2.9 6.5-6.5 6.5h-21A6.5 6.5 0 0 1 7 29.5v-17Z"/>
-        <path d="M13 17h22M15 28h18M15 36v5m18-5v5" class="brand-mark-lines"/>
-        <circle cx="15" cy="27" r="2.5" class="brand-mark-dot"/>
-        <circle cx="33" cy="27" r="2.5" class="brand-mark-dot"/>
-      </svg>
+      <img class="brand-mark{{if .Branding.LogoConfigured}} brand-mark-configured{{end}}" src="{{.Branding.LogoURL}}" alt="" aria-hidden="true" data-fallback-src="/static/img/logo.svg">
       <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
     </a>
 
@@ -69,12 +64,7 @@
   <div class="container footer-grid">
     <div>
       <a class="brand brand-footer" href="/">
-        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M7 12.5C7 8.9 9.9 6 13.5 6h21C38.1 6 41 8.9 41 12.5v17c0 3.6-2.9 6.5-6.5 6.5h-21A6.5 6.5 0 0 1 7 29.5v-17Z"/>
-          <path d="M13 17h22M15 28h18M15 36v5m18-5v5" class="brand-mark-lines"/>
-          <circle cx="15" cy="27" r="2.5" class="brand-mark-dot"/>
-          <circle cx="33" cy="27" r="2.5" class="brand-mark-dot"/>
-        </svg>
+        <img class="brand-mark{{if .Branding.LogoConfigured}} brand-mark-configured{{end}}" src="{{.Branding.LogoURL}}" alt="" aria-hidden="true" data-fallback-src="/static/img/logo.svg">
         <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
       </a>
       <p class="footer-about">Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.</p>
@@ -222,6 +212,7 @@
   {{if .User.Role.IsAdmin}}
   <a class="{{if or (eq .AdminSection "users") (eq .AdminSection "user-detail")}}active{{end}}" href="/admin/users"><svg aria-hidden="true"><use href="/static/img/icons.svg#users"></use></svg>Пользователи</a>
   <a class="{{if eq .AdminSection "audit"}}active{{end}}" href="/admin/audit"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>Журнал действий</a>
+  <a class="{{if eq .AdminSection "site-settings"}}active{{end}}" href="/admin/site-settings"><svg aria-hidden="true"><use href="/static/img/icons.svg#settings"></use></svg>Настройки сайта</a>
   <a class="{{if eq .AdminSection "holiday-themes"}}active{{end}}" href="/admin/holiday-themes"><svg aria-hidden="true"><use href="/static/img/icons.svg#settings"></use></svg>Праздничные темы</a>
   {{end}}
   <a href="/" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть сайт</a>

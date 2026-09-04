@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/sotk/site/internal/core/domain"
+	"github.com/sotk/site/internal/core/service"
 	"golang.org/x/net/html"
 )
 
@@ -62,7 +63,8 @@ func TestTemplatesExecute(t *testing.T) {
 		Title: "ОТК", Description: "Описание", Canonical: "https://example.test",
 		Year: now.Year(), CSRF: "token", User: &user,
 		Form: map[string]string{}, Errors: map[string]string{},
-		Page: page, EditPage: page, EditNews: news,
+		Branding: service.DefaultSiteBranding(),
+		Page:     page, EditPage: page, EditNews: news,
 		Home: domain.HomeContent{
 			Page: page, News: []domain.NewsItem{news},
 			FAQs:         []domain.FAQ{{Question: "Вопрос?", Answer: "Ответ."}},
@@ -137,6 +139,93 @@ func TestTemplatesExecute(t *testing.T) {
 				t.Fatalf("execute %s returned empty output", name)
 			}
 		})
+	}
+}
+
+func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name      string
+		branding  domain.SiteBranding
+		expected  []string
+		forbidden []string
+	}{
+		{
+			name:     "default",
+			branding: service.DefaultSiteBranding(),
+			expected: []string{
+				`<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">`,
+				`class="brand-mark" src="/static/img/logo.svg"`,
+			},
+			forbidden: []string{`class="brand-mark-configured"`, `<svg class="brand-mark"`},
+		},
+		{
+			name: "configured raster",
+			branding: domain.SiteBranding{
+				LogoURL: "/uploads/brand.png?revision=2", FaviconURL: "/uploads/brand.png?revision=2",
+				FaviconMIME: "image/png", LogoConfigured: true,
+			},
+			expected: []string{
+				`<link rel="icon" href="/uploads/brand.png?revision=2" type="image/png">`,
+				`class="brand-mark brand-mark-configured" src="/uploads/brand.png?revision=2"`,
+				`data-fallback-src="/static/img/logo.svg"`,
+			},
+			forbidden: []string{`<svg class="brand-mark"`},
+		},
+	}
+
+	for _, test := range tests {
+		test := test
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			response := httptest.NewRecorder()
+			data := ViewData{
+				Title: "ОТК", Year: 2026, Status: 200, Message: "Содержимое",
+				Branding: test.branding, Form: map[string]string{}, Errors: map[string]string{},
+			}
+			if err := renderer.Render(response, 200, "error", data); err != nil {
+				t.Fatal(err)
+			}
+			body := response.Body.String()
+			for _, expected := range test.expected {
+				if !strings.Contains(body, expected) {
+					t.Errorf("output does not contain %q", expected)
+				}
+			}
+			for _, forbidden := range test.forbidden {
+				if strings.Contains(body, forbidden) {
+					t.Errorf("output contains obsolete branding %q", forbidden)
+				}
+			}
+			if count := strings.Count(body, ` src="`+test.branding.LogoURL+`"`); count != 2 {
+				t.Errorf("logo render count = %d, want header and footer", count)
+			}
+		})
+	}
+}
+
+func TestAdminNavigationIncludesSiteSettingsForAdministrators(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	response := httptest.NewRecorder()
+	data := ViewData{
+		Title: "CMS", Year: 2026, User: &admin, AdminSection: "site-settings",
+		Branding: service.DefaultSiteBranding(), Form: map[string]string{}, Errors: map[string]string{},
+	}
+	if err := renderer.Render(response, 200, "admin-dashboard", data); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(response.Body.String(), `class="active" href="/admin/site-settings"`) ||
+		!strings.Contains(response.Body.String(), "Настройки сайта") {
+		t.Fatalf("admin navigation does not expose site settings: %s", response.Body.String())
 	}
 }
 

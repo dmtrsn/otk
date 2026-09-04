@@ -104,6 +104,7 @@ func main() {
 	)
 	catalogService := service.NewCatalog(store, store, cleaner, clock)
 	holidayThemeService := service.NewHolidayThemes(store, store, clock)
+	siteSettingsService := service.NewSiteSettings(store, store, clock)
 
 	webServer, err := web.NewServer(web.ServerConfig{
 		PublicURL: cfg.HTTP.PublicURL, CookieName: cfg.Security.CookieName,
@@ -111,7 +112,7 @@ func main() {
 		UploadDir:    cfg.Uploads.Directory,
 		MaxBodyBytes: cfg.Uploads.MaxBytes + (1 << 20),
 	}, logger, authService, contentService, accountService, supportService,
-		adminService, catalogService, holidayThemeService, store)
+		adminService, catalogService, holidayThemeService, siteSettingsService, store)
 	if err != nil {
 		logger.Error("web server", "error", err)
 		os.Exit(1)

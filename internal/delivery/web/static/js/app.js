@@ -42,6 +42,64 @@
     });
   });
 
+  document.querySelectorAll("img[data-fallback-src]").forEach((image) => {
+    const applyFallback = () => {
+      const fallback = image.dataset.fallbackSrc;
+      if (!fallback || image.dataset.fallbackApplied === "true") return;
+      image.dataset.fallbackApplied = "true";
+      image.src = fallback;
+      image.classList.remove("brand-mark-configured");
+    };
+    image.addEventListener("error", applyFallback);
+    if (image.complete && image.naturalWidth === 0) applyFallback();
+  });
+
+  const logoURLInput = document.querySelector("[data-logo-url]");
+  const logoPreview = document.querySelector("[data-logo-preview]");
+  const logoPreviewStatus = document.querySelector("[data-logo-preview-status]");
+  if (logoURLInput && logoPreview) {
+    const allowedLogoExtension = /\.(svg|png|jpe?g|webp|gif|ico)$/i;
+    const safeLogoURL = (value) => {
+      if (!value || (value.startsWith("/") && !value.startsWith("//"))) {
+        try {
+          return !value || allowedLogoExtension.test(new URL(value || "/", window.location.origin).pathname);
+        } catch {
+          return false;
+        }
+      }
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "https:" && allowedLogoExtension.test(parsed.pathname);
+      } catch {
+        return false;
+      }
+    };
+    const syncLogoPreview = () => {
+      const value = logoURLInput.value.trim();
+      const fallback = logoURLInput.dataset.logoFallback || "/static/img/logo.svg";
+      logoPreview.dataset.fallbackApplied = "false";
+      if (!value) {
+        logoPreview.src = fallback;
+        if (logoPreviewStatus) logoPreviewStatus.textContent = "Будет использован встроенный логотип";
+        return;
+      }
+      if (!safeLogoURL(value)) {
+        logoPreview.src = fallback;
+        if (logoPreviewStatus) logoPreviewStatus.textContent = "Проверьте адрес и формат изображения";
+        return;
+      }
+      logoPreview.src = value;
+      if (logoPreviewStatus) logoPreviewStatus.textContent = "Будет использовано указанное изображение";
+    };
+    logoURLInput.addEventListener("input", syncLogoPreview);
+    document.querySelector("[data-logo-clear]")?.addEventListener("click", () => {
+      logoURLInput.value = "";
+      syncLogoPreview();
+      logoURLInput.focus();
+    });
+    syncLogoPreview();
+  }
+
   document.querySelectorAll("[data-submit-state]").forEach((form) => {
     const button = form.querySelector("[data-submit-button]");
     if (!button) return;

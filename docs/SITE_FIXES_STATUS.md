@@ -13,12 +13,13 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding.
 - Current phase: complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
 - Phase 4 commit: `feat: add safe user deletion`.
+- Phase 5 commit: `feat: add site branding settings`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -34,6 +35,18 @@
   - User deletion is a soft delete: the user row is marked with `deleted_at` and made inactive, while sessions are revoked and both login and session authentication reject tombstoned accounts. Deleted records are omitted from normal user lists and cannot be re-enabled through the active/inactive action.
   - A deleted user's detail URL remains an explicitly labelled, read-only tombstone so administrators can inspect retained cards, payments, transactions, and audit history without presenting the account as active or offering access/delete actions.
   - Every successful deletion appends an administrator-attributed `delete` / `user` audit entry containing the target ID, login, and role. The success response is not returned unless session revocation and audit persistence both succeed.
+  - A focused site-settings pipeline now follows the existing domain → repository port → core service → PostgreSQL store → web delivery direction. Administrators can open `Настройки сайта`, configure an image URL/path, inspect the current logo, preview the new value, or clear it to restore the built-in brand.
+  - Logo updates are admin-only, CSRF-protected, validated by the service, persisted in PostgreSQL, and recorded as bounded `update` / `site_settings` audit events. The form links to the existing Files workflow, whose uploaded raster URLs can be copied into the setting without a parallel uploader.
+  - The configured logo is resolved once through shared `ViewData` for every SSR page and is used by the public and admin-rendered header/footer. The duplicated header/footer inline logo SVGs were replaced by the shared configured asset reference; transport-card artwork and other decorative OTK marks remain intentionally independent.
+  - Configured SVG, PNG, JPEG, WebP, GIF, and ICO paths receive the matching favicon MIME type. The document retains the built-in favicon as a fallback candidate, and rendered logo images switch to the built-in mark if the configured image cannot load.
+  - Empty, missing, invalid out-of-band, or temporarily unreadable settings fail safely to code-owned logo and favicon defaults. Header/footer text remains visible alongside the mark, preserving navigation even if an asset is unavailable.
+
+## Phase 5 settings architecture
+
+- `domain.SiteSettings` is the explicit persisted editorial model. It currently contains only `LogoURL`, updater identity, and timestamp; later contact/footer phases can add typed singleton columns without introducing untyped keys or per-handler configuration queries.
+- `ports.SiteSettingsRepository` exposes one load and one save operation. PostgreSQL implements it with the singleton row `site_settings.id = 1`; the web layer never queries settings storage directly.
+- `service.SiteSettings` owns admin authorization, whitespace normalization, URL/image-format validation, safe defaults, render-ready favicon metadata, persistence, and audit writes. `Server.baseData` asks this service for validated `SiteBranding`, so shared templates have one authoritative configured logo.
+- Infrastructure configuration remains environment-backed. The new database row is intentionally limited to global editorial settings and is not a generic CMS key/value framework.
 
 ## Phase 4 deletion strategy and historical-data safety
 
@@ -78,10 +91,18 @@
 - `make build` — passed outside the sandbox with the approved Snap Go toolchain (`CGO_ENABLED=0 go build ... ./cmd/server`).
 - Added regression coverage for rejected self-deletion, successful soft deletion, POST/CSRF and confirmation UI, exclusion from `/admin/users`, the read-only deleted detail state, audit persistence, session revocation, blocked password login, and rejected stale sessions.
 
+## Checks for Phase 5
+
+- `node --check internal/delivery/web/static/js/app.js` — passed.
+- `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web` — passed outside the sandbox with the approved Snap Go toolchain.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+- Added service coverage for missing/default, lookup-failure, invalid persisted data, authorization, normalization, save, clear, favicon MIME, and audit behavior. Added handler/template coverage for admin/CSRF boundaries, validation recovery, persistence/clear flows, admin navigation, shared header/footer rendering, favicon references, and code-owned fallbacks.
+
 ## Phase migrations
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
 - `006_user_soft_delete.sql` adds nullable `users.deleted_at` with `ADD COLUMN IF NOT EXISTS` and an undeleted-user listing index. It preserves every existing user and all referencing rows.
+- `007_site_settings.sql` creates a singleton `site_settings` table with an empty logo default, a bounded logo URL column, nullable updater reference, and timestamp. The seeded `id = 1` row makes existing installations deterministic while the service still handles an absent row safely.
 
 ## Known existing partial implementations
 
@@ -90,7 +111,7 @@
 - Offices are already CMS-editable, including city, contacts, working hours, latitude, and longitude. The public map is still a hard-coded Yandex search iframe and does not consume the configured office coordinates.
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
 - Card products retain their editable accent and now persist an optional validated image reference.
-- Logo, favicon, support phone/email/info, footer text/contact values, and the support-recipient email are currently hard-coded; no general CMS site-settings model exists.
+- Logo and favicon rendering now use the global site-settings foundation. Support phone/email/information, footer company/contact text, and the support-recipient email remain hard-coded for a later explicitly authorized phase.
 - Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog. Users now supports access enable/disable and safe soft deletion as distinct operations.
 
 ## Important architecture notes

@@ -188,6 +188,11 @@ type UploadRepository interface {
 	ListUploads(context.Context) ([]domain.Upload, error)
 }
 
+type SiteSettingsRepository interface {
+	SiteSettings(context.Context) (domain.SiteSettings, error)
+	SaveSiteSettings(context.Context, domain.SiteSettings) (domain.SiteSettings, error)
+}
+
 type Clock interface {
 	Now() time.Time
 }

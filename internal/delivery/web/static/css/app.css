@@ -377,23 +377,12 @@ h3 {
   width: 44px;
   height: 44px;
   flex: 0 0 auto;
-  color: var(--blue-700);
+  object-fit: contain;
 }
 
-.brand-mark > path:first-child {
-  fill: currentColor;
-  stroke: none;
-}
-
-.brand-mark-lines {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.1;
-}
-
-.brand-mark-dot {
-  fill: #fff;
-  stroke: none;
+.brand-mark-configured {
+  width: auto;
+  max-width: 104px;
 }
 
 .brand > span {
@@ -4035,6 +4024,59 @@ td small {
 	border-radius: 9px;
 }
 
+.site-settings-note {
+  margin: .7rem 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.site-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.site-logo-card {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.site-logo-card figcaption {
+  font-size: .78rem;
+  font-weight: 720;
+}
+
+.site-logo-card small {
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+.site-logo-surface {
+  display: grid;
+  min-height: 108px;
+  padding: 1rem;
+  place-items: center;
+  background: linear-gradient(135deg, #fff 0 50%, #eef4f7 50% 100%);
+  border-radius: 8px;
+}
+
+.site-logo-surface img {
+  display: block;
+  max-width: min(100%, 260px);
+  max-height: 88px;
+  object-fit: contain;
+}
+
+.site-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
 .code-editor {
   border-radius: 9px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -5324,6 +5366,10 @@ td small {
   .brand-mark {
     width: 40px;
     height: 40px;
+  }
+
+  .site-logo-grid {
+    grid-template-columns: 1fr;
   }
 
   .header-main {

@@ -1,0 +1,57 @@
+{{define "content"}}
+<section class="admin-editor site-settings-editor">
+  <div class="container editor-heading">
+    <div>
+      <a class="back-link" href="/admin"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К панели управления</a>
+      <h1>Настройки сайта</h1>
+    </div>
+    <a class="button button-outline button-small" href="/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть сайт</a>
+  </div>
+
+  <form class="container editor-layout site-settings-form" method="post" action="/admin/site-settings" data-submit-state>
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <div class="editor-main">
+      {{with index .Errors "_form"}}<div class="form-alert" role="alert">{{.}}</div>{{end}}
+      <section class="admin-panel editor-panel">
+        <div>
+          <h2>Логотип</h2>
+          <p class="site-settings-note">Один логотип используется в шапке, подвале и как значок сайта. Если адрес пуст или изображение недоступно, сайт показывает встроенный логотип.</p>
+        </div>
+
+        <div class="site-logo-grid">
+          <figure class="site-logo-card">
+            <figcaption>Текущий логотип</figcaption>
+            <span class="site-logo-surface"><img src="{{.Branding.LogoURL}}" alt="Текущий логотип ОТК" data-fallback-src="/static/img/logo.svg"></span>
+            <small>{{if .Branding.LogoConfigured}}Настроенное изображение{{else}}Встроенный логотип{{end}}</small>
+          </figure>
+          <figure class="site-logo-card">
+            <figcaption>Предпросмотр нового значения</figcaption>
+            <span class="site-logo-surface"><img src="{{.Branding.LogoURL}}" alt="Предпросмотр логотипа ОТК" data-logo-preview data-fallback-src="/static/img/logo.svg"></span>
+            <small data-logo-preview-status aria-live="polite">{{if .EditSiteSettings.LogoURL}}Будет использовано указанное изображение{{else}}Будет использован встроенный логотип{{end}}</small>
+          </figure>
+        </div>
+
+        <label for="site-logo-url">Адрес изображения
+          <input id="site-logo-url" name="logo_url" value="{{.EditSiteSettings.LogoURL}}" maxlength="2000" inputmode="url" placeholder="/uploads/2026/09/logo.png" data-logo-url data-logo-fallback="/static/img/logo.svg" autofocus>
+          <small>Внутренний путь или HTTPS-адрес файла SVG, PNG, JPG, WebP, GIF или ICO.</small>
+          {{template "form-error" (index .Errors "logo_url")}}
+        </label>
+        <div class="site-settings-actions">
+          <button class="button button-small button-ghost" type="button" data-logo-clear>Очистить и использовать встроенный</button>
+          <a class="button button-small button-outline" href="/admin/files" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>Выбрать в разделе «Файлы»</a>
+        </div>
+        <p class="data-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg><span>Загрузите растровое изображение в разделе «Файлы», скопируйте его ссылку и вставьте сюда. SVG можно указать безопасным внутренним или HTTPS-адресом.</span></p>
+      </section>
+    </div>
+
+    <aside class="editor-aside">
+      <section class="admin-panel editor-panel sticky-panel">
+        <h2>Публикация</h2>
+        <p class="data-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg><span>Изменение применяется ко всем публичным и административным страницам сразу после сохранения.</span></p>
+        <button class="button button-full" type="submit" data-submit-button>Сохранить настройки</button>
+        <a class="button button-ghost button-full" href="/admin">Отмена</a>
+      </section>
+    </aside>
+  </form>
+</section>
+{{end}}

@@ -1,0 +1,187 @@
+package web
+
+import (
+	"context"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/sotk/site/internal/core/domain"
+	"github.com/sotk/site/internal/core/ports"
+	"github.com/sotk/site/internal/core/service"
+)
+
+func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	repository.settings = domain.SiteSettings{LogoURL: "/uploads/brand.svg"}
+	request := siteSettingsAdminRequest(http.MethodGet, "/admin/site-settings", nil, siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+
+	server.Handler().ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d; body = %s", response.Code, http.StatusOK, response.Body.String())
+	}
+	for _, expected := range []string{
+		"Настройки сайта", `name="logo_url" value="/uploads/brand.svg"`,
+		`src="/uploads/brand.svg"`, `data-logo-preview`, `href="/admin/files"`,
+	} {
+		if !strings.Contains(response.Body.String(), expected) {
+			t.Errorf("GET body does not contain %q", expected)
+		}
+	}
+}
+
+func TestSiteSettingsAdminSaveValidatesPersistsAndClearsLogo(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	admin := siteSettingsWebAdmin()
+
+	invalid := url.Values{"_csrf": {"token"}, "logo_url": {"javascript:alert(1).svg"}}
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", invalid, admin)
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("invalid POST status = %d, want %d; body = %s", response.Code, http.StatusUnprocessableEntity, response.Body.String())
+	}
+	if repository.saveCalls != 0 || !strings.Contains(response.Body.String(), "javascript:alert(1).svg") ||
+		!strings.Contains(response.Body.String(), "Укажите внутренний путь или HTTPS-адрес изображения") {
+		t.Fatalf("invalid POST did not preserve a field error: %s", response.Body.String())
+	}
+
+	valid := url.Values{"_csrf": {"token"}, "logo_url": {" /uploads/brand.webp "}}
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", valid, admin)
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || response.Header().Get("Location") != "/admin/site-settings?status=site-settings-saved" {
+		t.Fatalf("valid POST status = %d, location = %q; body = %s", response.Code, response.Header().Get("Location"), response.Body.String())
+	}
+	if repository.settings.LogoURL != "/uploads/brand.webp" || repository.saveCalls != 1 {
+		t.Fatalf("persisted settings = %#v, calls = %d", repository.settings, repository.saveCalls)
+	}
+
+	clear := url.Values{"_csrf": {"token"}, "logo_url": {""}}
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", clear, admin)
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.settings.LogoURL != "" {
+		t.Fatalf("clear POST status = %d, settings = %#v", response.Code, repository.settings)
+	}
+	branding, err := server.settings.Branding(context.Background())
+	if err != nil || branding != service.DefaultSiteBranding() {
+		t.Fatalf("cleared branding = %#v, %v", branding, err)
+	}
+}
+
+func TestSiteSettingsAdminRequiresAdministratorAndCSRF(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	handler := server.Handler()
+
+	request := httptest.NewRequest(http.MethodGet, "/admin/site-settings", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || response.Header().Get("Location") != "/login?status=auth-required" {
+		t.Fatalf("anonymous GET status = %d, location = %q", response.Code, response.Header().Get("Location"))
+	}
+
+	editor := &domain.User{ID: "00000000-0000-0000-0000-000000000002", Login: "editor", Role: domain.RoleEditor, Active: true}
+	request = siteSettingsAdminRequest(http.MethodGet, "/admin/site-settings", nil, editor)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("editor GET status = %d, want %d", response.Code, http.StatusForbidden)
+	}
+
+	form := url.Values{"logo_url": {"/uploads/logo.png"}}
+	request = httptest.NewRequest(http.MethodPost, "/admin/site-settings", strings.NewReader(form.Encode()))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request = request.WithContext(context.WithValue(request.Context(), userContextKey, siteSettingsWebAdmin()))
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden || repository.saveCalls != 0 {
+		t.Fatalf("CSRF POST status = %d, save calls = %d", response.Code, repository.saveCalls)
+	}
+}
+
+func newSiteSettingsWebServer(t *testing.T) (*Server, *siteSettingsWebRepository) {
+	t.Helper()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	repository := &siteSettingsWebRepository{}
+	audit := &siteSettingsWebAudit{}
+	clock := siteSettingsWebClock{}
+	return &Server{
+		config: ServerConfig{
+			PublicURL: "https://example.test", CookieName: "session",
+			MaxBodyBytes: 1 << 20,
+		},
+		logger:   slog.New(slog.NewTextHandler(io.Discard, nil)),
+		render:   renderer,
+		auth:     &service.Auth{},
+		content:  service.NewContent(siteSettingsWebContentRepository{}, audit, nil, clock),
+		settings: service.NewSiteSettings(repository, audit, clock),
+		limiter:  newRateLimiter(),
+	}, repository
+}
+
+func siteSettingsAdminRequest(method, target string, form url.Values, actor *domain.User) *http.Request {
+	var body io.Reader
+	if form != nil {
+		body = strings.NewReader(form.Encode())
+	}
+	request := httptest.NewRequest(method, target, body)
+	if form != nil {
+		request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		request.AddCookie(&http.Cookie{Name: "otk_csrf", Value: "token"})
+	}
+	return request.WithContext(context.WithValue(request.Context(), userContextKey, actor))
+}
+
+func siteSettingsWebAdmin() *domain.User {
+	return &domain.User{
+		ID: "00000000-0000-0000-0000-000000000001", Login: "admin",
+		Role: domain.RoleAdmin, Active: true,
+	}
+}
+
+type siteSettingsWebRepository struct {
+	settings  domain.SiteSettings
+	saveCalls int
+}
+
+func (r *siteSettingsWebRepository) SiteSettings(context.Context) (domain.SiteSettings, error) {
+	return r.settings, nil
+}
+
+func (r *siteSettingsWebRepository) SaveSiteSettings(_ context.Context, settings domain.SiteSettings) (domain.SiteSettings, error) {
+	r.saveCalls++
+	settings.UpdatedAt = time.Date(2026, time.September, 4, 12, 1, 0, 0, time.UTC)
+	r.settings = settings
+	return settings, nil
+}
+
+type siteSettingsWebContentRepository struct{ ports.ContentRepository }
+
+func (siteSettingsWebContentRepository) Menu(context.Context) ([]domain.Page, error) { return nil, nil }
+
+type siteSettingsWebAudit struct {
+	ports.AuditRepository
+	entries []domain.AuditEntry
+}
+
+func (a *siteSettingsWebAudit) AppendAudit(_ context.Context, entry domain.AuditEntry) error {
+	a.entries = append(a.entries, entry)
+	return nil
+}
+
+type siteSettingsWebClock struct{}
+
+func (siteSettingsWebClock) Now() time.Time {
+	return time.Date(2026, time.September, 4, 12, 0, 0, 0, time.UTC)
+}

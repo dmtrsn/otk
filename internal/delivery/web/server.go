@@ -33,18 +33,19 @@ type ServerConfig struct {
 }
 
 type Server struct {
-	config  ServerConfig
-	logger  *slog.Logger
-	render  *Renderer
-	auth    *service.Auth
-	content *service.Content
-	account *service.Account
-	support *service.Support
-	admin   *service.Admin
-	catalog *service.Catalog
-	holiday *service.HolidayThemes
-	health  ports.HealthRepository
-	limiter *rateLimiter
+	config   ServerConfig
+	logger   *slog.Logger
+	render   *Renderer
+	auth     *service.Auth
+	content  *service.Content
+	account  *service.Account
+	support  *service.Support
+	admin    *service.Admin
+	catalog  *service.Catalog
+	holiday  *service.HolidayThemes
+	settings *service.SiteSettings
+	health   ports.HealthRepository
+	limiter  *rateLimiter
 }
 
 type contextKey string
@@ -65,6 +66,7 @@ func NewServer(
 	admin *service.Admin,
 	catalog *service.Catalog,
 	holiday *service.HolidayThemes,
+	settings *service.SiteSettings,
 	health ports.HealthRepository,
 ) (*Server, error) {
 	renderer, err := NewRenderer()
@@ -74,7 +76,7 @@ func NewServer(
 	return &Server{
 		config: config, logger: logger, render: renderer, auth: auth,
 		content: content, account: account, support: support, admin: admin,
-		catalog: catalog, holiday: holiday, health: health, limiter: newRateLimiter(),
+		catalog: catalog, holiday: holiday, settings: settings, health: health, limiter: newRateLimiter(),
 	}, nil
 }
 
@@ -143,10 +145,12 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/users/{id}", s.requireAdmin(http.HandlerFunc(s.adminUserDetail)))
 	mux.Handle("GET /admin/audit", s.requireAdmin(http.HandlerFunc(s.adminAudit)))
 	mux.Handle("GET /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemes)))
+	mux.Handle("GET /admin/site-settings", s.requireAdmin(http.HandlerFunc(s.adminSiteSettings)))
 	mux.Handle("POST /admin/users", s.requireAdmin(http.HandlerFunc(s.adminUserCreate)))
 	mux.Handle("POST /admin/users/{id}/active", s.requireAdmin(http.HandlerFunc(s.adminUserActive)))
 	mux.Handle("POST /admin/users/{id}/delete", s.requireAdmin(http.HandlerFunc(s.adminUserDelete)))
 	mux.Handle("POST /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemesSave)))
+	mux.Handle("POST /admin/site-settings", s.requireAdmin(http.HandlerFunc(s.adminSiteSettingsSave)))
 	mux.Handle("POST /admin/uploads", s.requireEditor(http.HandlerFunc(s.adminUpload)))
 
 	mux.HandleFunc("GET /{slug}", s.staticPage)
@@ -168,6 +172,14 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 	if err != nil {
 		s.logger.Error("load menu", "error", err, "request_id", requestID(r))
 	}
+	branding := service.DefaultSiteBranding()
+	if s.settings != nil {
+		loaded, settingsErr := s.settings.Branding(r.Context())
+		branding = loaded
+		if settingsErr != nil {
+			s.logger.Error("load site branding", "error", settingsErr, "request_id", requestID(r))
+		}
+	}
 	data := ViewData{
 		Title: title, Description: description,
 		Canonical: s.config.PublicURL + r.URL.Path,
@@ -176,6 +188,7 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		Notice: noticeText(r.URL.Query().Get("status")),
 		User:   userPointer(r), Menu: buildMenu(menu),
 		Form: map[string]string{}, Errors: map[string]string{},
+		Branding: branding,
 	}
 	data.HolidayTheme = s.publicHolidayTheme(r)
 	return data
@@ -541,6 +554,8 @@ func noticeText(code string) string {
 		return "Обращение снова открыто."
 	case "holiday-theme-saved":
 		return "Настройки праздничной темы сохранены."
+	case "site-settings-saved":
+		return "Настройки сайта сохранены."
 	default:
 		return ""
 	}

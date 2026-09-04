@@ -41,6 +41,7 @@ type ViewData struct {
 	Menu        []MenuItem
 	Form        map[string]string
 	Errors      map[string]string
+	Branding    domain.SiteBranding
 
 	Page                   domain.Page
 	Home                   domain.HomeContent
@@ -69,6 +70,7 @@ type ViewData struct {
 	EditOffice             domain.Office
 	EditProduct            domain.CardProduct
 	EditTariff             domain.Tariff
+	EditSiteSettings       domain.SiteSettings
 	Payment                *domain.Payment
 
 	AuthMode    string
@@ -114,6 +116,7 @@ func NewRenderer() (*Renderer, error) {
 		"faq", "documents", "contacts", "fiscal", "auth", "account",
 		"admin-dashboard", "admin-page-form", "admin-news-form",
 		"admin-catalog-form", "admin-user-detail", "admin-holiday-themes", "error",
+		"admin-site-settings",
 	}
 	result := &Renderer{
 		templates:        make(map[string]*template.Template, len(pages)),
@@ -356,6 +359,8 @@ func auditEntityLabel(entity string) string {
 		return "файл"
 	case "feedback":
 		return "обращение"
+	case "site_settings":
+		return "настройки сайта"
 	default:
 		return entity
 	}

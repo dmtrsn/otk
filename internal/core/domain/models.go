@@ -312,6 +312,24 @@ type Upload struct {
 	CreatedAt     time.Time
 }
 
+// SiteSettings is the small, persisted singleton used for editorial settings
+// that apply to the whole site. Infrastructure configuration remains outside
+// this model.
+type SiteSettings struct {
+	LogoURL   string
+	UpdatedBy string
+	UpdatedAt time.Time
+}
+
+// SiteBranding contains only validated, render-ready branding values. LogoURL
+// is always populated with either the configured asset or the built-in logo.
+type SiteBranding struct {
+	LogoURL        string
+	FaviconURL     string
+	FaviconMIME    string
+	LogoConfigured bool
+}
+
 type NewsPage struct {
 	Items      []NewsItem
 	Page       int
