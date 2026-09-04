@@ -41,9 +41,17 @@ func TestSanitizeHTML(t *testing.T) {
 		`<a href="mailto:info@example.test">почта</a> <a href="tel:+79990000000">телефон</a></p>` +
 		`<img src="/uploads/photo.jpg" alt="Фото" data-size="50" style="width:999px" onerror="alert(1)">` +
 		`<img src="https://example.test/photo.jpg" data-size="37" onload="alert(1)">` +
+		`<img src="/uploads/width.jpg" width="600">` +
+		`<img src="/uploads/height.jpg" height="400">` +
+		`<img src="/uploads/dimensions.jpg" width="600" height="400">` +
+		`<img src="/uploads/unsafe-dimensions.jpg" width="-1" height="0" style="width:100vw" onclick="alert(1)">` +
+		`<img src="/uploads/non-numeric.jpg" width="100vw" height="calc(100%)">` +
 		`<img src="javascript:alert(1)" data-size="100">`
 	output := SanitizeHTML(input)
-	for _, forbidden := range []string{"onclick", "onerror", "onload", "<script", "alert(1)", "style=", "javascript:", `data-size="37"`} {
+	for _, forbidden := range []string{
+		"onclick", "onerror", "onload", "<script", "alert(1)", "style=", "javascript:", `data-size="37"`,
+		`width="-1"`, `height="0"`, `width="100vw"`, `height="calc(100%)"`,
+	} {
 		if strings.Contains(output, forbidden) {
 			t.Fatalf("SanitizeHTML() retained %q in %q", forbidden, output)
 		}
@@ -57,7 +65,8 @@ func TestSanitizeHTML(t *testing.T) {
 	for _, allowed := range []string{
 		`href="/contacts"`, `href="https://example.test"`, `href="mailto:info@example.test"`,
 		`href="tel:+79990000000"`, `src="/uploads/photo.jpg"`, `src="https://example.test/photo.jpg"`,
-		`alt="Фото"`, `data-size="50"`,
+		`alt="Фото"`, `data-size="50"`, `src="/uploads/width.jpg" width="600"`,
+		`src="/uploads/height.jpg" height="400"`, `src="/uploads/dimensions.jpg" width="600" height="400"`,
 	} {
 		if !strings.Contains(output, allowed) {
 			t.Fatalf("SanitizeHTML() removed allowed %q from %q", allowed, output)

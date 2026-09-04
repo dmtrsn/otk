@@ -158,14 +158,30 @@
     <div class="editor-dialog-content">
       <label>Адрес изображения<input type="text" inputmode="url" data-editor-image-url placeholder="https://example.ru/image.jpg или /uploads/..." required></label>
       <label>Описание изображения (alt)<input type="text" data-editor-image-alt maxlength="1000"></label>
-      <label>Размер
+      <label>Способ задания размера
+        <select data-editor-image-size-mode>
+          <option value="percentage" selected>Процент от ширины контейнера</option>
+          <option value="exact">Точный размер</option>
+        </select>
+      </label>
+      <div data-editor-image-percentage-fields>
+        <label>Размер
         <select data-editor-image-size>
           <option value="25">25% ширины</option>
           <option value="50">50% ширины</option>
           <option value="75">75% ширины</option>
           <option value="100" selected>100% ширины</option>
         </select>
-      </label>
+        </label>
+      </div>
+      <div data-editor-image-dimension-fields hidden>
+        <div class="editor-image-dimensions">
+          <label>Ширина, px<input type="number" min="1" max="4000" step="1" inputmode="numeric" data-editor-image-width></label>
+          <label>Высота, px<input type="number" min="1" max="4000" step="1" inputmode="numeric" data-editor-image-height></label>
+        </div>
+        <label class="check-row"><input type="checkbox" data-editor-image-keep-ratio checked><span>Сохранять пропорции</span></label>
+        <p class="editor-dialog-hint" data-editor-image-natural-size>Если размеры изображения известны, изменение одной стороны обновит другую.</p>
+      </div>
       <p class="editor-dialog-hint">Загрузите файл в разделе «Файлы» и вставьте полученную ссылку.</p>
       <p class="field-error" data-editor-dialog-error role="alert" hidden></p>
       <div class="dialog-actions">

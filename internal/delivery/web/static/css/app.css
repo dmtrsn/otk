@@ -4829,6 +4829,12 @@ td small {
   line-height: 1.45;
 }
 
+.editor-image-dimensions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

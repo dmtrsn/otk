@@ -232,6 +232,7 @@
     }
   };
   const imageSizes = new Set(["25", "50", "75", "100"]);
+  const maxImageDimension = 4000;
 
   document.querySelectorAll("[data-rich-editor]").forEach((editor) => {
     const source = editor.querySelector("[data-editor-source]");
@@ -303,6 +304,90 @@
       if (dialog.open && typeof dialog.close === "function") dialog.close();
     };
 
+    const imageDialog = editor.querySelector('[data-editor-dialog="image"]');
+    const imageURL = imageDialog?.querySelector("[data-editor-image-url]");
+    const imageSizeMode = imageDialog?.querySelector("[data-editor-image-size-mode]");
+    const imagePercentageFields = imageDialog?.querySelector("[data-editor-image-percentage-fields]");
+    const imageDimensionFields = imageDialog?.querySelector("[data-editor-image-dimension-fields]");
+    const imageSize = imageDialog?.querySelector("[data-editor-image-size]");
+    const imageWidth = imageDialog?.querySelector("[data-editor-image-width]");
+    const imageHeight = imageDialog?.querySelector("[data-editor-image-height]");
+    const imageKeepRatio = imageDialog?.querySelector("[data-editor-image-keep-ratio]");
+    const imageNaturalSize = imageDialog?.querySelector("[data-editor-image-natural-size]");
+    let naturalImageSize = null;
+
+    const validImageDimension = (value) => {
+      if (!/^[0-9]+$/.test(value)) return false;
+      const dimension = Number(value);
+      return Number.isSafeInteger(dimension) && dimension > 0 && dimension <= maxImageDimension;
+    };
+
+    const updateNaturalSizeHint = () => {
+      if (!imageNaturalSize) return;
+      imageNaturalSize.textContent = naturalImageSize
+        ? `Исходный размер изображения: ${naturalImageSize.width} × ${naturalImageSize.height} px.`
+        : "Если размеры изображения известны, изменение одной стороны обновит другую.";
+    };
+
+    const syncImageSizeMode = () => {
+      const percentageMode = imageSizeMode?.value !== "exact";
+      if (imagePercentageFields) imagePercentageFields.hidden = !percentageMode;
+      if (imageDimensionFields) imageDimensionFields.hidden = percentageMode;
+      if (imageSize) imageSize.disabled = !percentageMode;
+      if (imageWidth) imageWidth.disabled = percentageMode;
+      if (imageHeight) imageHeight.disabled = percentageMode;
+      if (imageKeepRatio) imageKeepRatio.disabled = percentageMode;
+    };
+
+    const syncLockedDimension = (changed) => {
+      if (!imageKeepRatio?.checked || !naturalImageSize) return;
+      const source = changed === "width" ? imageWidth : imageHeight;
+      const target = changed === "width" ? imageHeight : imageWidth;
+      if (!source || !target || !validImageDimension(source.value)) return;
+      const ratio = changed === "width"
+        ? naturalImageSize.height / naturalImageSize.width
+        : naturalImageSize.width / naturalImageSize.height;
+      const dimension = String(Math.round(Number(source.value) * ratio));
+      if (validImageDimension(dimension)) target.value = dimension;
+    };
+
+    const loadNaturalImageSize = () => {
+      const url = imageURL?.value.trim() || "";
+      naturalImageSize = null;
+      updateNaturalSizeHint();
+      if (!safeEditorURL(url, true)) return;
+      const probe = new Image();
+      probe.addEventListener("load", () => {
+        if (imageURL?.value.trim() !== url || !probe.naturalWidth || !probe.naturalHeight) return;
+        naturalImageSize = { width: probe.naturalWidth, height: probe.naturalHeight };
+        updateNaturalSizeHint();
+        if (imageKeepRatio?.checked) {
+          if (imageWidth?.value && !imageHeight?.value) syncLockedDimension("width");
+          if (imageHeight?.value && !imageWidth?.value) syncLockedDimension("height");
+        }
+      });
+      probe.src = url;
+    };
+
+    const resetImageDialog = () => {
+      const alt = imageDialog?.querySelector("[data-editor-image-alt]");
+      if (imageURL) imageURL.value = "";
+      if (alt) alt.value = "";
+      if (imageSizeMode) imageSizeMode.value = "percentage";
+      if (imageSize) imageSize.value = "100";
+      if (imageWidth) imageWidth.value = "";
+      if (imageHeight) imageHeight.value = "";
+      if (imageKeepRatio) imageKeepRatio.checked = true;
+      naturalImageSize = null;
+      updateNaturalSizeHint();
+      syncImageSizeMode();
+    };
+
+    imageSizeMode?.addEventListener("change", syncImageSizeMode);
+    imageURL?.addEventListener("change", loadNaturalImageSize);
+    imageWidth?.addEventListener("input", () => syncLockedDimension("width"));
+    imageHeight?.addEventListener("input", () => syncLockedDimension("height"));
+
     const openDialog = (kind) => {
       const dialog = editor.querySelector(`[data-editor-dialog="${kind}"]`);
       if (!dialog) return;
@@ -316,12 +401,7 @@
         if (url) url.value = "";
         if (newWindow) newWindow.checked = false;
       } else {
-        const url = dialog.querySelector("[data-editor-image-url]");
-        const alt = dialog.querySelector("[data-editor-image-alt]");
-        const size = dialog.querySelector("[data-editor-image-size]");
-        if (url) url.value = "";
-        if (alt) alt.value = "";
-        if (size) size.value = "100";
+        resetImageDialog();
       }
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
@@ -380,22 +460,33 @@
     });
     editor.querySelector("[data-editor-image-submit]")?.addEventListener("click", () => {
       const dialog = editor.querySelector('[data-editor-dialog="image"]');
-      const url = dialog?.querySelector("[data-editor-image-url]")?.value.trim() || "";
+      const url = imageURL?.value.trim() || "";
       const alt = dialog?.querySelector("[data-editor-image-alt]")?.value.trim() || "";
-      const size = dialog?.querySelector("[data-editor-image-size]")?.value || "";
       if (!dialog) return;
       if (!safeEditorURL(url, true)) {
         setDialogError(dialog, "Укажите HTTPS-адрес или внутренний путь к изображению.");
         return;
       }
-      if (!imageSizes.has(size)) {
-        setDialogError(dialog, "Выберите размер изображения.");
-        return;
-      }
       const image = document.createElement("img");
       image.src = url;
       image.alt = alt;
-      image.dataset.size = size;
+      if (imageSizeMode?.value === "exact") {
+        const width = imageWidth?.value.trim() || "";
+        const height = imageHeight?.value.trim() || "";
+        if ((!width && !height) || (width && !validImageDimension(width)) || (height && !validImageDimension(height))) {
+          setDialogError(dialog, "Укажите ширину или высоту целым числом от 1 до 4000 пикселей.");
+          return;
+        }
+        if (width) image.setAttribute("width", width);
+        if (height) image.setAttribute("height", height);
+      } else {
+        const size = imageSize?.value || "";
+        if (!imageSizes.has(size)) {
+          setDialogError(dialog, "Выберите размер изображения.");
+          return;
+        }
+        image.dataset.size = size;
+      }
       insertNode(image);
       closeDialog(dialog);
     });

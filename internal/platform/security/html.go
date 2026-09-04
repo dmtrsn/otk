@@ -2,6 +2,7 @@ package security
 
 import (
 	"net/url"
+	"strconv"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -93,6 +94,8 @@ func sanitizeAttributes(element string, attributes []html.Attribute) []html.Attr
 			result = append(result, html.Attribute{Key: name, Val: value})
 		case element == "img" && name == "data-size" && safeImageSize(value):
 			result = append(result, html.Attribute{Key: "data-size", Val: value})
+		case element == "img" && (name == "width" || name == "height") && safeImageDimension(value):
+			result = append(result, html.Attribute{Key: name, Val: value})
 		case (element == "td" || element == "th") && (name == "colspan" || name == "rowspan"):
 			result = append(result, html.Attribute{Key: name, Val: value})
 		}
@@ -107,6 +110,16 @@ func safeImageSize(value string) bool {
 	default:
 		return false
 	}
+}
+
+func safeImageDimension(value string) bool {
+	for _, character := range value {
+		if character < '0' || character > '9' {
+			return false
+		}
+	}
+	dimension, err := strconv.Atoi(value)
+	return err == nil && dimension > 0 && dimension <= 4000
 }
 
 func safeURL(value string, image bool) bool {
