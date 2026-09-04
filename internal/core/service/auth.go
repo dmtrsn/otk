@@ -155,7 +155,9 @@ func (a *Auth) CreateStaff(
 		return domain.User{}, domain.ErrForbidden
 	}
 	if role != domain.RoleEditor && role != domain.RoleAdmin {
-		return domain.User{}, domain.ErrValidation
+		return domain.User{}, domain.ValidationErrors{{
+			Field: "role", Message: "Выберите роль сотрудника",
+		}}
 	}
 	input.Login = strings.TrimSpace(input.Login)
 	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
@@ -170,6 +172,12 @@ func (a *Auth) CreateStaff(
 		Login: input.Login, Email: input.Email, PasswordHash: hash,
 		Role: role, Active: true,
 	})
+	if errors.Is(err, domain.ErrConflict) {
+		return domain.User{}, domain.ValidationErrors{
+			{Field: "login", Message: "Логин или почта уже используются"},
+			{Field: "email", Message: "Логин или почта уже используются"},
+		}
+	}
 	if err != nil {
 		return domain.User{}, err
 	}

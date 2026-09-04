@@ -76,7 +76,7 @@ func (s *Server) handleFeedbackAction(
 }
 
 func (s *Server) adminUsers(w http.ResponseWriter, r *http.Request) {
-	s.renderAdminSection(w, r, "users")
+	s.renderAdminUsers(w, r, http.StatusOK, nil, nil)
 }
 
 func (s *Server) adminUserDetail(w http.ResponseWriter, r *http.Request) {
@@ -354,6 +354,31 @@ func (s *Server) renderAdminSection(w http.ResponseWriter, r *http.Request, sect
 	}
 }
 
+func (s *Server) renderAdminUsers(
+	w http.ResponseWriter,
+	r *http.Request,
+	status int,
+	form, fields map[string]string,
+) {
+	actor := *userFromContext(r.Context())
+	overview, err := s.admin.Section(r.Context(), actor, "users", "")
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
+	data := s.baseData(r, "Панель управления — ОТК", "Управление содержимым сайта.", "admin")
+	data.Admin, data.AdminSection = overview, "users"
+	if form != nil {
+		data.Form = form
+	}
+	if fields != nil {
+		data.Errors = fields
+	}
+	if err := s.render.Render(w, status, "admin-dashboard", data); err != nil {
+		s.renderError(w, r, err)
+	}
+}
+
 func (s *Server) adminPageNew(w http.ResponseWriter, r *http.Request) {
 	actor := *userFromContext(r.Context())
 	if !actor.Role.IsAdmin() {
@@ -512,12 +537,26 @@ func (s *Server) renderAdminNewsForm(
 
 func (s *Server) adminUserCreate(w http.ResponseWriter, r *http.Request) {
 	actor := *userFromContext(r.Context())
-	role := domain.Role(strings.TrimSpace(r.FormValue("role")))
+	form := map[string]string{
+		"login": r.FormValue("login"),
+		"email": r.FormValue("email"),
+		"role":  r.FormValue("role"),
+	}
+	role := domain.Role(strings.TrimSpace(form["role"]))
 	_, err := s.auth.CreateStaff(r.Context(), actor, service.RegisterInput{
-		Login: r.FormValue("login"), Email: r.FormValue("email"),
+		Login: form["login"], Email: form["email"],
 		Password: r.FormValue("password"),
 	}, role, clientIP(r))
 	if err != nil {
+		var validation domain.ValidationErrors
+		if errors.As(err, &validation) || errors.Is(err, domain.ErrValidation) || errors.Is(err, domain.ErrConflict) {
+			fields := validationFields(err)
+			if _, ok := fields["_form"]; !ok {
+				fields["_form"] = "Исправьте отмеченные поля и повторите попытку."
+			}
+			s.renderAdminUsers(w, r, http.StatusUnprocessableEntity, form, fields)
+			return
+		}
 		s.renderError(w, r, err)
 		return
 	}

@@ -13,10 +13,11 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX.
 - Current phase: complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
+- Phase 3 commit: `fix: improve admin user creation errors`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -25,6 +26,9 @@
   - Editor controls are explicitly non-submitting and their dialog fields do not participate in the surrounding admin form's native validation; page and news Save actions remain available.
   - Card and tariff descriptions now use that same shared editor in the catalog form. They are sanitized by the catalog service before persistence and sanitized again by the public content service before safe HTML rendering, so pre-existing plain text remains legible and out-of-band unsafe HTML cannot reach a public template.
   - Transport-card types now have an optional validated image URL/path. The admin form points editors to the Files upload workflow and shows a preview; public cards and the home-card listing use the configured image with the existing accent retained as a visual frame. Cards without an image keep the original accent-aware SVG/card illustration fallback.
+  - Administrator user creation now rerenders the Users page with HTTP 422 for credential and role validation failures. The Add User dialog reopens automatically with Russian field-level errors and a form-level recovery message; submitted login, email, and role are preserved, while the password is never emitted back to the page.
+  - Duplicate login/email conflicts are converted to useful login and email field errors by the authoritative authentication service. Successful staff creation keeps its normal 303 redirect.
+  - Standard application dialogs no longer close on ambiguous backdrop clicks, so text selection, drag selection, Ctrl+A, editing, and replacement inside the Add User form cannot dismiss it. Explicit close/cancel controls and native Escape behavior remain available.
 
 ## Rich-text HTML and sanitizer contract
 
@@ -46,6 +50,13 @@
 - `go test ./internal/core/service ./internal/platform/security ./internal/delivery/web` — passed.
 - `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
 
+## Checks for Phase 3
+
+- `node --check internal/delivery/web/static/js/app.js` — passed.
+- `go test ./internal/core/service ./internal/delivery/web` — passed outside the sandbox with the approved Snap Go toolchain.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+- Added handler regression coverage for HTTP 422 invalid-password and duplicate-conflict responses, preserved non-sensitive input values, automatic dialog reopening, omitted password values, and the success redirect.
+
 ## Phase 2 migration
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
@@ -58,7 +69,7 @@
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
 - Card products retain their editable accent and now persist an optional validated image reference.
 - Logo, favicon, support phone/email/info, footer text/contact values, and the support-recipient email are currently hard-coded; no general CMS site-settings model exists.
-- Staff creation currently renders generic error output on failure; Users has access enable/disable but no deletion action.
+- Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog; Users has access enable/disable but no deletion action.
 
 ## Important architecture notes
 

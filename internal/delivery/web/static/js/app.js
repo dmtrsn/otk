@@ -86,9 +86,6 @@
     dialog.querySelectorAll("[data-dialog-close]").forEach((button) => {
       button.addEventListener("click", () => dialog.close());
     });
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
-    });
   });
 
   document.querySelectorAll("[data-open-dialog]").forEach((marker) => {
