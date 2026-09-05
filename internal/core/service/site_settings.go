@@ -16,6 +16,8 @@ import (
 const (
 	DefaultSiteLogoURL       = "/static/img/logo.svg"
 	DefaultSiteFaviconURL    = "/static/img/favicon.svg"
+	DefaultBrandShortName    = "ОТК"
+	DefaultBrandFullName     = "Объединенная транспортная карта"
 	DefaultSupportPhone      = "8 929 707-61-38"
 	DefaultSupportEmail      = "info@s-otk.ru"
 	DefaultSupportText       = "Ежедневно 08:00–20:00"
@@ -66,7 +68,8 @@ func (s *SiteSettings) Branding(ctx context.Context) (domain.SiteBranding, error
 	if err != nil {
 		return DefaultSiteBranding(), err
 	}
-	branding, validation := siteBranding(settings.LogoURL)
+	settings = withDefaultSiteContent(settings)
+	branding, validation := siteBranding(settings)
 	if len(validation) != 0 {
 		return DefaultSiteBranding(), validation
 	}
@@ -86,7 +89,7 @@ func (s *SiteSettings) Public(
 		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), err
 	}
 	settings = withDefaultSiteContent(settings)
-	branding, validation := siteBranding(settings.LogoURL)
+	branding, validation := siteBranding(settings)
 	if len(validation) != 0 {
 		branding = DefaultSiteBranding()
 	}
@@ -123,6 +126,8 @@ func (s *SiteSettings) Save(
 		return settings, domain.ErrForbidden
 	}
 	settings.LogoURL = strings.TrimSpace(settings.LogoURL)
+	settings.BrandShortName = strings.TrimSpace(settings.BrandShortName)
+	settings.BrandFullName = strings.TrimSpace(settings.BrandFullName)
 	settings.SupportPhone = strings.TrimSpace(settings.SupportPhone)
 	settings.SupportEmail = strings.ToLower(strings.TrimSpace(settings.SupportEmail))
 	settings.SupportText = strings.TrimSpace(settings.SupportText)
@@ -130,7 +135,7 @@ func (s *SiteSettings) Save(
 	settings.FooterDescription = strings.TrimSpace(settings.FooterDescription)
 	settings.FooterAddress = strings.TrimSpace(settings.FooterAddress)
 	settings = withDefaultSiteContent(settings)
-	_, brandingValidation := siteBranding(settings.LogoURL)
+	_, brandingValidation := siteBranding(settings)
 	_, contactValidation := siteContacts(settings)
 	_, footerValidation := siteFooter(settings)
 	validation := append(brandingValidation, contactValidation...)
@@ -149,7 +154,7 @@ func (s *SiteSettings) Save(
 	}
 	_ = s.audit.AppendAudit(ctx, domain.AuditEntry{
 		ActorID: actor.ID, Action: "update", Entity: "site_settings", EntityID: "singleton",
-		Metadata: map[string]string{"logo": logoState, "support_contacts": "updated", "footer_content": "updated"},
+		Metadata: map[string]string{"logo": logoState, "brand_names": "updated", "support_contacts": "updated", "footer_content": "updated"},
 		IP:       ip, CreatedAt: s.clock.Now(),
 	})
 	return saved, nil
@@ -159,6 +164,7 @@ func DefaultSiteBranding() domain.SiteBranding {
 	return domain.SiteBranding{
 		LogoURL: DefaultSiteLogoURL, FaviconURL: DefaultSiteFaviconURL,
 		FaviconMIME: "image/svg+xml",
+		ShortName:   DefaultBrandShortName, FullName: DefaultBrandFullName,
 	}
 }
 
@@ -181,6 +187,8 @@ func DefaultSiteFooter() domain.SiteFooter {
 
 func defaultSiteSettings() domain.SiteSettings {
 	return domain.SiteSettings{
+		BrandShortName:    DefaultBrandShortName,
+		BrandFullName:     DefaultBrandFullName,
 		SupportPhone:      DefaultSupportPhone,
 		SupportEmail:      DefaultSupportEmail,
 		SupportText:       DefaultSupportText,
@@ -192,6 +200,12 @@ func defaultSiteSettings() domain.SiteSettings {
 
 func withDefaultSiteContent(settings domain.SiteSettings) domain.SiteSettings {
 	defaults := defaultSiteSettings()
+	if strings.TrimSpace(settings.BrandShortName) == "" {
+		settings.BrandShortName = defaults.BrandShortName
+	}
+	if strings.TrimSpace(settings.BrandFullName) == "" {
+		settings.BrandFullName = defaults.BrandFullName
+	}
 	if strings.TrimSpace(settings.SupportPhone) == "" {
 		settings.SupportPhone = defaults.SupportPhone
 	}
@@ -307,25 +321,42 @@ func PhoneDial(value string) (string, bool) {
 	return phoneDial(value), true
 }
 
-func siteBranding(value string) (domain.SiteBranding, domain.ValidationErrors) {
-	value = strings.TrimSpace(value)
-	if value == "" {
-		return DefaultSiteBranding(), nil
+func siteBranding(settings domain.SiteSettings) (domain.SiteBranding, domain.ValidationErrors) {
+	logoURL := strings.TrimSpace(settings.LogoURL)
+	branding := DefaultSiteBranding()
+	branding.ShortName = strings.TrimSpace(settings.BrandShortName)
+	branding.FullName = strings.TrimSpace(settings.BrandFullName)
+	var validation domain.ValidationErrors
+	if logoURL != "" {
+		if len(logoURL) > 2000 || !safeCatalogURL(logoURL) {
+			validation = append(validation, domain.FieldError{
+				Field: "logo_url", Message: "Укажите внутренний путь или HTTPS-адрес изображения",
+			})
+		} else if mimeType := logoMIMEType(logoURL); mimeType == "" {
+			validation = append(validation, domain.FieldError{
+				Field: "logo_url", Message: "Используйте SVG, PNG, JPG, WebP, GIF или ICO",
+			})
+		} else {
+			branding.LogoURL = logoURL
+			branding.FaviconURL = logoURL
+			branding.FaviconMIME = mimeType
+			branding.LogoConfigured = true
+		}
 	}
-	if len(value) > 2000 || !safeCatalogURL(value) {
-		return domain.SiteBranding{}, domain.ValidationErrors{{
-			Field: "logo_url", Message: "Укажите внутренний путь или HTTPS-адрес изображения",
-		}}
+	for _, field := range []struct {
+		name    string
+		value   string
+		maximum int
+		message string
+	}{
+		{"brand_short_name", branding.ShortName, 100, "Введите краткое название до 100 символов"},
+		{"brand_full_name", branding.FullName, 300, "Введите полное название до 300 символов"},
+	} {
+		if field.value == "" || len([]rune(field.value)) > field.maximum {
+			validation = append(validation, domain.FieldError{Field: field.name, Message: field.message})
+		}
 	}
-	mimeType := logoMIMEType(value)
-	if mimeType == "" {
-		return domain.SiteBranding{}, domain.ValidationErrors{{
-			Field: "logo_url", Message: "Используйте SVG, PNG, JPG, WebP, GIF или ICO",
-		}}
-	}
-	return domain.SiteBranding{
-		LogoURL: value, FaviconURL: value, FaviconMIME: mimeType, LogoConfigured: true,
-	}, nil
+	return branding, validation
 }
 
 func logoMIMEType(value string) string {

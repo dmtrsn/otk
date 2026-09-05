@@ -19,6 +19,7 @@ func TestSiteSettingsUsesDefaultsWhenConfigurationIsMissing(t *testing.T) {
 		t.Fatalf("Settings() error = %v", err)
 	}
 	if adminValues.LogoURL != "" || adminValues.SupportPhone != DefaultSupportPhone ||
+		adminValues.BrandShortName != DefaultBrandShortName || adminValues.BrandFullName != DefaultBrandFullName ||
 		adminValues.SupportEmail != DefaultSupportEmail || adminValues.SupportText != DefaultSupportText ||
 		adminValues.FooterCompanyName != DefaultFooterCompanyName ||
 		adminValues.FooterDescription != DefaultFooterDescription || adminValues.FooterAddress != DefaultFooterAddress {
@@ -29,7 +30,8 @@ func TestSiteSettingsUsesDefaultsWhenConfigurationIsMissing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Branding() error = %v", err)
 	}
-	if branding.LogoURL != DefaultSiteLogoURL || branding.FaviconURL != DefaultSiteFaviconURL || branding.LogoConfigured {
+	if branding.LogoURL != DefaultSiteLogoURL || branding.FaviconURL != DefaultSiteFaviconURL || branding.LogoConfigured ||
+		branding.ShortName != DefaultBrandShortName || branding.FullName != DefaultBrandFullName {
 		t.Fatalf("Branding() = %#v, want built-in defaults", branding)
 	}
 }
@@ -49,6 +51,13 @@ func TestSiteSettingsBrandingFallsBackOnLookupAndPersistedValidationFailure(t *t
 	if err == nil || branding != DefaultSiteBranding() {
 		t.Fatalf("invalid persisted Branding() = %#v, %v", branding, err)
 	}
+
+	repository.settings.LogoURL = ""
+	repository.settings.BrandShortName = strings.Repeat("x", 101)
+	branding, err = settings.Branding(context.Background())
+	if err == nil || branding != DefaultSiteBranding() {
+		t.Fatalf("invalid persisted brand name Branding() = %#v, %v", branding, err)
+	}
 }
 
 func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
@@ -57,7 +66,8 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	settings := newSiteSettingsForTest(repository, audit)
 
 	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
-		LogoURL:      "  /uploads/2026/09/logo.PNG?version=2  ",
+		LogoURL:        "  /uploads/2026/09/logo.PNG?version=2  ",
+		BrandShortName: "  ОТК Плюс  ", BrandFullName: "  Карта для городских поездок  ",
 		SupportPhone: "  +7 (846) 207-31-68  ", SupportEmail: "  HELP@EXAMPLE.TEST ",
 		SupportText: "  Пн–Пт 09:00–18:00  ",
 	}, "198.51.100.9")
@@ -74,6 +84,9 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	if branding.LogoURL != saved.LogoURL || branding.FaviconMIME != "image/png" || !branding.LogoConfigured {
 		t.Fatalf("configured branding = %#v", branding)
 	}
+	if branding.ShortName != "ОТК Плюс" || branding.FullName != "Карта для городских поездок" {
+		t.Fatalf("configured brand names = %#v", branding)
+	}
 	if contacts.SupportPhone != "+7 (846) 207-31-68" || contacts.PhoneDial != "+78462073168" ||
 		contacts.SupportEmail != "help@example.test" || contacts.SupportText != "Пн–Пт 09:00–18:00" {
 		t.Fatalf("configured contacts = %#v", contacts)
@@ -83,8 +96,41 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	}
 	if len(audit.entries) != 1 || audit.entries[0].Entity != "site_settings" ||
 		audit.entries[0].Metadata["logo"] != "configured" ||
+		audit.entries[0].Metadata["brand_names"] != "updated" ||
 		audit.entries[0].Metadata["support_contacts"] != "updated" {
 		t.Fatalf("audit entries = %#v", audit.entries)
+	}
+}
+
+func TestSiteSettingsUsesBrandNameDefaultsWhenTheyAreCleared(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+
+	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
+		BrandShortName: " ", BrandFullName: "\t",
+	}, "")
+	if err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+	if saved.BrandShortName != DefaultBrandShortName || saved.BrandFullName != DefaultBrandFullName {
+		t.Fatalf("cleared brand names = %#v", saved)
+	}
+}
+
+func TestSiteSettingsRejectsOversizedBrandNames(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+
+	_, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
+		BrandShortName: strings.Repeat("x", 101), BrandFullName: strings.Repeat("x", 301),
+	}, "")
+	for _, field := range []string{"brand_short_name", "brand_full_name"} {
+		if !catalogValidationContains(err, field) {
+			t.Errorf("Save() error = %v, want %s validation", err, field)
+		}
+	}
+	if repository.saveCalls != 0 {
+		t.Fatalf("invalid brand settings reached repository %d times", repository.saveCalls)
 	}
 }
 

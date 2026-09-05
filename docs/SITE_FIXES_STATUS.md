@@ -23,6 +23,7 @@
 - Phase 5 regression fix: `fix: repair site settings page`.
 - Phase 6 commit: `feat: make contacts and office map configurable`.
 - Phase 7 commit: `feat: make footer content configurable`.
+- Phase 7 follow-up commit: `feat: make site brand name configurable`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -54,10 +55,12 @@
   - Footer phone and email now render from the existing Phase 6 global support contacts, including the validated normalized `tel:` target. No parallel footer contact fields or settings system was created.
   - `Server.baseData` resolves validated `SiteFooter` values alongside branding and contacts, preserving code-owned defaults when the singleton is missing, unavailable, or contains invalid out-of-band footer data. The configured Phase 5 logo remains the footer logo.
   - Existing footer links remain their current route-driven implementation; no unrestricted HTML content field was introduced.
+  - Follow-up: administrators can now edit the short and full visual brand names in the existing `Брендинг` section next to the logo. The default short name is `ОТК`; the default full name is `Объединенная транспортная карта`.
+  - The same validated `SiteBranding.ShortName` and `SiteBranding.FullName` values render in the header and footer logo blocks, including the header's accessible home-link name. Empty submitted or legacy values intentionally fall back to those code-owned defaults; bounded overlong values receive field-level validation errors.
 
 ## Site-settings architecture (Phases 5–7)
 
-- `domain.SiteSettings` remains the explicit persisted editorial model. Phase 6 additively extends it with typed `SupportPhone`, `SupportEmail`, and `SupportText` fields; Phase 7 adds `FooterCompanyName`, `FooterDescription`, and `FooterAddress`. It does not add an untyped key/value system or a second settings path.
+- `domain.SiteSettings` remains the explicit persisted editorial model. Phase 6 additively extends it with typed `SupportPhone`, `SupportEmail`, and `SupportText` fields; Phase 7 adds `FooterCompanyName`, `FooterDescription`, and `FooterAddress`; its small follow-up adds `BrandShortName` and `BrandFullName`. It does not add an untyped key/value system or a second settings path.
 - `ports.SiteSettingsRepository` exposes one load and one save operation. PostgreSQL implements it with the singleton row `site_settings.id = 1`; the web layer never queries settings storage directly.
 - `service.SiteSettings` owns admin authorization, whitespace normalization, logo/contact/footer validation, safe defaults, render-ready branding/contact/footer metadata, persistence, and audit writes. `Server.baseData` asks it once for `SiteBranding`, `SiteContacts`, and `SiteFooter`, so shared templates use one authoritative phone/email source.
 - Infrastructure configuration remains environment-backed. The new database row is intentionally limited to global editorial settings and is not a generic CMS key/value framework.
@@ -147,6 +150,7 @@
 - `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web` — passed outside the sandbox with the approved Snap Go toolchain.
 - `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
 - Added service coverage for footer normalization, bounds validation, audit metadata, safe defaults, and invalid persisted footer fallback. Added database migration/scanner coverage and handler/template coverage for field-error recovery, persistence, configured company/address/copyright rendering, and global support phone/email reuse.
+- Follow-up coverage verifies missing and cleared brand-name defaults, bounded validation, persistence, the additive migration/scanner, configured logo continuity, and identical custom header/footer short/full name rendering.
 
 ## Phase migrations
 
@@ -156,6 +160,7 @@
 - `009_site_branding_logo.sql` repairs upgrades from installations whose migration journal already contains a different historical `007_site_settings.sql`. It creates the table if absent, uses `ADD COLUMN IF NOT EXISTS` for the Phase 5 branding columns, and idempotently ensures the singleton row without removing older site-setting columns or data.
 - `010_contact_support_settings.sql` additively supplies `support_phone`, `support_email`, and `support_text` on the same singleton. Existing blank/null legacy values receive the prior public defaults, existing non-empty values are preserved, and no applied migration is rewritten.
 - `011_footer_content_settings.sql` additively supplies non-null `footer_company_name`, `footer_description`, and `footer_address` on the same singleton. Existing blank/null legacy values receive the prior public footer values, existing non-empty values are preserved, and no applied migration is rewritten.
+- `012_site_brand_names.sql` additively supplies non-null `brand_short_name` and `brand_full_name` on the same singleton. Existing blank/null legacy values receive the code-owned header/footer defaults, existing non-empty values are preserved, and no applied migration is rewritten.
 
 ## Known existing partial implementations
 

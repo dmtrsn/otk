@@ -33,6 +33,8 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 		`src="/uploads/brand.svg"`, `data-logo-preview`, `href="/admin/files"`,
 		`name="support_phone" value="8 929 707-61-38"`,
 		`name="support_email" value="info@s-otk.ru"`, `Ежедневно 08:00–20:00`,
+		`name="brand_short_name" value="ОТК"`,
+		`name="brand_full_name" value="Объединенная транспортная карта"`,
 		`name="footer_company_name" value="ООО «Объединённая транспортная карта»"`,
 		`Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.`,
 		`Самара, ул. Крупской, д. 1`,
@@ -40,6 +42,49 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 		if !strings.Contains(response.Body.String(), expected) {
 			t.Errorf("GET body does not contain %q", expected)
 		}
+	}
+}
+
+func TestSiteSettingsAdminSavesBrandNamesAndFallsBackWhenCleared(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	admin := siteSettingsWebAdmin()
+	invalid := url.Values{
+		"_csrf": {"token"}, "brand_short_name": {strings.Repeat("x", 101)},
+		"brand_full_name": {strings.Repeat("x", 301)},
+	}
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", invalid, admin)
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnprocessableEntity || repository.saveCalls != 0 {
+		t.Fatalf("invalid brand POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	for _, expected := range []string{"Введите краткое название до 100 символов", "Введите полное название до 300 символов"} {
+		if !strings.Contains(response.Body.String(), expected) {
+			t.Errorf("invalid brand response does not contain %q", expected)
+		}
+	}
+
+	valid := url.Values{
+		"_csrf": {"token"}, "brand_short_name": {" ГородКарта "},
+		"brand_full_name": {" Городская транспортная карта "},
+	}
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", valid, admin)
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.saveCalls != 1 {
+		t.Fatalf("valid brand POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	if repository.settings.BrandShortName != "ГородКарта" || repository.settings.BrandFullName != "Городская транспортная карта" {
+		t.Fatalf("saved brand settings = %#v", repository.settings)
+	}
+
+	clear := url.Values{"_csrf": {"token"}, "brand_short_name": {""}, "brand_full_name": {""}}
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", clear, admin)
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.settings.BrandShortName != service.DefaultBrandShortName ||
+		repository.settings.BrandFullName != service.DefaultBrandFullName {
+		t.Fatalf("cleared brand POST status = %d, settings = %#v", response.Code, repository.settings)
 	}
 }
 

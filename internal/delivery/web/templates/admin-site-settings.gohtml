@@ -14,19 +14,19 @@
       {{with index .Errors "_form"}}<div class="form-alert" role="alert">{{.}}</div>{{end}}
       <section class="admin-panel editor-panel">
         <div>
-          <h2>Логотип</h2>
-          <p class="site-settings-note">Один логотип используется в шапке, подвале и как значок сайта. Если адрес пуст или изображение недоступно, сайт показывает встроенный логотип.</p>
+          <h2>Брендинг</h2>
+          <p class="site-settings-note">Логотип и названия используются в шапке и подвале. Логотип также используется как значок сайта. Если адрес изображения пуст или недоступен, сайт показывает встроенный логотип.</p>
         </div>
 
         <div class="site-logo-grid">
           <figure class="site-logo-card">
             <figcaption>Текущий логотип</figcaption>
-            <span class="site-logo-surface"><img src="{{.Branding.LogoURL}}" alt="Текущий логотип ОТК" data-fallback-src="/static/img/logo.svg"></span>
+            <span class="site-logo-surface"><img src="{{.Branding.LogoURL}}" alt="Текущий логотип {{.Branding.ShortName}}" data-fallback-src="/static/img/logo.svg"></span>
             <small>{{if .Branding.LogoConfigured}}Настроенное изображение{{else}}Встроенный логотип{{end}}</small>
           </figure>
           <figure class="site-logo-card">
             <figcaption>Предпросмотр нового значения</figcaption>
-            <span class="site-logo-surface"><img src="{{.Branding.LogoURL}}" alt="Предпросмотр логотипа ОТК" data-logo-preview data-fallback-src="/static/img/logo.svg"></span>
+            <span class="site-logo-surface"><img src="{{.Branding.LogoURL}}" alt="Предпросмотр логотипа {{.Branding.ShortName}}" data-logo-preview data-fallback-src="/static/img/logo.svg"></span>
             <small data-logo-preview-status aria-live="polite">{{if .EditSiteSettings.LogoURL}}Будет использовано указанное изображение{{else}}Будет использован встроенный логотип{{end}}</small>
           </figure>
         </div>
@@ -41,6 +41,16 @@
           <a class="button button-small button-outline" href="/admin/files" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>Выбрать в разделе «Файлы»</a>
         </div>
         <p class="data-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg><span>Загрузите растровое изображение в разделе «Файлы», скопируйте его ссылку и вставьте сюда. SVG можно указать безопасным внутренним или HTTPS-адресом.</span></p>
+        <label for="brand-short-name">Краткое название
+          <input id="brand-short-name" name="brand_short_name" value="{{.EditSiteSettings.BrandShortName}}" maxlength="100" required>
+          <small>Показывается крупным текстом рядом с логотипом.</small>
+          {{template "form-error" (index .Errors "brand_short_name")}}
+        </label>
+        <label for="brand-full-name">Полное название
+          <input id="brand-full-name" name="brand_full_name" value="{{.EditSiteSettings.BrandFullName}}" maxlength="300" required>
+          <small>Показывается под кратким названием рядом с логотипом.</small>
+          {{template "form-error" (index .Errors "brand_full_name")}}
+        </label>
       </section>
 
       <section class="admin-panel editor-panel">

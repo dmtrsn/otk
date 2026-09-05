@@ -71,11 +71,32 @@ func TestEmbeddedFooterContentMigrationExtendsSingleton(t *testing.T) {
 	}
 }
 
+func TestEmbeddedBrandNamesMigrationExtendsSingleton(t *testing.T) {
+	const migrationName = "migrations/012_site_brand_names.sql"
+	migration, err := migrations.ReadFile(migrationName)
+	if err != nil {
+		t.Fatalf("read %s: %v", migrationName, err)
+	}
+
+	sql := string(migration)
+	for _, required := range []string{
+		"ALTER TABLE site_settings",
+		"ADD COLUMN IF NOT EXISTS brand_short_name",
+		"ADD COLUMN IF NOT EXISTS brand_full_name",
+		"ALTER COLUMN brand_short_name SET NOT NULL",
+	} {
+		if !strings.Contains(sql, required) {
+			t.Errorf("brand-name migration does not contain %q", required)
+		}
+	}
+}
+
 func TestScanSiteSettingsLoadsPersistedValues(t *testing.T) {
 	updatedAt := time.Date(2026, time.September, 4, 18, 30, 0, 0, time.UTC)
 	row := siteSettingsTestRow{
 		logoURL: "/uploads/site-logo.png", supportPhone: "+7 (846) 000-00-00",
 		supportEmail: "help@example.test", supportText: "Пн–Пт 09:00–18:00",
+		brandShortName: "ОТК Тест", brandFullName: "Тестовая транспортная карта",
 		footerCompanyName: "ООО «ОТК»", footerDescription: "Оператор оплаты",
 		footerAddress: "Самара, ул. Тестовая, д. 1",
 		updatedBy:     "admin-id", updatedAt: updatedAt,
@@ -85,7 +106,8 @@ func TestScanSiteSettingsLoadsPersistedValues(t *testing.T) {
 	if err != nil {
 		t.Fatalf("scanSiteSettings() error = %v", err)
 	}
-	if settings.LogoURL != row.logoURL || settings.SupportPhone != row.supportPhone ||
+	if settings.LogoURL != row.logoURL || settings.BrandShortName != row.brandShortName ||
+		settings.BrandFullName != row.brandFullName || settings.SupportPhone != row.supportPhone ||
 		settings.SupportEmail != row.supportEmail || settings.SupportText != row.supportText ||
 		settings.FooterCompanyName != row.footerCompanyName ||
 		settings.FooterDescription != row.footerDescription || settings.FooterAddress != row.footerAddress ||
@@ -103,6 +125,8 @@ func TestScanSiteSettingsReturnsDatabaseError(t *testing.T) {
 
 type siteSettingsTestRow struct {
 	logoURL           string
+	brandShortName    string
+	brandFullName     string
 	supportPhone      string
 	supportEmail      string
 	supportText       string
@@ -118,17 +142,19 @@ func (r siteSettingsTestRow) Scan(destinations ...any) error {
 	if r.err != nil {
 		return r.err
 	}
-	if len(destinations) != 9 {
+	if len(destinations) != 11 {
 		return errors.New("unexpected scan destination count")
 	}
 	*destinations[0].(*string) = r.logoURL
-	*destinations[1].(*string) = r.supportPhone
-	*destinations[2].(*string) = r.supportEmail
-	*destinations[3].(*string) = r.supportText
-	*destinations[4].(*string) = r.footerCompanyName
-	*destinations[5].(*string) = r.footerDescription
-	*destinations[6].(*string) = r.footerAddress
-	*destinations[7].(*string) = r.updatedBy
-	*destinations[8].(*time.Time) = r.updatedAt
+	*destinations[1].(*string) = r.brandShortName
+	*destinations[2].(*string) = r.brandFullName
+	*destinations[3].(*string) = r.supportPhone
+	*destinations[4].(*string) = r.supportEmail
+	*destinations[5].(*string) = r.supportText
+	*destinations[6].(*string) = r.footerCompanyName
+	*destinations[7].(*string) = r.footerDescription
+	*destinations[8].(*string) = r.footerAddress
+	*destinations[9].(*string) = r.updatedBy
+	*destinations[10].(*time.Time) = r.updatedAt
 	return nil
 }

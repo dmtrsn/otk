@@ -8,9 +8,9 @@
     </div>
   </div>
   <div class="container header-main">
-    <a class="brand" href="/" aria-label="ОТК — на главную">
+    <a class="brand" href="/" aria-label="{{.Branding.ShortName}} — на главную">
       <img class="brand-mark{{if .Branding.LogoConfigured}} brand-mark-configured{{end}}" src="{{.Branding.LogoURL}}" alt="" aria-hidden="true" data-fallback-src="/static/img/logo.svg">
-      <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
+      <span><strong>{{.Branding.ShortName}}</strong><small>{{.Branding.FullName}}</small></span>
     </a>
 
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
@@ -65,7 +65,7 @@
     <div>
       <a class="brand brand-footer" href="/">
         <img class="brand-mark{{if .Branding.LogoConfigured}} brand-mark-configured{{end}}" src="{{.Branding.LogoURL}}" alt="" aria-hidden="true" data-fallback-src="/static/img/logo.svg">
-        <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
+        <span><strong>{{.Branding.ShortName}}</strong><small>{{.Branding.FullName}}</small></span>
       </a>
       <p class="footer-about">{{.Footer.Description}}</p>
     </div>

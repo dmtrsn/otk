@@ -161,6 +161,7 @@ func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
 			expected: []string{
 				`<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">`,
 				`class="brand-mark" src="/static/img/logo.svg"`,
+				`<strong>ОТК</strong><small>Объединенная транспортная карта</small>`,
 			},
 			forbidden: []string{`class="brand-mark-configured"`, `<svg class="brand-mark"`},
 		},
@@ -169,11 +170,13 @@ func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
 			branding: domain.SiteBranding{
 				LogoURL: "/uploads/brand.png?revision=2", FaviconURL: "/uploads/brand.png?revision=2",
 				FaviconMIME: "image/png", LogoConfigured: true,
+				ShortName: "ГородКарта", FullName: "Городская транспортная карта",
 			},
 			expected: []string{
 				`<link rel="icon" href="/uploads/brand.png?revision=2" type="image/png">`,
 				`class="brand-mark brand-mark-configured" src="/uploads/brand.png?revision=2"`,
 				`data-fallback-src="/static/img/logo.svg"`,
+				`<strong>ГородКарта</strong><small>Городская транспортная карта</small>`,
 			},
 			forbidden: []string{`<svg class="brand-mark"`},
 		},
@@ -204,6 +207,9 @@ func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
 			}
 			if count := strings.Count(body, ` src="`+test.branding.LogoURL+`"`); count != 2 {
 				t.Errorf("logo render count = %d, want header and footer", count)
+			}
+			if count := strings.Count(body, `<strong>`+test.branding.ShortName+`</strong><small>`+test.branding.FullName+`</small>`); count != 2 {
+				t.Errorf("brand-name render count = %d, want header and footer", count)
 			}
 		})
 	}

@@ -317,6 +317,8 @@ type Upload struct {
 // this model.
 type SiteSettings struct {
 	LogoURL           string
+	BrandShortName    string
+	BrandFullName     string
 	SupportPhone      string
 	SupportEmail      string
 	SupportText       string
@@ -327,13 +329,15 @@ type SiteSettings struct {
 	UpdatedAt         time.Time
 }
 
-// SiteBranding contains only validated, render-ready branding values. LogoURL
-// is always populated with either the configured asset or the built-in logo.
+// SiteBranding contains validated, render-ready global visual branding values.
+// LogoURL is always populated with either the configured asset or the built-in logo.
 type SiteBranding struct {
 	LogoURL        string
 	FaviconURL     string
 	FaviconMIME    string
 	LogoConfigured bool
+	ShortName      string
+	FullName       string
 }
 
 // SiteContacts contains validated, render-ready global support details. The

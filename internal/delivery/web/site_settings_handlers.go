@@ -20,7 +20,8 @@ func (s *Server) adminSiteSettingsSave(w http.ResponseWriter, r *http.Request) {
 	}
 	actor := *userFromContext(r.Context())
 	submitted, err := s.settings.Save(r.Context(), actor, domain.SiteSettings{
-		LogoURL: r.FormValue("logo_url"), SupportPhone: r.FormValue("support_phone"),
+		LogoURL: r.FormValue("logo_url"), BrandShortName: r.FormValue("brand_short_name"),
+		BrandFullName: r.FormValue("brand_full_name"), SupportPhone: r.FormValue("support_phone"),
 		SupportEmail: r.FormValue("support_email"), SupportText: r.FormValue("support_text"),
 		FooterCompanyName: r.FormValue("footer_company_name"),
 		FooterDescription: r.FormValue("footer_description"),
