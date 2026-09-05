@@ -18,6 +18,11 @@ type Support struct {
 	audit        ports.AuditRepository
 	clock        ports.Clock
 	supportEmail string
+	recipient    SupportRecipient
+}
+
+type SupportRecipient interface {
+	SupportRecipient(context.Context) string
 }
 
 type FeedbackInput struct {
@@ -35,11 +40,16 @@ func NewSupport(
 	audit ports.AuditRepository,
 	clock ports.Clock,
 	supportEmail string,
+	recipients ...SupportRecipient,
 ) *Support {
-	return &Support{
+	result := &Support{
 		repository: repository, transport: transport, mailer: mailer,
 		audit: audit, clock: clock, supportEmail: supportEmail,
 	}
+	if len(recipients) != 0 {
+		result.recipient = recipients[0]
+	}
+	return result
 }
 
 func (s *Support) SendFeedback(
@@ -84,8 +94,12 @@ func (s *Support) SendFeedback(
 		Text:    fmt.Sprintf("Обращение №%s принято. Мы ответим на адрес %s.", feedback.ID, input.Email),
 		HTML:    fmt.Sprintf("<p>Обращение <strong>№%s</strong> принято.</p><p>Мы ответим на адрес %s.</p>", feedback.ID, input.Email),
 	})
+	recipient := s.supportEmail
+	if s.recipient != nil {
+		recipient = s.recipient.SupportRecipient(ctx)
+	}
 	_ = s.mailer.Send(ctx, ports.Message{
-		To:      s.supportEmail,
+		To:      recipient,
 		Subject: "Новое обращение: " + input.Topic,
 		Text:    fmt.Sprintf("От: %s <%s>\nТелефон: %s\n\n%s", input.Name, input.Email, input.Phone, input.Message),
 		HTML: fmt.Sprintf(

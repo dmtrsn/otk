@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,8 +18,9 @@ func TestSiteSettingsUsesDefaultsWhenConfigurationIsMissing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Settings() error = %v", err)
 	}
-	if adminValues.LogoURL != "" {
-		t.Fatalf("Settings() logo = %q, want empty persisted value", adminValues.LogoURL)
+	if adminValues.LogoURL != "" || adminValues.SupportPhone != DefaultSupportPhone ||
+		adminValues.SupportEmail != DefaultSupportEmail || adminValues.SupportText != DefaultSupportText {
+		t.Fatalf("Settings() = %#v, want empty logo and contact defaults", adminValues)
 	}
 
 	branding, err := settings.Branding(context.Background())
@@ -53,7 +55,9 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	settings := newSiteSettingsForTest(repository, audit)
 
 	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
-		LogoURL: "  /uploads/2026/09/logo.PNG?version=2  ",
+		LogoURL:      "  /uploads/2026/09/logo.PNG?version=2  ",
+		SupportPhone: "  +7 (846) 207-31-68  ", SupportEmail: "  HELP@EXAMPLE.TEST ",
+		SupportText: "  Пн–Пт 09:00–18:00  ",
 	}, "198.51.100.9")
 	if err != nil {
 		t.Fatalf("Save() error = %v", err)
@@ -61,15 +65,59 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	if saved.LogoURL != "/uploads/2026/09/logo.PNG?version=2" || repository.saveCalls != 1 {
 		t.Fatalf("saved settings = %#v, calls = %d", saved, repository.saveCalls)
 	}
-	branding, err := settings.Branding(context.Background())
+	branding, contacts, err := settings.Public(context.Background())
 	if err != nil {
-		t.Fatalf("Branding() error = %v", err)
+		t.Fatalf("Public() error = %v", err)
 	}
 	if branding.LogoURL != saved.LogoURL || branding.FaviconMIME != "image/png" || !branding.LogoConfigured {
 		t.Fatalf("configured branding = %#v", branding)
 	}
-	if len(audit.entries) != 1 || audit.entries[0].Entity != "site_settings" || audit.entries[0].Metadata["logo"] != "configured" {
+	if contacts.SupportPhone != "+7 (846) 207-31-68" || contacts.PhoneDial != "+78462073168" ||
+		contacts.SupportEmail != "help@example.test" || contacts.SupportText != "Пн–Пт 09:00–18:00" {
+		t.Fatalf("configured contacts = %#v", contacts)
+	}
+	if len(audit.entries) != 1 || audit.entries[0].Entity != "site_settings" ||
+		audit.entries[0].Metadata["logo"] != "configured" ||
+		audit.entries[0].Metadata["support_contacts"] != "updated" {
 		t.Fatalf("audit entries = %#v", audit.entries)
+	}
+}
+
+func TestSiteSettingsRejectsInvalidSupportContacts(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+
+	_, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
+		SupportPhone: "call-me", SupportEmail: "not-an-email",
+		SupportText: strings.Repeat("x", 501),
+	}, "")
+	for _, field := range []string{"support_phone", "support_email", "support_text"} {
+		if !catalogValidationContains(err, field) {
+			t.Errorf("Save() error = %v, want %s validation", err, field)
+		}
+	}
+	if repository.saveCalls != 0 {
+		t.Fatalf("invalid support settings reached repository %d times", repository.saveCalls)
+	}
+}
+
+func TestSiteSettingsPublicFallsBackFromInvalidPersistedContacts(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{settings: domain.SiteSettings{
+		LogoURL: "/uploads/logo.svg", SupportPhone: "invalid",
+		SupportEmail: "invalid", SupportText: "Работаем",
+	}}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+
+	branding, contacts, err := settings.Public(context.Background())
+	if err == nil {
+		t.Fatal("Public() error = nil, want persisted contact validation error")
+	}
+	if branding.LogoURL != "/uploads/logo.svg" || contacts != DefaultSiteContacts() {
+		t.Fatalf("Public() = %#v, %#v, want valid branding and contact defaults", branding, contacts)
+	}
+	branding, err = settings.Branding(context.Background())
+	if err != nil || branding.LogoURL != "/uploads/logo.svg" {
+		t.Fatalf("Branding() = %#v, %v, want contact-independent branding", branding, err)
 	}
 }
 

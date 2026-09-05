@@ -29,17 +29,42 @@ func TestEmbeddedSiteBrandingRepairMigrationUpgradesLegacySettingsSchema(t *test
 	}
 }
 
+func TestEmbeddedContactSettingsMigrationExtendsSingleton(t *testing.T) {
+	const migrationName = "migrations/010_contact_support_settings.sql"
+	migration, err := migrations.ReadFile(migrationName)
+	if err != nil {
+		t.Fatalf("read %s: %v", migrationName, err)
+	}
+
+	sql := string(migration)
+	for _, required := range []string{
+		"ALTER TABLE site_settings",
+		"ADD COLUMN IF NOT EXISTS support_phone",
+		"ADD COLUMN IF NOT EXISTS support_email",
+		"ADD COLUMN IF NOT EXISTS support_text",
+		"ALTER COLUMN support_phone SET NOT NULL",
+	} {
+		if !strings.Contains(sql, required) {
+			t.Errorf("contact migration does not contain %q", required)
+		}
+	}
+}
+
 func TestScanSiteSettingsLoadsPersistedValues(t *testing.T) {
 	updatedAt := time.Date(2026, time.September, 4, 18, 30, 0, 0, time.UTC)
 	row := siteSettingsTestRow{
-		logoURL: "/uploads/site-logo.png", updatedBy: "admin-id", updatedAt: updatedAt,
+		logoURL: "/uploads/site-logo.png", supportPhone: "+7 (846) 000-00-00",
+		supportEmail: "help@example.test", supportText: "Пн–Пт 09:00–18:00",
+		updatedBy: "admin-id", updatedAt: updatedAt,
 	}
 
 	settings, err := scanSiteSettings(row)
 	if err != nil {
 		t.Fatalf("scanSiteSettings() error = %v", err)
 	}
-	if settings.LogoURL != row.logoURL || settings.UpdatedBy != row.updatedBy || !settings.UpdatedAt.Equal(updatedAt) {
+	if settings.LogoURL != row.logoURL || settings.SupportPhone != row.supportPhone ||
+		settings.SupportEmail != row.supportEmail || settings.SupportText != row.supportText ||
+		settings.UpdatedBy != row.updatedBy || !settings.UpdatedAt.Equal(updatedAt) {
 		t.Fatalf("scanSiteSettings() = %#v", settings)
 	}
 }
@@ -52,21 +77,27 @@ func TestScanSiteSettingsReturnsDatabaseError(t *testing.T) {
 }
 
 type siteSettingsTestRow struct {
-	logoURL   string
-	updatedBy string
-	updatedAt time.Time
-	err       error
+	logoURL      string
+	supportPhone string
+	supportEmail string
+	supportText  string
+	updatedBy    string
+	updatedAt    time.Time
+	err          error
 }
 
 func (r siteSettingsTestRow) Scan(destinations ...any) error {
 	if r.err != nil {
 		return r.err
 	}
-	if len(destinations) != 3 {
+	if len(destinations) != 6 {
 		return errors.New("unexpected scan destination count")
 	}
 	*destinations[0].(*string) = r.logoURL
-	*destinations[1].(*string) = r.updatedBy
-	*destinations[2].(*time.Time) = r.updatedAt
+	*destinations[1].(*string) = r.supportPhone
+	*destinations[2].(*string) = r.supportEmail
+	*destinations[3].(*string) = r.supportText
+	*destinations[4].(*string) = r.updatedBy
+	*destinations[5].(*time.Time) = r.updatedAt
 	return nil
 }

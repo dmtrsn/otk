@@ -316,9 +316,12 @@ type Upload struct {
 // that apply to the whole site. Infrastructure configuration remains outside
 // this model.
 type SiteSettings struct {
-	LogoURL   string
-	UpdatedBy string
-	UpdatedAt time.Time
+	LogoURL      string
+	SupportPhone string
+	SupportEmail string
+	SupportText  string
+	UpdatedBy    string
+	UpdatedAt    time.Time
 }
 
 // SiteBranding contains only validated, render-ready branding values. LogoURL
@@ -328,6 +331,15 @@ type SiteBranding struct {
 	FaviconURL     string
 	FaviconMIME    string
 	LogoConfigured bool
+}
+
+// SiteContacts contains validated, render-ready global support details. The
+// displayed phone remains editorial text while PhoneDial is safe for tel: links.
+type SiteContacts struct {
+	SupportPhone string
+	PhoneDial    string
+	SupportEmail string
+	SupportText  string
 }
 
 type NewsPage struct {

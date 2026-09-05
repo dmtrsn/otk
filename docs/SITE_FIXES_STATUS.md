@@ -13,7 +13,7 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map.
 - Current phase: complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
@@ -21,6 +21,7 @@
 - Phase 4 commit: `feat: add safe user deletion`.
 - Phase 5 commit: `feat: add site branding settings`.
 - Phase 5 regression fix: `fix: repair site settings page`.
+- Phase 6 commit: `feat: make contacts and office map configurable`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -41,20 +42,34 @@
   - The configured logo is resolved once through shared `ViewData` for every SSR page and is used by the public and admin-rendered header/footer. The duplicated header/footer inline logo SVGs were replaced by the shared configured asset reference; transport-card artwork and other decorative OTK marks remain intentionally independent.
   - Configured SVG, PNG, JPEG, WebP, GIF, and ICO paths receive the matching favicon MIME type. The document retains the built-in favicon as a fallback candidate, and rendered logo images switch to the built-in mark if the configured image cannot load.
   - Empty, missing, invalid out-of-band, or temporarily unreadable settings fail safely to code-owned logo and favicon defaults. Header/footer text remains visible alongside the mark, preserving navigation even if an asset is unavailable.
+  - Administrators can now edit the support/hotline phone, support email, and support hours/information in the existing site-settings form. Values are normalized and validated in `service.SiteSettings`, stored on the same typed singleton, protected by the established admin/CSRF boundary, and included in the existing bounded settings audit event.
+  - Validated support values are loaded once into global `ViewData`. The public Contacts page, site-wide header hotline, and FAQ hotline use the configured display phone, normalized `tel:` target, email, and support text. Missing, blank legacy, unreadable, or invalid out-of-band contact settings fall back to the prior code-owned values.
+  - New feedback notifications resolve their recipient from the same configured support email at send time, with the prior mailbox retained as a safe fallback. This avoids a separate infrastructure or handler-level contact value.
+  - The existing Office records remain the sole office source. Editors continue using the catalog form for city, office name, address, optional phone/email/hours, coordinates, and order; phone/email length and syntax, working-text length, finite coordinate ranges, and the missing `0,0` placeholder are now rejected before persistence.
+  - The Contacts page now includes optional office email and normalized phone links. Every office with valid stored coordinates has a server-rendered selector, exact displayed coordinates, and a direct Yandex Maps link based on its own database values.
+  - The embedded Yandex map follows the selected office through `GET /contacts?office=<id>` and falls back to the first valid configured office. The implementation works without JavaScript, keeps the current responsive iframe layout, and shows an actionable empty state for legacy invalid/missing coordinates.
+  - The fixed Samara coordinates and generic `ОТК Самара` search were removed. No office coordinate or address is hard-coded in the public template.
 
-## Phase 5 settings architecture
+## Site-settings architecture (Phase 5 foundation, Phase 6 extension)
 
-- `domain.SiteSettings` is the explicit persisted editorial model. It currently contains only `LogoURL`, updater identity, and timestamp; later contact/footer phases can add typed singleton columns without introducing untyped keys or per-handler configuration queries.
+- `domain.SiteSettings` remains the explicit persisted editorial model. Phase 6 additively extends it with typed `SupportPhone`, `SupportEmail`, and `SupportText` fields; it does not add an untyped key/value system or a second settings path.
 - `ports.SiteSettingsRepository` exposes one load and one save operation. PostgreSQL implements it with the singleton row `site_settings.id = 1`; the web layer never queries settings storage directly.
-- `service.SiteSettings` owns admin authorization, whitespace normalization, URL/image-format validation, safe defaults, render-ready favicon metadata, persistence, and audit writes. `Server.baseData` asks this service for validated `SiteBranding`, so shared templates have one authoritative configured logo.
+- `service.SiteSettings` owns admin authorization, whitespace normalization, logo/contact validation, safe defaults, render-ready branding/contact metadata, persistence, and audit writes. `Server.baseData` asks it once for both `SiteBranding` and `SiteContacts`, so shared templates and the later footer phase can consume one authoritative phone/email source.
 - Infrastructure configuration remains environment-backed. The new database row is intentionally limited to global editorial settings and is not a generic CMS key/value framework.
+
+## Phase 6 map provider decision
+
+- The existing site used a no-key Yandex Maps iframe. Yandex's supported Static API can fit multiple dynamic placemarks, but its request contract requires an API key; adding that API would introduce a new credential and commercial integration not present in this project. Yandex Map Constructor embeds instead require a separately authored `um` map ID, which would become a second manually maintained office source rather than reflecting database edits automatically.
+- Phase 6 therefore retains the existing Yandex iframe origin but renders one exact database-managed office point at a time. The selected-office query is server-rendered, every valid office has its own selector and direct coordinate link, and the office address plus coordinates remain visible alongside the map. This is the strongest no-secret option compatible with the existing stack and SSR fallback.
+- CSP remains intentionally unchanged and narrow: frames are allowed only from `https://yandex.ru` and `https://yandex.com`; no wildcard frame, script, connect, geolocation, or additional map-provider permission was added.
+- Provider references reviewed: [Yandex Static API request format](https://yandex.com/maps-api/docs/static-api/request.html) and [Yandex Map Constructor](https://yandex.com/maps-api/docs/constructor/index.html).
 
 ## Phase 5 regression repair
 
 - Root cause: the affected existing database already contained an applied migration named `007_site_settings.sql` from an earlier release line. That historical migration created a wider `site_settings` singleton without the Phase 5 `logo_url` and `updated_by` columns. Phase 5 reused the same exact filename, so the filename-based migration journal treated the new file as already applied. Its `CREATE TABLE IF NOT EXISTS` would also not have evolved the existing table. The settings store consequently failed on `SELECT logo_url ...` with PostgreSQL's `column "logo_url" does not exist`, and the strict administrator settings load correctly surfaced that storage error as HTTP 500.
 - Fix: forward-only migration `009_site_branding_logo.sql` uses a new immutable filename, creates the singleton table when absent, additively supplies `logo_url`, `updated_by`, and `updated_at` when an older table exists, and ensures the `id = 1` row. It preserves all pre-existing settings columns and data. No handler fallback masks schema errors; the existing legitimate no-row path still returns empty CMS settings and built-in branding defaults.
 - The repair was applied to the affected local database through the application's normal embedded migration runner. The journal now contains `009_site_branding_logo.sql`; the existing singleton row and historical settings columns were preserved, and the required branding columns have the expected nullability/defaults.
-- Phase 5 is complete after this repair. Phase 6 (or any later phase) has not started.
+- Phase 5 remained complete after this repair; Phase 6 extended the repaired singleton through a new forward-only migration rather than editing either applied Phase 5 migration.
 
 ## Phase 4 deletion strategy and historical-data safety
 
@@ -115,21 +130,29 @@
 - Added regression coverage for the embedded additive repair migration, database-row scan destinations, the legitimate missing-row/empty settings state, built-in logo fallback, and shared public/admin rendering during a branding lookup failure.
 - End-to-end verification against the migrated PostgreSQL installation passed: `GET /admin/site-settings`, `GET /admin`, and `GET /` returned HTTP 200 from the repaired application; the empty settings form rendered the built-in logo and favicon. The already-running local deployment also returned HTTP 200 for `GET /admin/site-settings` immediately after the normal migration completed.
 
+## Checks for Phase 6
+
+- `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web` — passed.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+- Added service coverage for support normalization, validation, safe public fallback, audit metadata, dynamic feedback recipient selection, and office phone/coordinate validation (including NaN, infinity, and the missing `0,0` point).
+- Added database coverage for the additive migration and expanded singleton row scanner. Added handler/template coverage for configured public contacts, normalized `tel:`/`mailto:` links, per-office coordinate URLs, selected-office behavior, removal of the legacy search/coordinates, and the restricted map CSP.
+
 ## Phase migrations
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
 - `006_user_soft_delete.sql` adds nullable `users.deleted_at` with `ADD COLUMN IF NOT EXISTS` and an undeleted-user listing index. It preserves every existing user and all referencing rows.
 - `007_site_settings.sql` creates a singleton `site_settings` table with an empty logo default, a bounded logo URL column, nullable updater reference, and timestamp. The seeded `id = 1` row makes existing installations deterministic while the service still handles an absent row safely.
 - `009_site_branding_logo.sql` repairs upgrades from installations whose migration journal already contains a different historical `007_site_settings.sql`. It creates the table if absent, uses `ADD COLUMN IF NOT EXISTS` for the Phase 5 branding columns, and idempotently ensures the singleton row without removing older site-setting columns or data.
+- `010_contact_support_settings.sql` additively supplies `support_phone`, `support_email`, and `support_text` on the same singleton. Existing blank/null legacy values receive the prior public defaults, existing non-empty values are preserved, and no applied migration is rewritten.
 
 ## Known existing partial implementations
 
 - `/fiscalization` is already anonymously routable for both GET and POST; its POST remains rate-limited and does not require a session.
 - The published CMS page `/bank-cards` already exists and contains the required NSPK passenger-cabinet and SberBilet URLs. It is hidden from menu navigation (`in_menu=false`), so it is not currently discoverable.
-- Offices are already CMS-editable, including city, contacts, working hours, latitude, and longitude. The public map is still a hard-coded Yandex search iframe and does not consume the configured office coordinates.
+- Offices remain CMS-editable through the established catalog. The public map and map links now consume those actual records and their validated coordinates; there is no parallel office or map-marker store.
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
 - Card products retain their editable accent and now persist an optional validated image reference.
-- Logo and favicon rendering now use the global site-settings foundation. Support phone/email/information, footer company/contact text, and the support-recipient email remain hard-coded for a later explicitly authorized phase.
+- Logo/favicon and support phone/email/information now use the global site-settings singleton. Footer company/about/address/copyright editing remains for a later explicitly authorized phase; when that phase replaces the footer's current legacy contact markup, it must bind to the existing global `SiteContacts` phone/email fields rather than introduce independent footer contact settings.
 - Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog. Users now supports access enable/disable and safe soft deletion as distinct operations.
 
 ## Important architecture notes

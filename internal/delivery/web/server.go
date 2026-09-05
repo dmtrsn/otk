@@ -173,11 +173,12 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		s.logger.Error("load menu", "error", err, "request_id", requestID(r))
 	}
 	branding := service.DefaultSiteBranding()
+	contacts := service.DefaultSiteContacts()
 	if s.settings != nil {
-		loaded, settingsErr := s.settings.Branding(r.Context())
-		branding = loaded
+		loadedBranding, loadedContacts, settingsErr := s.settings.Public(r.Context())
+		branding, contacts = loadedBranding, loadedContacts
 		if settingsErr != nil {
-			s.logger.Error("load site branding", "error", settingsErr, "request_id", requestID(r))
+			s.logger.Error("load public site settings", "error", settingsErr, "request_id", requestID(r))
 		}
 	}
 	data := ViewData{
@@ -188,7 +189,7 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		Notice: noticeText(r.URL.Query().Get("status")),
 		User:   userPointer(r), Menu: buildMenu(menu),
 		Form: map[string]string{}, Errors: map[string]string{},
-		Branding: branding,
+		Branding: branding, Contacts: contacts,
 	}
 	data.HolidayTheme = s.publicHolidayTheme(r)
 	return data

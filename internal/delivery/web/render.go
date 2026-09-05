@@ -28,6 +28,16 @@ type richTextEditor struct {
 	Value string
 }
 
+type OfficeView struct {
+	domain.Office
+	PhoneDial  string
+	Coordinate string
+	SelectURL  string
+	MapURL     string
+	EmbedURL   string
+	Selected   bool
+}
+
 type ViewData struct {
 	Title       string
 	Description string
@@ -42,6 +52,7 @@ type ViewData struct {
 	Form        map[string]string
 	Errors      map[string]string
 	Branding    domain.SiteBranding
+	Contacts    domain.SiteContacts
 
 	Page                   domain.Page
 	Home                   domain.HomeContent
@@ -50,7 +61,9 @@ type ViewData struct {
 	Categories             []domain.NewsCategory
 	FAQs                   []domain.FAQ
 	Documents              []domain.Document
-	Offices                []domain.Office
+	Offices                []OfficeView
+	SelectedOffice         OfficeView
+	HasSelectedOffice      bool
 	Products               []domain.CardProduct
 	Tariffs                []domain.Tariff
 	Cities                 []string
@@ -68,6 +81,8 @@ type ViewData struct {
 	EditFAQ                domain.FAQ
 	EditDocument           domain.Document
 	EditOffice             domain.Office
+	OfficeLatitude         string
+	OfficeLongitude        string
 	EditProduct            domain.CardProduct
 	EditTariff             domain.Tariff
 	EditSiteSettings       domain.SiteSettings

@@ -3,9 +3,11 @@ package service
 import (
 	"context"
 	"errors"
+	"net/mail"
 	"net/url"
 	"path"
 	"strings"
+	"unicode"
 
 	"github.com/sotk/site/internal/core/domain"
 	"github.com/sotk/site/internal/core/ports"
@@ -14,6 +16,9 @@ import (
 const (
 	DefaultSiteLogoURL    = "/static/img/logo.svg"
 	DefaultSiteFaviconURL = "/static/img/favicon.svg"
+	DefaultSupportPhone   = "8 929 707-61-38"
+	DefaultSupportEmail   = "info@s-otk.ru"
+	DefaultSupportText    = "Ежедневно 08:00–20:00"
 )
 
 type SiteSettings struct {
@@ -30,8 +35,8 @@ func NewSiteSettings(
 	return &SiteSettings{repository: repository, audit: audit, clock: clock}
 }
 
-// Settings returns the persisted CMS values. A missing singleton row is
-// equivalent to empty settings so the admin recovery surface stays usable.
+// Settings returns the persisted CMS values. A missing singleton row keeps the
+// logo empty and supplies the previous public contact values for safe recovery.
 func (s *SiteSettings) Settings(
 	ctx context.Context,
 	actor domain.User,
@@ -41,8 +46,9 @@ func (s *SiteSettings) Settings(
 	}
 	settings, err := s.repository.SiteSettings(ctx)
 	if errors.Is(err, domain.ErrNotFound) {
-		return domain.SiteSettings{}, nil
+		return defaultSiteSettings(), nil
 	}
+	settings = withDefaultContacts(settings)
 	return settings, err
 }
 
@@ -58,10 +64,45 @@ func (s *SiteSettings) Branding(ctx context.Context) (domain.SiteBranding, error
 		return DefaultSiteBranding(), err
 	}
 	branding, validation := siteBranding(settings.LogoURL)
-	if len(validation) > 0 {
+	if len(validation) != 0 {
 		return DefaultSiteBranding(), validation
 	}
 	return branding, nil
+}
+
+// Public resolves the singleton into safe values shared by public templates.
+// Invalid or unavailable persisted data falls back to code-owned values.
+func (s *SiteSettings) Public(
+	ctx context.Context,
+) (domain.SiteBranding, domain.SiteContacts, error) {
+	settings, err := s.repository.SiteSettings(ctx)
+	if errors.Is(err, domain.ErrNotFound) {
+		return DefaultSiteBranding(), DefaultSiteContacts(), nil
+	}
+	if err != nil {
+		return DefaultSiteBranding(), DefaultSiteContacts(), err
+	}
+	settings = withDefaultContacts(settings)
+	branding, validation := siteBranding(settings.LogoURL)
+	if len(validation) != 0 {
+		branding = DefaultSiteBranding()
+	}
+	contacts, contactValidation := siteContacts(settings)
+	validation = append(validation, contactValidation...)
+	if len(contactValidation) != 0 {
+		contacts = DefaultSiteContacts()
+	}
+	if len(validation) != 0 {
+		return branding, contacts, validation
+	}
+	return branding, contacts, nil
+}
+
+// SupportRecipient supplies the configured support mailbox to the feedback
+// service while retaining a safe address during settings lookup failures.
+func (s *SiteSettings) SupportRecipient(ctx context.Context) string {
+	_, contacts, _ := s.Public(ctx)
+	return contacts.SupportEmail
 }
 
 func (s *SiteSettings) Save(
@@ -74,7 +115,14 @@ func (s *SiteSettings) Save(
 		return settings, domain.ErrForbidden
 	}
 	settings.LogoURL = strings.TrimSpace(settings.LogoURL)
-	if _, validation := siteBranding(settings.LogoURL); len(validation) > 0 {
+	settings.SupportPhone = strings.TrimSpace(settings.SupportPhone)
+	settings.SupportEmail = strings.ToLower(strings.TrimSpace(settings.SupportEmail))
+	settings.SupportText = strings.TrimSpace(settings.SupportText)
+	settings = withDefaultContacts(settings)
+	_, brandingValidation := siteBranding(settings.LogoURL)
+	_, contactValidation := siteContacts(settings)
+	validation := append(brandingValidation, contactValidation...)
+	if len(validation) > 0 {
 		return settings, validation
 	}
 	settings.UpdatedBy = actor.ID
@@ -88,7 +136,8 @@ func (s *SiteSettings) Save(
 	}
 	_ = s.audit.AppendAudit(ctx, domain.AuditEntry{
 		ActorID: actor.ID, Action: "update", Entity: "site_settings", EntityID: "singleton",
-		Metadata: map[string]string{"logo": logoState}, IP: ip, CreatedAt: s.clock.Now(),
+		Metadata: map[string]string{"logo": logoState, "support_contacts": "updated"},
+		IP:       ip, CreatedAt: s.clock.Now(),
 	})
 	return saved, nil
 }
@@ -98,6 +147,107 @@ func DefaultSiteBranding() domain.SiteBranding {
 		LogoURL: DefaultSiteLogoURL, FaviconURL: DefaultSiteFaviconURL,
 		FaviconMIME: "image/svg+xml",
 	}
+}
+
+func DefaultSiteContacts() domain.SiteContacts {
+	return domain.SiteContacts{
+		SupportPhone: DefaultSupportPhone,
+		PhoneDial:    phoneDial(DefaultSupportPhone),
+		SupportEmail: DefaultSupportEmail,
+		SupportText:  DefaultSupportText,
+	}
+}
+
+func defaultSiteSettings() domain.SiteSettings {
+	return domain.SiteSettings{
+		SupportPhone: DefaultSupportPhone,
+		SupportEmail: DefaultSupportEmail,
+		SupportText:  DefaultSupportText,
+	}
+}
+
+func withDefaultContacts(settings domain.SiteSettings) domain.SiteSettings {
+	defaults := defaultSiteSettings()
+	if strings.TrimSpace(settings.SupportPhone) == "" {
+		settings.SupportPhone = defaults.SupportPhone
+	}
+	if strings.TrimSpace(settings.SupportEmail) == "" {
+		settings.SupportEmail = defaults.SupportEmail
+	}
+	if strings.TrimSpace(settings.SupportText) == "" {
+		settings.SupportText = defaults.SupportText
+	}
+	return settings
+}
+
+func siteContacts(settings domain.SiteSettings) (domain.SiteContacts, domain.ValidationErrors) {
+	phone := strings.TrimSpace(settings.SupportPhone)
+	email := strings.ToLower(strings.TrimSpace(settings.SupportEmail))
+	text := strings.TrimSpace(settings.SupportText)
+	var validation domain.ValidationErrors
+	if !validPhone(phone) {
+		validation = append(validation, domain.FieldError{
+			Field: "support_phone", Message: "Укажите телефон из 7–15 цифр",
+		})
+	}
+	address, err := mail.ParseAddress(email)
+	if err != nil || !strings.EqualFold(address.Address, email) || len(email) > 254 {
+		validation = append(validation, domain.FieldError{
+			Field: "support_email", Message: "Проверьте электронную почту",
+		})
+	}
+	if text == "" || len([]rune(text)) > 500 {
+		validation = append(validation, domain.FieldError{
+			Field: "support_text", Message: "Введите информацию о поддержке до 500 символов",
+		})
+	}
+	return domain.SiteContacts{
+		SupportPhone: phone, PhoneDial: phoneDial(phone),
+		SupportEmail: email, SupportText: text,
+	}, validation
+}
+
+func validPhone(value string) bool {
+	if value == "" || len([]rune(value)) > 80 {
+		return false
+	}
+	digits := 0
+	for _, character := range value {
+		if character >= '0' && character <= '9' {
+			digits++
+			continue
+		}
+		if unicode.IsSpace(character) || strings.ContainsRune("+()-.–—", character) {
+			continue
+		}
+		return false
+	}
+	return digits >= 7 && digits <= 15
+}
+
+func phoneDial(value string) string {
+	var digits strings.Builder
+	for _, character := range value {
+		if character >= '0' && character <= '9' {
+			digits.WriteRune(character)
+		}
+	}
+	result := digits.String()
+	if len(result) == 11 && strings.HasPrefix(result, "8") {
+		return "+7" + result[1:]
+	}
+	if strings.HasPrefix(strings.TrimSpace(value), "+") {
+		return "+" + result
+	}
+	return result
+}
+
+// PhoneDial returns a normalized dial string only for a valid display phone.
+func PhoneDial(value string) (string, bool) {
+	if !validPhone(strings.TrimSpace(value)) {
+		return "", false
+	}
+	return phoneDial(value), true
 }
 
 func siteBranding(value string) (domain.SiteBranding, domain.ValidationErrors) {

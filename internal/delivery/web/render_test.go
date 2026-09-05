@@ -75,7 +75,7 @@ func TestTemplatesExecute(t *testing.T) {
 		Categories: []domain.NewsCategory{{ID: "category-1", Slug: "company", Name: "Компания"}},
 		FAQs:       []domain.FAQ{{Question: "Вопрос?", Answer: "Ответ."}},
 		Documents:  []domain.Document{{Title: "Документ", FileURL: "/rules", FileType: "HTML"}},
-		Offices:    []domain.Office{{City: "Самара", Name: "Офис", Address: "Адрес"}},
+		Offices:    []OfficeView{{Office: domain.Office{City: "Самара", Name: "Офис", Address: "Адрес"}}},
 		Products:   []domain.CardProduct{{Name: "Карта", City: "Самара"}},
 		Tariffs:    []domain.Tariff{{Name: "Тариф", City: "Самара", PriceKopeks: 4000}},
 		Cities:     []string{"Самара"},

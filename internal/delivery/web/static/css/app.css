@@ -2242,6 +2242,11 @@ input[type="checkbox"] {
   border-radius: 12px;
 }
 
+.office-card-selected {
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 2px rgba(19, 130, 196, .1);
+}
+
 .office-card h3 {
   margin: .7rem 0;
 }
@@ -2271,6 +2276,69 @@ input[type="checkbox"] {
   font-size: .75rem;
 }
 
+.office-map-actions {
+  display: grid;
+  justify-items: start;
+  gap: .2rem;
+  margin-top: .5rem;
+}
+
+.office-map-actions .text-link {
+  margin-top: 0;
+}
+
+.office-map-external {
+  color: var(--muted);
+  font-weight: 560;
+}
+
+.office-map-missing {
+  display: block;
+  margin-top: .65rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.map-panel {
+  min-width: 0;
+  scroll-margin-top: 1rem;
+}
+
+.map-heading {
+  display: flex;
+  min-height: 88px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--blue-50);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.map-heading > div {
+  display: grid;
+  gap: .18rem;
+}
+
+.map-heading small,
+.map-heading span {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.map-heading strong {
+  color: var(--blue-900);
+}
+
+.map-coordinate {
+  flex: 0 0 auto;
+  padding: .35rem .55rem;
+  background: #fff;
+  border-radius: 7px;
+}
+
 .map-frame {
   min-height: 465px;
   overflow: hidden;
@@ -2279,11 +2347,39 @@ input[type="checkbox"] {
   border-radius: var(--radius);
 }
 
+.map-heading + .map-frame {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
 .map-frame iframe {
   width: 100%;
   height: 100%;
   min-height: 465px;
   border: 0;
+}
+
+.map-open-button {
+  margin-top: .8rem;
+}
+
+.map-empty {
+  display: grid;
+  min-height: 465px;
+  place-content: center;
+  justify-items: center;
+  gap: .5rem;
+  padding: 2rem;
+  color: var(--muted);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.map-empty svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--blue-600);
 }
 
 .feedback-layout {
@@ -5263,7 +5359,8 @@ td small {
   }
 
   .map-frame,
-  .map-frame iframe {
+  .map-frame iframe,
+  .map-empty {
     min-height: 380px;
   }
 
@@ -5497,6 +5594,15 @@ td small {
 
   .contact-summary {
     grid-template-columns: 1fr;
+  }
+
+  .map-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .map-coordinate {
+    align-self: flex-start;
   }
 
   .auth-layout {

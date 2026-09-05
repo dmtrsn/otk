@@ -42,6 +42,26 @@
         </div>
         <p class="data-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg><span>Загрузите растровое изображение в разделе «Файлы», скопируйте его ссылку и вставьте сюда. SVG можно указать безопасным внутренним или HTTPS-адресом.</span></p>
       </section>
+
+      <section class="admin-panel editor-panel">
+        <div>
+          <h2>Контакты поддержки</h2>
+          <p class="site-settings-note">Эти общие значения используются на странице контактов и для горячей линии. Электронная почта также получает новые обращения.</p>
+        </div>
+        <label for="support-phone">Телефон горячей линии
+          <input id="support-phone" type="tel" name="support_phone" value="{{.EditSiteSettings.SupportPhone}}" maxlength="80" autocomplete="tel" required>
+          <small>Отображается в удобном для чтения виде; ссылка для звонка формируется автоматически.</small>
+          {{template "form-error" (index .Errors "support_phone")}}
+        </label>
+        <label for="support-email">Электронная почта поддержки
+          <input id="support-email" type="email" name="support_email" value="{{.EditSiteSettings.SupportEmail}}" maxlength="254" autocomplete="email" required>
+          {{template "form-error" (index .Errors "support_email")}}
+        </label>
+        <label for="support-text">Режим работы или информация о поддержке
+          <textarea id="support-text" name="support_text" rows="4" maxlength="500" required>{{.EditSiteSettings.SupportText}}</textarea>
+          {{template "form-error" (index .Errors "support_text")}}
+        </label>
+      </section>
     </div>
 
     <aside class="editor-aside">

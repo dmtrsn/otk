@@ -36,6 +36,10 @@ func (s *Server) adminCatalogEdit(w http.ResponseWriter, r *http.Request) {
 		data.EditDocument, err = s.catalog.Document(r.Context(), actor, id)
 	case "offices":
 		data.EditOffice, err = s.catalog.Office(r.Context(), actor, id)
+		if err == nil {
+			data.OfficeLatitude = strconv.FormatFloat(data.EditOffice.Latitude, 'f', -1, 64)
+			data.OfficeLongitude = strconv.FormatFloat(data.EditOffice.Longitude, 'f', -1, 64)
+		}
 	case "cards":
 		data.EditProduct, err = s.catalog.CardProduct(r.Context(), actor, id)
 	case "tariffs":
@@ -77,8 +81,10 @@ func (s *Server) adminCatalogSave(w http.ResponseWriter, r *http.Request) {
 		}
 		_, err = s.catalog.SaveDocument(r.Context(), actor, data.EditDocument, clientIP(r))
 	case "offices":
-		latitude, latErr := strconv.ParseFloat(r.FormValue("latitude"), 64)
-		longitude, lonErr := strconv.ParseFloat(r.FormValue("longitude"), 64)
+		data.OfficeLatitude = r.FormValue("latitude")
+		data.OfficeLongitude = r.FormValue("longitude")
+		latitude, latErr := strconv.ParseFloat(data.OfficeLatitude, 64)
+		longitude, lonErr := strconv.ParseFloat(data.OfficeLongitude, 64)
 		data.EditOffice = domain.Office{
 			ID: id, City: r.FormValue("city"), Name: r.FormValue("name"),
 			Address: r.FormValue("address"), Phone: r.FormValue("phone"),
@@ -185,6 +191,7 @@ func (s *Server) renderCatalogForm(
 	data.CatalogMode, data.IsNew = catalog.CatalogMode, catalog.IsNew
 	data.AdminSection = catalog.CatalogMode
 	data.EditFAQ, data.EditDocument, data.EditOffice = catalog.EditFAQ, catalog.EditDocument, catalog.EditOffice
+	data.OfficeLatitude, data.OfficeLongitude = catalog.OfficeLatitude, catalog.OfficeLongitude
 	data.EditProduct, data.EditTariff = catalog.EditProduct, catalog.EditTariff
 	data.Cities = cities
 	if fields != nil {

@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"math"
 	"net/mail"
 	"net/url"
 	"strings"
@@ -147,17 +148,29 @@ func (c *Catalog) SaveOffice(
 	if item.Address == "" || len([]rune(item.Address)) > 1000 {
 		validation = append(validation, domain.FieldError{Field: "address", Message: "Укажите адрес"})
 	}
+	if item.Phone != "" && !validPhone(item.Phone) {
+		validation = append(validation, domain.FieldError{Field: "phone", Message: "Укажите телефон из 7–15 цифр"})
+	}
 	if item.Email != "" {
 		address, err := mail.ParseAddress(item.Email)
-		if err != nil || !strings.EqualFold(address.Address, item.Email) {
+		if err != nil || !strings.EqualFold(address.Address, item.Email) || len(item.Email) > 254 {
 			validation = append(validation, domain.FieldError{Field: "email", Message: "Проверьте электронную почту"})
 		}
 	}
-	if item.Latitude < -90 || item.Latitude > 90 {
+	if len([]rune(item.WorkingTime)) > 1000 {
+		validation = append(validation, domain.FieldError{Field: "working_time", Message: "Не более 1000 символов"})
+	}
+	if math.IsNaN(item.Latitude) || math.IsInf(item.Latitude, 0) || item.Latitude < -90 || item.Latitude > 90 {
 		validation = append(validation, domain.FieldError{Field: "latitude", Message: "Значение от −90 до 90"})
 	}
-	if item.Longitude < -180 || item.Longitude > 180 {
+	if math.IsNaN(item.Longitude) || math.IsInf(item.Longitude, 0) || item.Longitude < -180 || item.Longitude > 180 {
 		validation = append(validation, domain.FieldError{Field: "longitude", Message: "Значение от −180 до 180"})
+	}
+	if item.Latitude == 0 && item.Longitude == 0 {
+		validation = append(validation,
+			domain.FieldError{Field: "latitude", Message: "Укажите фактические координаты офиса"},
+			domain.FieldError{Field: "longitude", Message: "Укажите фактические координаты офиса"},
+		)
 	}
 	if len(validation) > 0 {
 		return domain.Office{}, validation

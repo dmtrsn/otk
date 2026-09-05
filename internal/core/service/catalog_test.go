@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -52,6 +53,49 @@ func TestCatalogSanitizesRichDescriptionsAndPersistsCardImage(t *testing.T) {
 	}
 	if len(audit.entries) != 2 || audit.entries[0].Entity != "card_product" || audit.entries[1].Entity != "tariff" {
 		t.Fatalf("audit entries = %#v", audit.entries)
+	}
+}
+
+func TestCatalogValidatesAndNormalizesOfficeContactAndCoordinates(t *testing.T) {
+	t.Parallel()
+	repository := &catalogRepositoryFake{}
+	catalog := NewCatalog(repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
+	actor := domain.User{ID: "editor-1", Role: domain.RoleEditor}
+
+	saved, err := catalog.SaveOffice(context.Background(), actor, domain.Office{
+		City: " Самара ", Name: " Главный офис ", Address: " ул. Крупской, 1 ",
+		Phone: " +7 (846) 207-31-68 ", Email: " HELP@EXAMPLE.TEST ",
+		WorkingTime: " Пн–Пт 09:00–18:00 ", Latitude: 53.1851, Longitude: 50.0867,
+	}, "198.51.100.9")
+	if err != nil {
+		t.Fatalf("SaveOffice() error = %v", err)
+	}
+	if saved.City != "Самара" || saved.Phone != "+7 (846) 207-31-68" ||
+		saved.Email != "help@example.test" || repository.officeSaves != 1 {
+		t.Fatalf("saved office = %#v, calls = %d", saved, repository.officeSaves)
+	}
+
+	invalid := []struct {
+		name      string
+		office    domain.Office
+		wantField string
+	}{
+		{name: "phone", office: domain.Office{Phone: "call-me", Latitude: 1, Longitude: 1}, wantField: "phone"},
+		{name: "not a number", office: domain.Office{Latitude: math.NaN(), Longitude: 1}, wantField: "latitude"},
+		{name: "infinity", office: domain.Office{Latitude: 1, Longitude: math.Inf(1)}, wantField: "longitude"},
+		{name: "missing point", office: domain.Office{}, wantField: "latitude"},
+	}
+	for _, test := range invalid {
+		t.Run(test.name, func(t *testing.T) {
+			test.office.City, test.office.Name, test.office.Address = "Самара", "Офис", "Адрес"
+			_, err := catalog.SaveOffice(context.Background(), actor, test.office, "")
+			if !catalogValidationContains(err, test.wantField) {
+				t.Fatalf("SaveOffice() error = %v, want %s validation", err, test.wantField)
+			}
+		})
+	}
+	if repository.officeSaves != 1 {
+		t.Fatalf("invalid office saves reached repository; calls = %d", repository.officeSaves)
 	}
 }
 
@@ -115,6 +159,15 @@ type catalogRepositoryFake struct {
 	card        domain.CardProduct
 	cardSaves   int
 	tariffSaves int
+	officeSaves int
+}
+
+func (r *catalogRepositoryFake) SaveOffice(_ context.Context, item domain.Office) (domain.Office, error) {
+	r.officeSaves++
+	if item.ID == "" {
+		item.ID = "office-1"
+	}
+	return item, nil
 }
 
 func (r *catalogRepositoryFake) SaveCardProduct(_ context.Context, item domain.CardProduct) (domain.CardProduct, error) {

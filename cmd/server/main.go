@@ -95,8 +95,10 @@ func main() {
 		store, store, cardCipher, transportAdapter, paymentAdapter, mailAdapter,
 		store, clock, cfg.HTTP.PublicURL, cfg.Payment.Mode,
 	)
+	siteSettingsService := service.NewSiteSettings(store, store, clock)
 	supportService := service.NewSupport(
-		store, transportAdapter, mailAdapter, store, clock, "info@s-otk.ru",
+		store, transportAdapter, mailAdapter, store, clock,
+		service.DefaultSupportEmail, siteSettingsService,
 	)
 	adminService := service.NewAdmin(
 		store, store, store, store, store, store, store,
@@ -104,7 +106,6 @@ func main() {
 	)
 	catalogService := service.NewCatalog(store, store, cleaner, clock)
 	holidayThemeService := service.NewHolidayThemes(store, store, clock)
-	siteSettingsService := service.NewSiteSettings(store, store, clock)
 
 	webServer, err := web.NewServer(web.ServerConfig{
 		PublicURL: cfg.HTTP.PublicURL, CookieName: cfg.Security.CookieName,

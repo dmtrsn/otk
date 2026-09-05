@@ -31,6 +31,8 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 	for _, expected := range []string{
 		"Настройки сайта", `name="logo_url" value="/uploads/brand.svg"`,
 		`src="/uploads/brand.svg"`, `data-logo-preview`, `href="/admin/files"`,
+		`name="support_phone" value="8 929 707-61-38"`,
+		`name="support_email" value="info@s-otk.ru"`, `Ежедневно 08:00–20:00`,
 	} {
 		if !strings.Contains(response.Body.String(), expected) {
 			t.Errorf("GET body does not contain %q", expected)
@@ -132,6 +134,45 @@ func TestSiteSettingsAdminSaveValidatesPersistsAndClearsLogo(t *testing.T) {
 	branding, err := server.settings.Branding(context.Background())
 	if err != nil || branding != service.DefaultSiteBranding() {
 		t.Fatalf("cleared branding = %#v, %v", branding, err)
+	}
+}
+
+func TestSiteSettingsAdminSavesAndRerendersSupportFieldErrors(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	admin := siteSettingsWebAdmin()
+	invalid := url.Values{
+		"_csrf": {"token"}, "support_phone": {"call-me"},
+		"support_email": {"invalid"}, "support_text": {"По будням"},
+	}
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", invalid, admin)
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnprocessableEntity || repository.saveCalls != 0 {
+		t.Fatalf("invalid support POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	for _, expected := range []string{
+		`name="support_phone" value="call-me"`, `name="support_email" value="invalid"`,
+		"Укажите телефон из 7–15 цифр", "Проверьте электронную почту",
+	} {
+		if !strings.Contains(response.Body.String(), expected) {
+			t.Errorf("invalid support response does not contain %q", expected)
+		}
+	}
+
+	valid := url.Values{
+		"_csrf": {"token"}, "support_phone": {" +7 (846) 111-22-33 "},
+		"support_email": {" HELP@EXAMPLE.TEST "}, "support_text": {" Пн–Пт 09:00–18:00 "},
+	}
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", valid, admin)
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.saveCalls != 1 {
+		t.Fatalf("valid support POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	if repository.settings.SupportPhone != "+7 (846) 111-22-33" ||
+		repository.settings.SupportEmail != "help@example.test" ||
+		repository.settings.SupportText != "Пн–Пт 09:00–18:00" {
+		t.Fatalf("saved support settings = %#v", repository.settings)
 	}
 }
 

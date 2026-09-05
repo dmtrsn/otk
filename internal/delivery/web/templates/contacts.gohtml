@@ -11,27 +11,46 @@
 <section class="section">
   <div class="container">
     <div class="contact-summary">
-      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg></span><small>Горячая линия</small><a href="tel:+79297076138">8 929 707-61-38</a></div>
-      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#mail"></use></svg></span><small>Электронная почта</small><a href="mailto:info@s-otk.ru">info@s-otk.ru</a></div>
-      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#clock"></use></svg></span><small>Поддержка</small><strong>Ежедневно 08:00–20:00</strong></div>
+      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg></span><small>Горячая линия</small><a href="tel:{{.Contacts.PhoneDial}}">{{.Contacts.SupportPhone}}</a></div>
+      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#mail"></use></svg></span><small>Электронная почта</small><a href="mailto:{{.Contacts.SupportEmail}}">{{.Contacts.SupportEmail}}</a></div>
+      <div><span class="contact-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#clock"></use></svg></span><small>Поддержка</small><strong>{{.Contacts.SupportText}}</strong></div>
     </div>
 
     <div class="section-heading office-heading"><div><span class="eyebrow">Пункты обслуживания</span><h2>Офисы ОТК</h2></div></div>
     <div class="offices-layout">
       <div class="office-list">
         {{range .Offices}}
-        <article class="office-card">
+        <article class="office-card{{if .Selected}} office-card-selected{{end}}">
           <span class="tag">{{.City}}</span>
           <h3>{{.Name}}</h3>
           <p><svg aria-hidden="true"><use href="/static/img/icons.svg#pin"></use></svg>{{.Address}}</p>
-          <p><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg><a href="tel:{{.Phone}}">{{.Phone}}</a></p>
-          <p><svg aria-hidden="true"><use href="/static/img/icons.svg#clock"></use></svg>{{.WorkingTime}}</p>
-          <a class="text-link" href="https://yandex.ru/maps/?text={{.Address}}" target="_blank" rel="noopener">Показать на карте <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+          {{if .Phone}}{{if .PhoneDial}}<p><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg><a href="tel:{{.PhoneDial}}">{{.Phone}}</a></p>{{else}}<p><svg aria-hidden="true"><use href="/static/img/icons.svg#phone"></use></svg>{{.Phone}}</p>{{end}}{{end}}
+          {{if .Email}}<p><svg aria-hidden="true"><use href="/static/img/icons.svg#mail"></use></svg><a href="mailto:{{.Email}}">{{.Email}}</a></p>{{end}}
+          {{if .WorkingTime}}<p><svg aria-hidden="true"><use href="/static/img/icons.svg#clock"></use></svg>{{.WorkingTime}}</p>{{end}}
+          {{if .MapURL}}
+          <div class="office-map-actions">
+            <a class="text-link" href="{{.SelectURL}}" aria-label="Показать офис {{.Name}} на карте ниже">{{if .Selected}}Показан на карте{{else}}Показать на карте{{end}} <svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg></a>
+            <a class="text-link office-map-external" href="{{.MapURL}}" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>
+          </div>
+          {{else}}
+          <small class="office-map-missing">Карта недоступна: для офиса не указаны корректные координаты.</small>
+          {{end}}
         </article>
         {{end}}
       </div>
-      <div class="map-frame">
-        <iframe src="https://yandex.ru/map-widget/v1/?ll=50.100193%2C53.195878&z=11&mode=search&text=%D0%9E%D0%A2%D0%9A%20%D0%A1%D0%B0%D0%BC%D0%B0%D1%80%D0%B0" title="Офисы ОТК на карте" loading="lazy"></iframe>
+      <div class="map-panel" id="offices-map">
+        {{if .HasSelectedOffice}}
+        <div class="map-heading">
+          <div><small>Выбранный офис</small><strong>{{.SelectedOffice.Name}}</strong><span>{{.SelectedOffice.City}}, {{.SelectedOffice.Address}}</span></div>
+          <span class="map-coordinate">Координаты: {{.SelectedOffice.Coordinate}}</span>
+        </div>
+        <div class="map-frame">
+          <iframe src="{{.SelectedOffice.EmbedURL}}" title="{{.SelectedOffice.Name}} на карте" loading="lazy"></iframe>
+        </div>
+        <a class="button button-outline button-small map-open-button" href="{{.SelectedOffice.MapURL}}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть выбранный офис в Яндекс Картах</a>
+        {{else}}
+        <div class="map-empty"><svg aria-hidden="true"><use href="/static/img/icons.svg#pin"></use></svg><strong>Карта пока недоступна</strong><span>Добавьте фактические координаты офиса в панели управления.</span></div>
+        {{end}}
       </div>
     </div>
   </div>

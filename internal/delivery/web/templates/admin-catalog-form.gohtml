@@ -40,14 +40,15 @@
           </div>
           <label>Адрес<input name="address" value="{{.EditOffice.Address}}" required>{{template "form-error" (index .Errors "address")}}</label>
           <div class="form-row">
-            <label>Телефон<input name="phone" value="{{.EditOffice.Phone}}" maxlength="80"></label>
+            <label>Телефон<input type="tel" name="phone" value="{{.EditOffice.Phone}}" maxlength="80" autocomplete="tel">{{template "form-error" (index .Errors "phone")}}</label>
             <label>Электронная почта<input type="email" name="email" value="{{.EditOffice.Email}}" maxlength="254">{{template "form-error" (index .Errors "email")}}</label>
           </div>
-          <label>Режим работы<textarea name="working_time" rows="4">{{.EditOffice.WorkingTime}}</textarea></label>
+          <label>Режим работы<textarea name="working_time" rows="4" maxlength="1000">{{.EditOffice.WorkingTime}}</textarea>{{template "form-error" (index .Errors "working_time")}}</label>
           <div class="form-row">
-            <label>Широта<input name="latitude" value="{{.EditOffice.Latitude}}" inputmode="decimal" required>{{template "form-error" (index .Errors "latitude")}}</label>
-            <label>Долгота<input name="longitude" value="{{.EditOffice.Longitude}}" inputmode="decimal" required>{{template "form-error" (index .Errors "longitude")}}</label>
+            <label>Широта<input type="number" name="latitude" value="{{.OfficeLatitude}}" min="-90" max="90" step="any" inputmode="decimal" required>{{template "form-error" (index .Errors "latitude")}}</label>
+            <label>Долгота<input type="number" name="longitude" value="{{.OfficeLongitude}}" min="-180" max="180" step="any" inputmode="decimal" required>{{template "form-error" (index .Errors "longitude")}}</label>
           </div>
+          <p class="data-note"><svg aria-hidden="true"><use href="/static/img/icons.svg#info"></use></svg>Координаты определяют точку, которая будет показана на публичной карте. Проверьте, что она соответствует указанному адресу.</p>
         {{else if eq .CatalogMode "cards"}}
           <h2>Вид транспортной карты</h2>
           <div class="form-row">

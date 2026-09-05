@@ -2,7 +2,10 @@ package web
 
 import (
 	"errors"
+	"fmt"
+	"math"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -199,7 +202,10 @@ func (s *Server) renderContacts(
 		return
 	}
 	data := s.baseData(r, "Контакты — ОТК", page.Lead, "contacts")
-	data.Page, data.Offices = page, offices
+	data.Page = page
+	data.Offices, data.SelectedOffice, data.HasSelectedOffice = officeViews(
+		offices, r.URL.Query().Get("office"),
+	)
 	if form != nil {
 		data.Form = form
 	}
@@ -209,6 +215,48 @@ func (s *Server) renderContacts(
 	if err := s.render.Render(w, status, "contacts", data); err != nil {
 		s.renderError(w, r, err)
 	}
+}
+
+func officeViews(offices []domain.Office, selectedID string) ([]OfficeView, OfficeView, bool) {
+	views := make([]OfficeView, 0, len(offices))
+	selectedIndex := -1
+	for _, office := range offices {
+		view := OfficeView{Office: office}
+		if dial, ok := service.PhoneDial(office.Phone); ok {
+			view.PhoneDial = dial
+		}
+		if validOfficeCoordinates(office) {
+			point := fmt.Sprintf("%.6f,%.6f", office.Longitude, office.Latitude)
+			view.Coordinate = fmt.Sprintf("%.6f, %.6f", office.Latitude, office.Longitude)
+			view.SelectURL = "/contacts?" + url.Values{"office": {office.ID}}.Encode() + "#offices-map"
+			parameters := url.Values{
+				"ll":               {point},
+				"mode":             {"whatshere"},
+				"whatshere[point]": {point},
+				"whatshere[zoom]":  {"16"},
+				"z":                {"16"},
+			}
+			view.MapURL = "https://yandex.ru/maps/?" + parameters.Encode()
+			view.EmbedURL = "https://yandex.ru/map-widget/v1/?" + parameters.Encode()
+			if selectedIndex < 0 || office.ID == selectedID {
+				selectedIndex = len(views)
+			}
+		}
+		views = append(views, view)
+	}
+	if selectedIndex < 0 {
+		return views, OfficeView{}, false
+	}
+	views[selectedIndex].Selected = true
+	return views, views[selectedIndex], true
+}
+
+func validOfficeCoordinates(office domain.Office) bool {
+	return !math.IsNaN(office.Latitude) && !math.IsInf(office.Latitude, 0) &&
+		!math.IsNaN(office.Longitude) && !math.IsInf(office.Longitude, 0) &&
+		office.Latitude >= -90 && office.Latitude <= 90 &&
+		office.Longitude >= -180 && office.Longitude <= 180 &&
+		(office.Latitude != 0 || office.Longitude != 0)
 }
 
 func (s *Server) fiscalization(w http.ResponseWriter, r *http.Request) {
