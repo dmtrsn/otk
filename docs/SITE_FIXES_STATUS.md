@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map.
-- Current phase: complete; do not begin another phase without explicit authorization.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content.
+- Current phase: Phase 7 complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -22,6 +22,7 @@
 - Phase 5 commit: `feat: add site branding settings`.
 - Phase 5 regression fix: `fix: repair site settings page`.
 - Phase 6 commit: `feat: make contacts and office map configurable`.
+- Phase 7 commit: `feat: make footer content configurable`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -49,12 +50,16 @@
   - The Contacts page now includes optional office email and normalized phone links. Every office with valid stored coordinates has a server-rendered selector, exact displayed coordinates, and a direct Yandex Maps link based on its own database values.
   - The embedded Yandex map follows the selected office through `GET /contacts?office=<id>` and falls back to the first valid configured office. The implementation works without JavaScript, keeps the current responsive iframe layout, and shows an actionable empty state for legacy invalid/missing coordinates.
   - The fixed Samara coordinates and generic `ОТК Самара` search were removed. No office coordinate or address is hard-coded in the public template.
+  - Administrators can now edit the footer's legal company name, short organization description, and primary address in the same focused site-settings form. The values are bounded plain text, normalized and validated in `service.SiteSettings`, stored in the existing singleton, and included in its established audit event.
+  - Footer phone and email now render from the existing Phase 6 global support contacts, including the validated normalized `tel:` target. No parallel footer contact fields or settings system was created.
+  - `Server.baseData` resolves validated `SiteFooter` values alongside branding and contacts, preserving code-owned defaults when the singleton is missing, unavailable, or contains invalid out-of-band footer data. The configured Phase 5 logo remains the footer logo.
+  - Existing footer links remain their current route-driven implementation; no unrestricted HTML content field was introduced.
 
-## Site-settings architecture (Phase 5 foundation, Phase 6 extension)
+## Site-settings architecture (Phases 5–7)
 
-- `domain.SiteSettings` remains the explicit persisted editorial model. Phase 6 additively extends it with typed `SupportPhone`, `SupportEmail`, and `SupportText` fields; it does not add an untyped key/value system or a second settings path.
+- `domain.SiteSettings` remains the explicit persisted editorial model. Phase 6 additively extends it with typed `SupportPhone`, `SupportEmail`, and `SupportText` fields; Phase 7 adds `FooterCompanyName`, `FooterDescription`, and `FooterAddress`. It does not add an untyped key/value system or a second settings path.
 - `ports.SiteSettingsRepository` exposes one load and one save operation. PostgreSQL implements it with the singleton row `site_settings.id = 1`; the web layer never queries settings storage directly.
-- `service.SiteSettings` owns admin authorization, whitespace normalization, logo/contact validation, safe defaults, render-ready branding/contact metadata, persistence, and audit writes. `Server.baseData` asks it once for both `SiteBranding` and `SiteContacts`, so shared templates and the later footer phase can consume one authoritative phone/email source.
+- `service.SiteSettings` owns admin authorization, whitespace normalization, logo/contact/footer validation, safe defaults, render-ready branding/contact/footer metadata, persistence, and audit writes. `Server.baseData` asks it once for `SiteBranding`, `SiteContacts`, and `SiteFooter`, so shared templates use one authoritative phone/email source.
 - Infrastructure configuration remains environment-backed. The new database row is intentionally limited to global editorial settings and is not a generic CMS key/value framework.
 
 ## Phase 6 map provider decision
@@ -137,6 +142,12 @@
 - Added service coverage for support normalization, validation, safe public fallback, audit metadata, dynamic feedback recipient selection, and office phone/coordinate validation (including NaN, infinity, and the missing `0,0` point).
 - Added database coverage for the additive migration and expanded singleton row scanner. Added handler/template coverage for configured public contacts, normalized `tel:`/`mailto:` links, per-office coordinate URLs, selected-office behavior, removal of the legacy search/coordinates, and the restricted map CSP.
 
+## Checks for Phase 7
+
+- `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web` — passed outside the sandbox with the approved Snap Go toolchain.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+- Added service coverage for footer normalization, bounds validation, audit metadata, safe defaults, and invalid persisted footer fallback. Added database migration/scanner coverage and handler/template coverage for field-error recovery, persistence, configured company/address/copyright rendering, and global support phone/email reuse.
+
 ## Phase migrations
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
@@ -144,6 +155,7 @@
 - `007_site_settings.sql` creates a singleton `site_settings` table with an empty logo default, a bounded logo URL column, nullable updater reference, and timestamp. The seeded `id = 1` row makes existing installations deterministic while the service still handles an absent row safely.
 - `009_site_branding_logo.sql` repairs upgrades from installations whose migration journal already contains a different historical `007_site_settings.sql`. It creates the table if absent, uses `ADD COLUMN IF NOT EXISTS` for the Phase 5 branding columns, and idempotently ensures the singleton row without removing older site-setting columns or data.
 - `010_contact_support_settings.sql` additively supplies `support_phone`, `support_email`, and `support_text` on the same singleton. Existing blank/null legacy values receive the prior public defaults, existing non-empty values are preserved, and no applied migration is rewritten.
+- `011_footer_content_settings.sql` additively supplies non-null `footer_company_name`, `footer_description`, and `footer_address` on the same singleton. Existing blank/null legacy values receive the prior public footer values, existing non-empty values are preserved, and no applied migration is rewritten.
 
 ## Known existing partial implementations
 
@@ -152,7 +164,7 @@
 - Offices remain CMS-editable through the established catalog. The public map and map links now consume those actual records and their validated coordinates; there is no parallel office or map-marker store.
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
 - Card products retain their editable accent and now persist an optional validated image reference.
-- Logo/favicon and support phone/email/information now use the global site-settings singleton. Footer company/about/address/copyright editing remains for a later explicitly authorized phase; when that phase replaces the footer's current legacy contact markup, it must bind to the existing global `SiteContacts` phone/email fields rather than introduce independent footer contact settings.
+- Logo/favicon, support phone/email/information, and footer company/about/address/copyright now use the global site-settings singleton. Footer phone/email bind to global `SiteContacts`; there are no independent footer contact settings.
 - Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog. Users now supports access enable/disable and safe soft deletion as distinct operations.
 
 ## Important architecture notes

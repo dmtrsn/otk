@@ -33,6 +33,9 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 		`src="/uploads/brand.svg"`, `data-logo-preview`, `href="/admin/files"`,
 		`name="support_phone" value="8 929 707-61-38"`,
 		`name="support_email" value="info@s-otk.ru"`, `Ежедневно 08:00–20:00`,
+		`name="footer_company_name" value="ООО «Объединённая транспортная карта»"`,
+		`Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.`,
+		`Самара, ул. Крупской, д. 1`,
 	} {
 		if !strings.Contains(response.Body.String(), expected) {
 			t.Errorf("GET body does not contain %q", expected)
@@ -173,6 +176,47 @@ func TestSiteSettingsAdminSavesAndRerendersSupportFieldErrors(t *testing.T) {
 		repository.settings.SupportEmail != "help@example.test" ||
 		repository.settings.SupportText != "Пн–Пт 09:00–18:00" {
 		t.Fatalf("saved support settings = %#v", repository.settings)
+	}
+}
+
+func TestSiteSettingsAdminSavesFooterContentAndRerendersFieldErrors(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	admin := siteSettingsWebAdmin()
+	invalid := url.Values{
+		"_csrf": {"token"}, "footer_company_name": {strings.Repeat("x", 301)},
+		"footer_description": {strings.Repeat("x", 601)}, "footer_address": {strings.Repeat("x", 501)},
+	}
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", invalid, admin)
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnprocessableEntity || repository.saveCalls != 0 {
+		t.Fatalf("invalid footer POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	for _, expected := range []string{
+		`name="footer_company_name" value="` + strings.Repeat("x", 301) + `"`,
+		"Введите юридическое наименование до 300 символов",
+		"Введите описание компании до 600 символов", "Введите адрес до 500 символов",
+	} {
+		if !strings.Contains(response.Body.String(), expected) {
+			t.Errorf("invalid footer response does not contain %q", expected)
+		}
+	}
+
+	valid := url.Values{
+		"_csrf": {"token"}, "footer_company_name": {" ООО «Тестовый оператор» "},
+		"footer_description": {" Оплата проезда для пассажиров "},
+		"footer_address":     {" Самара, ул. Тестовая, д. 1 "},
+	}
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", valid, admin)
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.saveCalls != 1 {
+		t.Fatalf("valid footer POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	if repository.settings.FooterCompanyName != "ООО «Тестовый оператор»" ||
+		repository.settings.FooterDescription != "Оплата проезда для пассажиров" ||
+		repository.settings.FooterAddress != "Самара, ул. Тестовая, д. 1" {
+		t.Fatalf("saved footer settings = %#v", repository.settings)
 	}
 }
 

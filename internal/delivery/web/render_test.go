@@ -64,6 +64,7 @@ func TestTemplatesExecute(t *testing.T) {
 		Year: now.Year(), CSRF: "token", User: &user,
 		Form: map[string]string{}, Errors: map[string]string{},
 		Branding: service.DefaultSiteBranding(),
+		Footer:   service.DefaultSiteFooter(),
 		Page:     page, EditPage: page, EditNews: news,
 		Home: domain.HomeContent{
 			Page: page, News: []domain.NewsItem{news},
@@ -205,6 +206,45 @@ func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
 				t.Errorf("logo render count = %d, want header and footer", count)
 			}
 		})
+	}
+}
+
+func TestSharedLayoutRendersConfiguredFooterAndGlobalContacts(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	data := ViewData{
+		Title: "ОТК", Year: 2026, Status: 200, Message: "Содержимое",
+		Branding: service.DefaultSiteBranding(),
+		Contacts: domain.SiteContacts{
+			SupportPhone: "+7 (846) 111-22-33", PhoneDial: "+78461112233",
+			SupportEmail: "help@example.test",
+		},
+		Footer: domain.SiteFooter{
+			CompanyName: "ООО «Тестовый оператор»", Description: "Оплата проезда для пассажиров.",
+			Address: "Самара, ул. Тестовая, д. 1",
+		},
+		Form: map[string]string{}, Errors: map[string]string{},
+	}
+	if err := renderer.Render(response, 200, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		"Оплата проезда для пассажиров.", "© 2026 ООО «Тестовый оператор»", "Самара, ул. Тестовая, д. 1",
+		`href="tel:&#43;78461112233">&#43;7 (846) 111-22-33`, `href="mailto:help@example.test">help@example.test`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("footer output does not contain %q", expected)
+		}
+	}
+	for _, forbidden := range []string{`href="tel:+79297076138"`, `href="mailto:info@s-otk.ru"`} {
+		if strings.Contains(body, forbidden) {
+			t.Errorf("footer output contains hard-coded contact %q", forbidden)
+		}
 	}
 }
 

@@ -53,6 +53,7 @@ type ViewData struct {
 	Errors      map[string]string
 	Branding    domain.SiteBranding
 	Contacts    domain.SiteContacts
+	Footer      domain.SiteFooter
 
 	Page                   domain.Page
 	Home                   domain.HomeContent

@@ -22,6 +22,9 @@ func (s *Server) adminSiteSettingsSave(w http.ResponseWriter, r *http.Request) {
 	submitted, err := s.settings.Save(r.Context(), actor, domain.SiteSettings{
 		LogoURL: r.FormValue("logo_url"), SupportPhone: r.FormValue("support_phone"),
 		SupportEmail: r.FormValue("support_email"), SupportText: r.FormValue("support_text"),
+		FooterCompanyName: r.FormValue("footer_company_name"),
+		FooterDescription: r.FormValue("footer_description"),
+		FooterAddress:     r.FormValue("footer_address"),
 	}, clientIP(r))
 	if err != nil {
 		var validation domain.ValidationErrors

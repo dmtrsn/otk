@@ -62,6 +62,25 @@
           {{template "form-error" (index .Errors "support_text")}}
         </label>
       </section>
+
+      <section class="admin-panel editor-panel">
+        <div>
+          <h2>Содержание подвала</h2>
+          <p class="site-settings-note">Эти значения используются только в подвале сайта. Телефон и электронная почта там берутся из общих контактов поддержки выше.</p>
+        </div>
+        <label for="footer-company-name">Юридическое наименование для копирайта
+          <input id="footer-company-name" name="footer_company_name" value="{{.EditSiteSettings.FooterCompanyName}}" maxlength="300" required>
+          {{template "form-error" (index .Errors "footer_company_name")}}
+        </label>
+        <label for="footer-description">Краткое описание компании
+          <textarea id="footer-description" name="footer_description" rows="3" maxlength="600" required>{{.EditSiteSettings.FooterDescription}}</textarea>
+          {{template "form-error" (index .Errors "footer_description")}}
+        </label>
+        <label for="footer-address">Основной адрес для подвала
+          <textarea id="footer-address" name="footer_address" rows="2" maxlength="500" autocomplete="street-address" required>{{.EditSiteSettings.FooterAddress}}</textarea>
+          {{template "form-error" (index .Errors "footer_address")}}
+        </label>
+      </section>
     </div>
 
     <aside class="editor-aside">

@@ -19,8 +19,10 @@ func TestSiteSettingsUsesDefaultsWhenConfigurationIsMissing(t *testing.T) {
 		t.Fatalf("Settings() error = %v", err)
 	}
 	if adminValues.LogoURL != "" || adminValues.SupportPhone != DefaultSupportPhone ||
-		adminValues.SupportEmail != DefaultSupportEmail || adminValues.SupportText != DefaultSupportText {
-		t.Fatalf("Settings() = %#v, want empty logo and contact defaults", adminValues)
+		adminValues.SupportEmail != DefaultSupportEmail || adminValues.SupportText != DefaultSupportText ||
+		adminValues.FooterCompanyName != DefaultFooterCompanyName ||
+		adminValues.FooterDescription != DefaultFooterDescription || adminValues.FooterAddress != DefaultFooterAddress {
+		t.Fatalf("Settings() = %#v, want empty logo and site-content defaults", adminValues)
 	}
 
 	branding, err := settings.Branding(context.Background())
@@ -65,7 +67,7 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	if saved.LogoURL != "/uploads/2026/09/logo.PNG?version=2" || repository.saveCalls != 1 {
 		t.Fatalf("saved settings = %#v, calls = %d", saved, repository.saveCalls)
 	}
-	branding, contacts, err := settings.Public(context.Background())
+	branding, contacts, footer, err := settings.Public(context.Background())
 	if err != nil {
 		t.Fatalf("Public() error = %v", err)
 	}
@@ -75,6 +77,9 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	if contacts.SupportPhone != "+7 (846) 207-31-68" || contacts.PhoneDial != "+78462073168" ||
 		contacts.SupportEmail != "help@example.test" || contacts.SupportText != "Пн–Пт 09:00–18:00" {
 		t.Fatalf("configured contacts = %#v", contacts)
+	}
+	if footer != DefaultSiteFooter() {
+		t.Fatalf("default footer = %#v", footer)
 	}
 	if len(audit.entries) != 1 || audit.entries[0].Entity != "site_settings" ||
 		audit.entries[0].Metadata["logo"] != "configured" ||
@@ -108,16 +113,68 @@ func TestSiteSettingsPublicFallsBackFromInvalidPersistedContacts(t *testing.T) {
 	}}
 	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
 
-	branding, contacts, err := settings.Public(context.Background())
+	branding, contacts, footer, err := settings.Public(context.Background())
 	if err == nil {
 		t.Fatal("Public() error = nil, want persisted contact validation error")
 	}
-	if branding.LogoURL != "/uploads/logo.svg" || contacts != DefaultSiteContacts() {
-		t.Fatalf("Public() = %#v, %#v, want valid branding and contact defaults", branding, contacts)
+	if branding.LogoURL != "/uploads/logo.svg" || contacts != DefaultSiteContacts() || footer != DefaultSiteFooter() {
+		t.Fatalf("Public() = %#v, %#v, %#v, want valid branding and default public content", branding, contacts, footer)
 	}
 	branding, err = settings.Branding(context.Background())
 	if err != nil || branding.LogoURL != "/uploads/logo.svg" {
 		t.Fatalf("Branding() = %#v, %v, want contact-independent branding", branding, err)
+	}
+}
+
+func TestSiteSettingsSavesFooterContentAndFallsBackFromInvalidPersistedValues(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	audit := &siteSettingsAuditFake{}
+	settings := newSiteSettingsForTest(repository, audit)
+
+	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
+		FooterCompanyName: "  ООО «Тестовый оператор»  ",
+		FooterDescription: "  Оплата проезда для пассажиров.  ",
+		FooterAddress:     "  Самара, ул. Тестовая, д. 1  ",
+	}, "198.51.100.9")
+	if err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+	if saved.FooterCompanyName != "ООО «Тестовый оператор»" ||
+		saved.FooterDescription != "Оплата проезда для пассажиров." ||
+		saved.FooterAddress != "Самара, ул. Тестовая, д. 1" {
+		t.Fatalf("saved footer = %#v", saved)
+	}
+	_, _, footer, err := settings.Public(context.Background())
+	if err != nil || footer.CompanyName != saved.FooterCompanyName || footer.Address != saved.FooterAddress {
+		t.Fatalf("Public() footer = %#v, %v", footer, err)
+	}
+	if audit.entries[0].Metadata["footer_content"] != "updated" {
+		t.Fatalf("audit metadata = %#v", audit.entries[0].Metadata)
+	}
+
+	repository.settings.FooterDescription = strings.Repeat("x", 601)
+	_, contacts, footer, err := settings.Public(context.Background())
+	if err == nil || contacts != DefaultSiteContacts() || footer != DefaultSiteFooter() {
+		t.Fatalf("invalid persisted footer Public() = %#v, %#v, %v", contacts, footer, err)
+	}
+}
+
+func TestSiteSettingsRejectsOversizedFooterContent(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+
+	_, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
+		FooterCompanyName: strings.Repeat("x", 301),
+		FooterDescription: strings.Repeat("x", 601),
+		FooterAddress:     strings.Repeat("x", 501),
+	}, "")
+	for _, field := range []string{"footer_company_name", "footer_description", "footer_address"} {
+		if !catalogValidationContains(err, field) {
+			t.Errorf("Save() error = %v, want %s validation", err, field)
+		}
+	}
+	if repository.saveCalls != 0 {
+		t.Fatalf("invalid footer settings reached repository %d times", repository.saveCalls)
 	}
 }
 

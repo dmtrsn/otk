@@ -316,12 +316,15 @@ type Upload struct {
 // that apply to the whole site. Infrastructure configuration remains outside
 // this model.
 type SiteSettings struct {
-	LogoURL      string
-	SupportPhone string
-	SupportEmail string
-	SupportText  string
-	UpdatedBy    string
-	UpdatedAt    time.Time
+	LogoURL           string
+	SupportPhone      string
+	SupportEmail      string
+	SupportText       string
+	FooterCompanyName string
+	FooterDescription string
+	FooterAddress     string
+	UpdatedBy         string
+	UpdatedAt         time.Time
 }
 
 // SiteBranding contains only validated, render-ready branding values. LogoURL
@@ -340,6 +343,14 @@ type SiteContacts struct {
 	PhoneDial    string
 	SupportEmail string
 	SupportText  string
+}
+
+// SiteFooter contains validated, render-ready organization information for
+// the shared footer. Phone and email intentionally remain SiteContacts values.
+type SiteFooter struct {
+	CompanyName string
+	Description string
+	Address     string
 }
 
 type NewsPage struct {

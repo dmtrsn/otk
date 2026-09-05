@@ -67,7 +67,7 @@
         <img class="brand-mark{{if .Branding.LogoConfigured}} brand-mark-configured{{end}}" src="{{.Branding.LogoURL}}" alt="" aria-hidden="true" data-fallback-src="/static/img/logo.svg">
         <span><strong>ОТК</strong><small>Объединённая транспортная карта</small></span>
       </a>
-      <p class="footer-about">Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.</p>
+      <p class="footer-about">{{.Footer.Description}}</p>
     </div>
     <div>
       <h2>Пассажирам</h2>
@@ -89,13 +89,13 @@
     </div>
     <div class="footer-contacts">
       <h2>Связаться с нами</h2>
-      <a href="tel:+79297076138">8 929 707-61-38</a>
-      <a href="mailto:info@s-otk.ru">info@s-otk.ru</a>
-      <span>Самара, ул. Крупской, д. 1</span>
+      <a href="tel:{{.Contacts.PhoneDial}}">{{.Contacts.SupportPhone}}</a>
+      <a href="mailto:{{.Contacts.SupportEmail}}">{{.Contacts.SupportEmail}}</a>
+      <span>{{.Footer.Address}}</span>
     </div>
   </div>
   <div class="container footer-bottom">
-    <span>© {{.Year}} ООО «Объединённая транспортная карта»</span>
+    <span>© {{.Year}} {{.Footer.CompanyName}}</span>
     <a href="/privacy">Политика обработки персональных данных</a>
   </div>
 </footer>

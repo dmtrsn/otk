@@ -14,11 +14,14 @@ import (
 )
 
 const (
-	DefaultSiteLogoURL    = "/static/img/logo.svg"
-	DefaultSiteFaviconURL = "/static/img/favicon.svg"
-	DefaultSupportPhone   = "8 929 707-61-38"
-	DefaultSupportEmail   = "info@s-otk.ru"
-	DefaultSupportText    = "Ежедневно 08:00–20:00"
+	DefaultSiteLogoURL       = "/static/img/logo.svg"
+	DefaultSiteFaviconURL    = "/static/img/favicon.svg"
+	DefaultSupportPhone      = "8 929 707-61-38"
+	DefaultSupportEmail      = "info@s-otk.ru"
+	DefaultSupportText       = "Ежедневно 08:00–20:00"
+	DefaultFooterCompanyName = "ООО «Объединённая транспортная карта»"
+	DefaultFooterDescription = "Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области."
+	DefaultFooterAddress     = "Самара, ул. Крупской, д. 1"
 )
 
 type SiteSettings struct {
@@ -48,7 +51,7 @@ func (s *SiteSettings) Settings(
 	if errors.Is(err, domain.ErrNotFound) {
 		return defaultSiteSettings(), nil
 	}
-	settings = withDefaultContacts(settings)
+	settings = withDefaultSiteContent(settings)
 	return settings, err
 }
 
@@ -74,15 +77,15 @@ func (s *SiteSettings) Branding(ctx context.Context) (domain.SiteBranding, error
 // Invalid or unavailable persisted data falls back to code-owned values.
 func (s *SiteSettings) Public(
 	ctx context.Context,
-) (domain.SiteBranding, domain.SiteContacts, error) {
+) (domain.SiteBranding, domain.SiteContacts, domain.SiteFooter, error) {
 	settings, err := s.repository.SiteSettings(ctx)
 	if errors.Is(err, domain.ErrNotFound) {
-		return DefaultSiteBranding(), DefaultSiteContacts(), nil
+		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), nil
 	}
 	if err != nil {
-		return DefaultSiteBranding(), DefaultSiteContacts(), err
+		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), err
 	}
-	settings = withDefaultContacts(settings)
+	settings = withDefaultSiteContent(settings)
 	branding, validation := siteBranding(settings.LogoURL)
 	if len(validation) != 0 {
 		branding = DefaultSiteBranding()
@@ -92,16 +95,21 @@ func (s *SiteSettings) Public(
 	if len(contactValidation) != 0 {
 		contacts = DefaultSiteContacts()
 	}
-	if len(validation) != 0 {
-		return branding, contacts, validation
+	footer, footerValidation := siteFooter(settings)
+	validation = append(validation, footerValidation...)
+	if len(footerValidation) != 0 {
+		footer = DefaultSiteFooter()
 	}
-	return branding, contacts, nil
+	if len(validation) != 0 {
+		return branding, contacts, footer, validation
+	}
+	return branding, contacts, footer, nil
 }
 
 // SupportRecipient supplies the configured support mailbox to the feedback
 // service while retaining a safe address during settings lookup failures.
 func (s *SiteSettings) SupportRecipient(ctx context.Context) string {
-	_, contacts, _ := s.Public(ctx)
+	_, contacts, _, _ := s.Public(ctx)
 	return contacts.SupportEmail
 }
 
@@ -118,10 +126,15 @@ func (s *SiteSettings) Save(
 	settings.SupportPhone = strings.TrimSpace(settings.SupportPhone)
 	settings.SupportEmail = strings.ToLower(strings.TrimSpace(settings.SupportEmail))
 	settings.SupportText = strings.TrimSpace(settings.SupportText)
-	settings = withDefaultContacts(settings)
+	settings.FooterCompanyName = strings.TrimSpace(settings.FooterCompanyName)
+	settings.FooterDescription = strings.TrimSpace(settings.FooterDescription)
+	settings.FooterAddress = strings.TrimSpace(settings.FooterAddress)
+	settings = withDefaultSiteContent(settings)
 	_, brandingValidation := siteBranding(settings.LogoURL)
 	_, contactValidation := siteContacts(settings)
+	_, footerValidation := siteFooter(settings)
 	validation := append(brandingValidation, contactValidation...)
+	validation = append(validation, footerValidation...)
 	if len(validation) > 0 {
 		return settings, validation
 	}
@@ -136,7 +149,7 @@ func (s *SiteSettings) Save(
 	}
 	_ = s.audit.AppendAudit(ctx, domain.AuditEntry{
 		ActorID: actor.ID, Action: "update", Entity: "site_settings", EntityID: "singleton",
-		Metadata: map[string]string{"logo": logoState, "support_contacts": "updated"},
+		Metadata: map[string]string{"logo": logoState, "support_contacts": "updated", "footer_content": "updated"},
 		IP:       ip, CreatedAt: s.clock.Now(),
 	})
 	return saved, nil
@@ -158,15 +171,26 @@ func DefaultSiteContacts() domain.SiteContacts {
 	}
 }
 
-func defaultSiteSettings() domain.SiteSettings {
-	return domain.SiteSettings{
-		SupportPhone: DefaultSupportPhone,
-		SupportEmail: DefaultSupportEmail,
-		SupportText:  DefaultSupportText,
+func DefaultSiteFooter() domain.SiteFooter {
+	return domain.SiteFooter{
+		CompanyName: DefaultFooterCompanyName,
+		Description: DefaultFooterDescription,
+		Address:     DefaultFooterAddress,
 	}
 }
 
-func withDefaultContacts(settings domain.SiteSettings) domain.SiteSettings {
+func defaultSiteSettings() domain.SiteSettings {
+	return domain.SiteSettings{
+		SupportPhone:      DefaultSupportPhone,
+		SupportEmail:      DefaultSupportEmail,
+		SupportText:       DefaultSupportText,
+		FooterCompanyName: DefaultFooterCompanyName,
+		FooterDescription: DefaultFooterDescription,
+		FooterAddress:     DefaultFooterAddress,
+	}
+}
+
+func withDefaultSiteContent(settings domain.SiteSettings) domain.SiteSettings {
 	defaults := defaultSiteSettings()
 	if strings.TrimSpace(settings.SupportPhone) == "" {
 		settings.SupportPhone = defaults.SupportPhone
@@ -176,6 +200,15 @@ func withDefaultContacts(settings domain.SiteSettings) domain.SiteSettings {
 	}
 	if strings.TrimSpace(settings.SupportText) == "" {
 		settings.SupportText = defaults.SupportText
+	}
+	if strings.TrimSpace(settings.FooterCompanyName) == "" {
+		settings.FooterCompanyName = defaults.FooterCompanyName
+	}
+	if strings.TrimSpace(settings.FooterDescription) == "" {
+		settings.FooterDescription = defaults.FooterDescription
+	}
+	if strings.TrimSpace(settings.FooterAddress) == "" {
+		settings.FooterAddress = defaults.FooterAddress
 	}
 	return settings
 }
@@ -205,6 +238,30 @@ func siteContacts(settings domain.SiteSettings) (domain.SiteContacts, domain.Val
 		SupportPhone: phone, PhoneDial: phoneDial(phone),
 		SupportEmail: email, SupportText: text,
 	}, validation
+}
+
+func siteFooter(settings domain.SiteSettings) (domain.SiteFooter, domain.ValidationErrors) {
+	footer := domain.SiteFooter{
+		CompanyName: strings.TrimSpace(settings.FooterCompanyName),
+		Description: strings.TrimSpace(settings.FooterDescription),
+		Address:     strings.TrimSpace(settings.FooterAddress),
+	}
+	var validation domain.ValidationErrors
+	for _, field := range []struct {
+		name    string
+		value   string
+		maximum int
+		message string
+	}{
+		{"footer_company_name", footer.CompanyName, 300, "Введите юридическое наименование до 300 символов"},
+		{"footer_description", footer.Description, 600, "Введите описание компании до 600 символов"},
+		{"footer_address", footer.Address, 500, "Введите адрес до 500 символов"},
+	} {
+		if field.value == "" || len([]rune(field.value)) > field.maximum {
+			validation = append(validation, domain.FieldError{Field: field.name, Message: field.message})
+		}
+	}
+	return footer, validation
 }
 
 func validPhone(value string) bool {
