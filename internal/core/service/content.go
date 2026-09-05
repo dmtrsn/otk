@@ -15,19 +15,24 @@ import (
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type Content struct {
-	repository ports.ContentRepository
-	audit      ports.AuditRepository
-	sanitizer  ports.HTMLSanitizer
-	clock      ports.Clock
+	repository           ports.ContentRepository
+	navigationReferences ports.NavigationPageReferences
+	audit                ports.AuditRepository
+	sanitizer            ports.HTMLSanitizer
+	clock                ports.Clock
 }
 
 func NewContent(
 	repository ports.ContentRepository,
+	navigationReferences ports.NavigationPageReferences,
 	audit ports.AuditRepository,
 	sanitizer ports.HTMLSanitizer,
 	clock ports.Clock,
 ) *Content {
-	return &Content{repository: repository, audit: audit, sanitizer: sanitizer, clock: clock}
+	return &Content{
+		repository: repository, navigationReferences: navigationReferences, audit: audit,
+		sanitizer: sanitizer, clock: clock,
+	}
 }
 
 func (c *Content) Menu(ctx context.Context) ([]domain.Page, error) {
@@ -175,10 +180,6 @@ func (c *Content) SavePage(
 	page.MetaDesc = strings.TrimSpace(page.MetaDesc)
 	page.BodyHTML = c.sanitizer.Sanitize(page.BodyHTML)
 
-	if validation := validatePage(page); len(validation) > 0 {
-		return page, validation
-	}
-
 	action := "create"
 	if page.ID != "" {
 		action = "update"
@@ -186,14 +187,21 @@ func (c *Content) SavePage(
 		if err != nil {
 			return page, err
 		}
+		// These fields temporarily feed the Phase 1 public header. They are no
+		// longer part of Page administration and must survive content edits
+		// unchanged until the public renderer moves to Navigation Items.
+		page.ParentSlug = existing.ParentSlug
+		page.InMenu = existing.InMenu
+		page.MenuOrder = existing.MenuOrder
 		if !actor.Role.IsAdmin() {
 			page.Slug = existing.Slug
-			page.ParentSlug = existing.ParentSlug
-			page.InMenu = existing.InMenu
-			page.MenuOrder = existing.MenuOrder
 		}
 	} else if !actor.Role.IsAdmin() {
 		return page, domain.ErrForbidden
+	}
+
+	if validation := validatePage(page); len(validation) > 0 {
+		return page, validation
 	}
 
 	saved, err := c.repository.SavePage(ctx, page)
@@ -221,6 +229,18 @@ func (c *Content) DeletePage(
 	}
 	if page.Slug == "home" {
 		return fmt.Errorf("%w: главную страницу удалить нельзя", domain.ErrValidation)
+	}
+	if c.navigationReferences != nil {
+		references, referenceErr := c.navigationReferences.NavigationReferenceCount(ctx, page.ID)
+		if referenceErr != nil {
+			return referenceErr
+		}
+		if references > 0 {
+			return domain.ValidationErrors{{
+				Field:   "_form",
+				Message: "Страница используется в разделе «Навигация». Сначала удалите или измените связанные пункты.",
+			}}
+		}
 	}
 	if err := c.repository.DeletePage(ctx, id); err != nil {
 		return err
@@ -303,16 +323,6 @@ func validatePage(page domain.Page) domain.ValidationErrors {
 	if !slugPattern.MatchString(page.Slug) || len(page.Slug) > 120 {
 		validation = append(validation, domain.FieldError{
 			Field: "slug", Message: "Латинские буквы, цифры и дефисы, до 120 символов",
-		})
-	}
-	if page.ParentSlug != "" && !slugPattern.MatchString(page.ParentSlug) {
-		validation = append(validation, domain.FieldError{
-			Field: "parent_slug", Message: "Некорректный адрес родительского раздела",
-		})
-	}
-	if page.ParentSlug == page.Slug {
-		validation = append(validation, domain.FieldError{
-			Field: "parent_slug", Message: "Страница не может быть родителем самой себе",
 		})
 	}
 	if page.Title == "" || len([]rune(page.Title)) > 240 {

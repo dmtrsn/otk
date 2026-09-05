@@ -122,7 +122,7 @@ func TestContentSanitizesCatalogDescriptionsForPublicRendering(t *testing.T) {
 		products: []domain.CardProduct{{Description: `<p onclick="alert(1)">Карта <strong>ОТК</strong><script>alert(1)</script></p>`}},
 		tariffs:  []domain.Tariff{{Description: `Тариф <img src="javascript:alert(1)"><u>безопасный</u>`}},
 	}
-	content := NewContent(repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
+	content := NewContent(repository, nil, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
 
 	products, err := content.CardProducts(context.Background(), "Самара")
 	if err != nil {

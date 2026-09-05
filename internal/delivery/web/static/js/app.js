@@ -29,6 +29,24 @@
     field.addEventListener("change", () => field.form?.requestSubmit());
   });
 
+  document.querySelectorAll("[data-navigation-form]").forEach((form) => {
+    const target = form.querySelector("[data-navigation-target]");
+    const pageFields = form.querySelector("[data-navigation-page-fields]");
+    const urlFields = form.querySelector("[data-navigation-url-fields]");
+    const noneFields = form.querySelector("[data-navigation-none-fields]");
+    const newTab = form.querySelector("[data-navigation-new-tab]");
+    if (!target) return;
+    const syncTargetFields = () => {
+      const type = target.value;
+      if (pageFields) pageFields.hidden = type !== "page";
+      if (urlFields) urlFields.hidden = type !== "custom_url";
+      if (noneFields) noneFields.hidden = type !== "none";
+      if (newTab) newTab.hidden = type === "none";
+    };
+    target.addEventListener("change", syncTargetFields);
+    syncTargetFields();
+  });
+
   document.querySelectorAll("[data-color-pair]").forEach((pair) => {
     const picker = pair.querySelector("[data-color-picker]");
     const hex = pair.querySelector("[data-color-hex]");

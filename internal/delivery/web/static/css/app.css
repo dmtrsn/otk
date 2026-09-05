@@ -3339,6 +3339,28 @@ td small {
   text-align: right;
 }
 
+.table-actions form,
+.navigation-order-actions form {
+  display: inline-flex;
+}
+
+.navigation-child td:first-child {
+  padding-left: 1.5rem;
+}
+
+.navigation-order-actions {
+  white-space: nowrap;
+}
+
+.navigation-order-actions .icon-button {
+  font-weight: 800;
+}
+
+.icon-button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
 .icon-button {
   display: inline-grid;
   width: 34px;

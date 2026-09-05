@@ -363,7 +363,7 @@ func newHolidayThemeWebServer(t *testing.T) (*Server, *holidayThemeWebRepository
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
 		render:  renderer,
 		auth:    &service.Auth{},
-		content: service.NewContent(holidayThemeWebContentRepository{}, audit, nil, nil),
+		content: service.NewContent(holidayThemeWebContentRepository{}, nil, audit, nil, nil),
 		holiday: service.NewHolidayThemes(repository, audit, holidayThemeWebClock{}),
 		limiter: newRateLimiter(),
 	}, repository

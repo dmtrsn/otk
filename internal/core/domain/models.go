@@ -43,11 +43,14 @@ type Session struct {
 }
 
 type Page struct {
-	ID         string
-	Slug       string
-	Title      string
-	Lead       string
-	BodyHTML   string
+	ID       string
+	Slug     string
+	Title    string
+	Lead     string
+	BodyHTML string
+	// ParentSlug, InMenu, and MenuOrder are legacy public-header fields. They
+	// remain persisted during the Phase 1 transition, but Page administration
+	// no longer changes them; NavigationItem owns the future header structure.
 	ParentSlug string
 	InMenu     bool
 	MenuOrder  int
@@ -56,6 +59,34 @@ type Page struct {
 	MetaDesc   string
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
+}
+
+type NavigationTargetType string
+
+const (
+	NavigationTargetPage      NavigationTargetType = "page"
+	NavigationTargetCustomURL NavigationTargetType = "custom_url"
+	NavigationTargetNone      NavigationTargetType = "none"
+)
+
+// NavigationItem is independent from Page content. PageTitle and PageSlug are
+// read-only joined values used for administration and URL resolution; PageID
+// is the persisted reference and the Page slug is never copied into navigation.
+type NavigationItem struct {
+	ID            string
+	Label         string
+	TargetType    NavigationTargetType
+	PageID        string
+	PageTitle     string
+	PageSlug      string
+	PagePublished bool
+	CustomURL     string
+	ParentID      string
+	SortOrder     int
+	Enabled       bool
+	OpenNewTab    bool
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type NewsCategory struct {

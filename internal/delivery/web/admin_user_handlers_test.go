@@ -237,7 +237,7 @@ func newAdminUserWebServer(t *testing.T) (*Server, *adminUserWebRepository, *adm
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
 		render:  renderer,
 		auth:    service.NewAuth(repository, repository, audit, adminUserWebHasher{}, nil, adminUserWebMailer{}, clock, time.Hour),
-		content: service.NewContent(adminUserWebContentRepository{}, audit, nil, clock),
+		content: service.NewContent(adminUserWebContentRepository{}, nil, audit, nil, clock),
 		admin: service.NewAdmin(
 			nil, repository, nil, audit, nil,
 			adminUserWebCards{}, adminUserWebPayments{}, nil, nil, nil, clock,

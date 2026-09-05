@@ -65,6 +65,21 @@ type ContentRepository interface {
 	DeleteTariff(context.Context, string) error
 }
 
+type NavigationRepository interface {
+	ListNavigationItems(context.Context) ([]domain.NavigationItem, error)
+	NavigationItemByID(context.Context, string) (domain.NavigationItem, error)
+	SaveNavigationItem(context.Context, domain.NavigationItem) (domain.NavigationItem, error)
+	DeleteNavigationItem(context.Context, string) error
+	ReorderNavigationItems(context.Context, string, []string) error
+	NavigationPageReferences
+}
+
+// NavigationPageReferences is the narrow cross-domain query used only to
+// prevent deletion of Page content that Navigation Items still reference.
+type NavigationPageReferences interface {
+	NavigationReferenceCount(context.Context, string) (int, error)
+}
+
 type SupportRepository interface {
 	CreateFeedback(context.Context, domain.Feedback) (domain.Feedback, error)
 	ListFeedback(context.Context, domain.FeedbackFilter) ([]domain.Feedback, error)

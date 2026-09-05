@@ -269,7 +269,7 @@ func newPublicComplianceWebServer(t *testing.T) (*Server, *publicComplianceTrans
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
 		render:  renderer,
 		auth:    &service.Auth{},
-		content: service.NewContent(repository, nil, nil, nil),
+		content: service.NewContent(repository, nil, nil, nil, nil),
 		support: service.NewSupport(nil, transport, nil, nil, nil, ""),
 		limiter: newRateLimiter(),
 	}, transport

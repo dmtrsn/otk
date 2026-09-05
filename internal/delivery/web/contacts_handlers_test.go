@@ -40,7 +40,7 @@ func TestContactsRendersConfiguredSupportAndSelectedOfficeMap(t *testing.T) {
 	server := &Server{
 		config: ServerConfig{PublicURL: "https://example.test", CookieName: "session", MaxBodyBytes: 1 << 20},
 		logger: slog.New(slog.NewTextHandler(io.Discard, nil)), render: renderer,
-		auth: &service.Auth{}, content: service.NewContent(contentRepository, audit, nil, clock),
+		auth: &service.Auth{}, content: service.NewContent(contentRepository, nil, audit, nil, clock),
 		settings: service.NewSiteSettings(settingsRepository, audit, clock), limiter: newRateLimiter(),
 	}
 

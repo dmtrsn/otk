@@ -21,6 +21,15 @@ type MenuItem struct {
 	Children []domain.Page
 }
 
+type NavigationAdminItem struct {
+	Item        domain.NavigationItem
+	Children    []NavigationAdminItem
+	CanMoveUp   bool
+	CanMoveDown bool
+	Child       bool
+	CSRF        string
+}
+
 type richTextEditor struct {
 	ID    string
 	Name  string
@@ -78,6 +87,11 @@ type ViewData struct {
 	HolidayThemeActiveName string
 	HolidayTheme           HolidayThemeView
 	EditPage               domain.Page
+	NavigationItems        []NavigationAdminItem
+	NavigationParents      []domain.NavigationItem
+	NavigationPages        []domain.Page
+	EditNavigation         domain.NavigationItem
+	NavigationHasChildren  bool
 	EditNews               domain.NewsItem
 	EditFAQ                domain.FAQ
 	EditDocument           domain.Document
@@ -103,26 +117,28 @@ type Renderer struct {
 
 func NewRenderer() (*Renderer, error) {
 	functions := template.FuncMap{
-		"money":            formatMoney,
-		"rublesInput":      formatRublesInput,
-		"date":             formatDate,
-		"datetime":         formatDateTime,
-		"safeHTML":         func(value string) template.HTML { return template.HTML(value) }, // #nosec G203 -- HTML is sanitized in the application layer.
-		"pageURL":          pageURL,
-		"seq":              sequence,
-		"statusLabel":      paymentStatusLabel,
-		"statusClass":      paymentStatusClass,
-		"roleLabel":        roleLabel,
-		"auditActionLabel": auditActionLabel,
-		"auditEntityLabel": auditEntityLabel,
-		"auditMeta":        auditMeta,
-		"feedbackStatus":   feedbackStatusLabel,
-		"feedbackClass":    feedbackStatusClass,
-		"initials":         initials,
-		"query":            queryURL,
-		"fileSize":         formatFileSize,
-		"accent":           accentClass,
-		"isImage":          isImagePath,
+		"money":                 formatMoney,
+		"rublesInput":           formatRublesInput,
+		"date":                  formatDate,
+		"datetime":              formatDateTime,
+		"safeHTML":              func(value string) template.HTML { return template.HTML(value) }, // #nosec G203 -- HTML is sanitized in the application layer.
+		"pageURL":               pageURL,
+		"navigationTargetLabel": navigationTargetLabel,
+		"navigationDestination": navigationDestination,
+		"seq":                   sequence,
+		"statusLabel":           paymentStatusLabel,
+		"statusClass":           paymentStatusClass,
+		"roleLabel":             roleLabel,
+		"auditActionLabel":      auditActionLabel,
+		"auditEntityLabel":      auditEntityLabel,
+		"auditMeta":             auditMeta,
+		"feedbackStatus":        feedbackStatusLabel,
+		"feedbackClass":         feedbackStatusClass,
+		"initials":              initials,
+		"query":                 queryURL,
+		"fileSize":              formatFileSize,
+		"accent":                accentClass,
+		"isImage":               isImagePath,
 		"richEditor": func(id, name, label, value string) richTextEditor {
 			return richTextEditor{ID: id, Name: name, Label: label, Value: value}
 		},
@@ -132,7 +148,7 @@ func NewRenderer() (*Renderer, error) {
 		"faq", "documents", "contacts", "fiscal", "auth", "account",
 		"admin-dashboard", "admin-page-form", "admin-news-form",
 		"admin-catalog-form", "admin-user-detail", "admin-holiday-themes", "error",
-		"admin-site-settings",
+		"admin-site-settings", "admin-navigation", "admin-navigation-form",
 	}
 	result := &Renderer{
 		templates:        make(map[string]*template.Template, len(pages)),
@@ -240,14 +256,42 @@ func formatDateTime(value time.Time) string {
 }
 
 func pageURL(page domain.Page) string {
-	if page.Slug == "home" {
+	return pagePath(page.Slug)
+}
+
+func pagePath(slug string) string {
+	if slug == "home" {
 		return "/"
 	}
-	switch page.Slug {
-	case "cards", "tariffs", "faq", "documents", "contacts", "fiscalization":
-		return "/" + page.Slug
+	return "/" + slug
+}
+
+func navigationTargetLabel(target domain.NavigationTargetType) string {
+	switch target {
+	case domain.NavigationTargetPage:
+		return "Страница сайта"
+	case domain.NavigationTargetCustomURL:
+		return "Своя ссылка"
+	case domain.NavigationTargetNone:
+		return "Без ссылки"
 	default:
-		return "/" + page.Slug
+		return "Неизвестно"
+	}
+}
+
+func navigationDestination(item domain.NavigationItem) string {
+	switch item.TargetType {
+	case domain.NavigationTargetPage:
+		if item.PageSlug != "" {
+			return pagePath(item.PageSlug)
+		}
+		return "Страница недоступна"
+	case domain.NavigationTargetCustomURL:
+		return item.CustomURL
+	case domain.NavigationTargetNone:
+		return "Группа без ссылки"
+	default:
+		return "—"
 	}
 }
 
@@ -336,6 +380,8 @@ func auditActionLabel(action string) string {
 		return "Изменение"
 	case "delete":
 		return "Удаление"
+	case "reorder":
+		return "Изменение порядка"
 	case "set_active":
 		return "Смена доступа"
 	case "upload":
@@ -377,6 +423,8 @@ func auditEntityLabel(entity string) string {
 		return "обращение"
 	case "site_settings":
 		return "настройки сайта"
+	case "navigation_item":
+		return "пункт навигации"
 	default:
 		return entity
 	}

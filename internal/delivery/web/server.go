@@ -33,19 +33,20 @@ type ServerConfig struct {
 }
 
 type Server struct {
-	config   ServerConfig
-	logger   *slog.Logger
-	render   *Renderer
-	auth     *service.Auth
-	content  *service.Content
-	account  *service.Account
-	support  *service.Support
-	admin    *service.Admin
-	catalog  *service.Catalog
-	holiday  *service.HolidayThemes
-	settings *service.SiteSettings
-	health   ports.HealthRepository
-	limiter  *rateLimiter
+	config     ServerConfig
+	logger     *slog.Logger
+	render     *Renderer
+	auth       *service.Auth
+	content    *service.Content
+	navigation *service.Navigation
+	account    *service.Account
+	support    *service.Support
+	admin      *service.Admin
+	catalog    *service.Catalog
+	holiday    *service.HolidayThemes
+	settings   *service.SiteSettings
+	health     ports.HealthRepository
+	limiter    *rateLimiter
 }
 
 type contextKey string
@@ -61,6 +62,7 @@ func NewServer(
 	logger *slog.Logger,
 	auth *service.Auth,
 	content *service.Content,
+	navigation *service.Navigation,
 	account *service.Account,
 	support *service.Support,
 	admin *service.Admin,
@@ -75,7 +77,7 @@ func NewServer(
 	}
 	return &Server{
 		config: config, logger: logger, render: renderer, auth: auth,
-		content: content, account: account, support: support, admin: admin,
+		content: content, navigation: navigation, account: account, support: support, admin: admin,
 		catalog: catalog, holiday: holiday, settings: settings, health: health, limiter: newRateLimiter(),
 	}, nil
 }
@@ -126,6 +128,12 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/pages/{id}", s.requireEditor(http.HandlerFunc(s.adminPageEdit)))
 	mux.Handle("POST /admin/pages/save", s.requireEditor(http.HandlerFunc(s.adminPageSave)))
 	mux.Handle("POST /admin/pages/{id}/delete", s.requireEditor(http.HandlerFunc(s.adminPageDelete)))
+	mux.Handle("GET /admin/navigation", s.requireAdmin(http.HandlerFunc(s.adminNavigationList)))
+	mux.Handle("GET /admin/navigation/new", s.requireAdmin(http.HandlerFunc(s.adminNavigationNew)))
+	mux.Handle("GET /admin/navigation/{id}", s.requireAdmin(http.HandlerFunc(s.adminNavigationEdit)))
+	mux.Handle("POST /admin/navigation/save", s.requireAdmin(http.HandlerFunc(s.adminNavigationSave)))
+	mux.Handle("POST /admin/navigation/{id}/delete", s.requireAdmin(http.HandlerFunc(s.adminNavigationDelete)))
+	mux.Handle("POST /admin/navigation/{id}/move", s.requireAdmin(http.HandlerFunc(s.adminNavigationMove)))
 	mux.Handle("GET /admin/news", s.requireEditor(http.HandlerFunc(s.adminNewsList)))
 	mux.Handle("GET /admin/news/new", s.requireEditor(http.HandlerFunc(s.adminNewsNew)))
 	mux.Handle("GET /admin/news/{id}", s.requireEditor(http.HandlerFunc(s.adminNewsEdit)))
@@ -572,6 +580,12 @@ func noticeText(code string) string {
 		return "Настройки праздничной темы сохранены."
 	case "site-settings-saved":
 		return "Настройки сайта сохранены."
+	case "navigation-saved":
+		return "Пункт навигации сохранён."
+	case "navigation-deleted":
+		return "Пункт навигации удалён. Связанная страница сохранена."
+	case "navigation-moved":
+		return "Порядок навигации изменён."
 	default:
 		return ""
 	}

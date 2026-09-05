@@ -200,6 +200,7 @@
 <nav class="admin-nav" aria-label="Разделы панели">
   <a class="{{if eq .AdminSection "home"}}active{{end}}" href="/admin"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>Обзор</a>
   <a class="{{if eq .AdminSection "pages"}}active{{end}}" href="/admin/pages"><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg>Страницы</a>
+  {{if .User.Role.IsAdmin}}<a class="{{if eq .AdminSection "navigation"}}active{{end}}" href="/admin/navigation"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Навигация</a>{{end}}
   <a class="{{if eq .AdminSection "news"}}active{{end}}" href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#news"></use></svg>Новости</a>
   <a class="{{if eq .AdminSection "faqs"}}active{{end}}" href="/admin/catalog/faqs"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg>FAQ</a>
   <a class="{{if eq .AdminSection "documents"}}active{{end}}" href="/admin/catalog/documents"><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg>Документы</a>

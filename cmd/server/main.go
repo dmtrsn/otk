@@ -90,7 +90,8 @@ func main() {
 	authService := service.NewAuth(
 		store, store, store, hasher, tokens, mailAdapter, clock, cfg.Security.SessionTTL,
 	)
-	contentService := service.NewContent(store, store, cleaner, clock)
+	contentService := service.NewContent(store, store, store, cleaner, clock)
+	navigationService := service.NewNavigation(store, store, store, clock)
 	accountService := service.NewAccount(
 		store, store, cardCipher, transportAdapter, paymentAdapter, mailAdapter,
 		store, clock, cfg.HTTP.PublicURL, cfg.Payment.Mode,
@@ -112,7 +113,7 @@ func main() {
 		CookieSecure: cfg.Security.CookieSecure, TrustProxy: cfg.HTTP.TrustProxy,
 		UploadDir:    cfg.Uploads.Directory,
 		MaxBodyBytes: cfg.Uploads.MaxBytes + (1 << 20),
-	}, logger, authService, contentService, accountService, supportService,
+	}, logger, authService, contentService, navigationService, accountService, supportService,
 		adminService, catalogService, holidayThemeService, siteSettingsService, store)
 	if err != nil {
 		logger.Error("web server", "error", err)

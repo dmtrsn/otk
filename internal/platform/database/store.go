@@ -330,7 +330,7 @@ func mapError(err error) error {
 		switch postgresError.Code {
 		case "23505":
 			return domain.ErrConflict
-		case "23503":
+		case "23503", "23514":
 			return domain.ErrValidation
 		}
 	}

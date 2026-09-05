@@ -1,0 +1,55 @@
+{{define "content"}}
+<section class="admin-editor">
+  <div class="container editor-heading">
+    <div><a class="back-link" href="/admin/navigation"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К навигации</a><h1>{{if .IsNew}}Новый пункт навигации{{else}}Редактирование пункта{{end}}</h1></div>
+  </div>
+  <form class="container editor-layout" method="post" action="/admin/navigation/save" data-navigation-form>
+    <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="id" value="{{.EditNavigation.ID}}">
+    <div class="editor-main">
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+      <div class="admin-panel editor-panel">
+        <h2>Пункт меню</h2>
+        <label>Видимое название<input name="label" value="{{.EditNavigation.Label}}" maxlength="160" required autofocus>{{template "form-error" (index .Errors "label")}}<small>Название не меняет заголовок связанной страницы.</small></label>
+        <label>Назначение
+          <select name="target_type" required data-navigation-target>
+            <option value="page" {{if eq .EditNavigation.TargetType "page"}}selected{{end}}>Страница сайта</option>
+            <option value="custom_url" {{if eq .EditNavigation.TargetType "custom_url"}}selected{{end}}>Своя ссылка</option>
+            <option value="none" {{if eq .EditNavigation.TargetType "none"}}selected{{end}}>Без ссылки</option>
+          </select>
+          {{template "form-error" (index .Errors "target_type")}}
+        </label>
+        <div data-navigation-page-fields>
+          <label>Страница сайта
+            <select name="page_id">
+              <option value="">Выберите страницу</option>
+              {{range .NavigationPages}}<option value="{{.ID}}" {{if eq $.EditNavigation.PageID .ID}}selected{{end}}>{{.Title}} — {{pageURL .}}{{if not .Published}} (черновик){{end}}</option>{{end}}
+            </select>
+            {{template "form-error" (index .Errors "page_id")}}
+          </label>
+        </div>
+        <div data-navigation-url-fields>
+          <label>Адрес ссылки<input name="custom_url" value="{{.EditNavigation.CustomURL}}" maxlength="2000" inputmode="url" placeholder="/contacts или https://example.ru">{{template "form-error" (index .Errors "custom_url")}}<small>Разрешены внутренние адреса от / и HTTPS-ссылки.</small></label>
+        </div>
+        <p class="field-hint" data-navigation-none-fields>Пункт будет заголовком группы без собственной ссылки.</p>
+      </div>
+    </div>
+    <aside class="editor-aside">
+      <div class="admin-panel editor-panel sticky-panel">
+        <h2>Расположение</h2>
+        <label>Родительский пункт
+          <select name="parent_id" {{if .NavigationHasChildren}}disabled{{end}}>
+            <option value="">Нет — верхний уровень</option>
+            {{range .NavigationParents}}<option value="{{.ID}}" {{if eq $.EditNavigation.ParentID .ID}}selected{{end}}>{{.Label}}</option>{{end}}
+          </select>
+          {{if .NavigationHasChildren}}<input type="hidden" name="parent_id" value=""><small>Пункт с дочерними элементами остаётся на верхнем уровне.</small>{{end}}
+          {{template "form-error" (index .Errors "parent_id")}}
+        </label>
+        <label class="check-row"><input type="checkbox" name="enabled" {{if .EditNavigation.Enabled}}checked{{end}}><span>Показывать пункт</span></label>
+        <label class="check-row" data-navigation-new-tab><input type="checkbox" name="open_new_tab" {{if .EditNavigation.OpenNewTab}}checked{{end}}><span>Открывать в новой вкладке</span></label>
+        <button class="button button-full" type="submit">Сохранить</button>
+        <a class="button button-ghost button-full" href="/admin/navigation">Отмена</a>
+      </div>
+    </aside>
+  </form>
+</section>
+{{end}}

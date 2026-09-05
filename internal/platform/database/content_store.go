@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/sotk/site/internal/core/domain"
@@ -70,7 +71,7 @@ func (s *Store) PageByID(ctx context.Context, id string) (domain.Page, error) {
 func (s *Store) ListPages(ctx context.Context) ([]domain.Page, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT `+pageColumns+`
-		FROM pages ORDER BY parent_slug, menu_order, title`)
+		FROM pages ORDER BY title, slug`)
 	if err != nil {
 		return nil, fmt.Errorf("список страниц: %w", err)
 	}
@@ -121,7 +122,14 @@ func (s *Store) SavePage(ctx context.Context, page domain.Page) (domain.Page, er
 func (s *Store) DeletePage(ctx context.Context, id string) error {
 	tag, err := s.pool.Exec(ctx, `DELETE FROM pages WHERE id = $1`, id)
 	if err != nil {
-		return mapError(err)
+		mapped := mapError(err)
+		if errors.Is(mapped, domain.ErrValidation) {
+			return domain.ValidationErrors{{
+				Field:   "_form",
+				Message: "Страница используется в разделе «Навигация». Сначала удалите или измените связанные пункты.",
+			}}
+		}
+		return mapped
 	}
 	if tag.RowsAffected() == 0 {
 		return domain.ErrNotFound

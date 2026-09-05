@@ -385,9 +385,9 @@ func (s *Server) adminPageNew(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, r, domain.ErrForbidden)
 		return
 	}
-	s.renderAdminPageForm(w, r, http.StatusOK, domain.Page{
-		InMenu: true, Published: true, MenuOrder: 100,
-	}, nil)
+	// A content Page is never added to the header automatically. The legacy
+	// menu fields intentionally keep their zero values during Phase 1.
+	s.renderAdminPageForm(w, r, http.StatusOK, domain.Page{Published: true}, nil)
 }
 
 func (s *Server) adminPageEdit(w http.ResponseWriter, r *http.Request) {
@@ -402,12 +402,10 @@ func (s *Server) adminPageEdit(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) adminPageSave(w http.ResponseWriter, r *http.Request) {
 	actor := *userFromContext(r.Context())
-	order, _ := strconv.Atoi(r.FormValue("menu_order"))
 	page := domain.Page{
 		ID: r.FormValue("id"), Slug: r.FormValue("slug"),
 		Title: r.FormValue("title"), Lead: r.FormValue("lead"),
-		BodyHTML: r.FormValue("body_html"), ParentSlug: r.FormValue("parent_slug"),
-		InMenu: r.FormValue("in_menu") == "on", MenuOrder: order,
+		BodyHTML:  r.FormValue("body_html"),
 		Published: r.FormValue("published") == "on",
 		MetaTitle: r.FormValue("meta_title"), MetaDesc: r.FormValue("meta_description"),
 	}
@@ -424,6 +422,15 @@ func (s *Server) adminPageDelete(w http.ResponseWriter, r *http.Request) {
 	if err := s.content.DeletePage(
 		r.Context(), actor, r.PathValue("id"), clientIP(r),
 	); err != nil {
+		if errors.Is(err, domain.ErrValidation) {
+			page, loadErr := s.content.AdminPage(r.Context(), actor, r.PathValue("id"))
+			if loadErr != nil {
+				s.renderError(w, r, loadErr)
+				return
+			}
+			s.renderAdminPageForm(w, r, http.StatusUnprocessableEntity, page, validationFields(err))
+			return
+		}
 		s.renderError(w, r, err)
 		return
 	}
@@ -437,18 +444,12 @@ func (s *Server) renderAdminPageForm(
 	page domain.Page,
 	fields map[string]string,
 ) {
-	actor := *userFromContext(r.Context())
-	pages, err := s.content.AdminPages(r.Context(), actor)
-	if err != nil {
-		s.renderError(w, r, err)
-		return
-	}
 	title := "Редактирование страницы"
 	if page.ID == "" {
 		title = "Новая страница"
 	}
 	data := s.baseData(r, title+" — ОТК", "", "admin")
-	data.EditPage, data.Admin.Pages, data.IsNew = page, pages, page.ID == ""
+	data.EditPage, data.IsNew = page, page.ID == ""
 	data.AdminSection = "pages"
 	if fields != nil {
 		data.Errors = fields

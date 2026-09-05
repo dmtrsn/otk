@@ -1,0 +1,55 @@
+{{define "navigation-row"}}
+<tr class="{{if .Child}}navigation-child{{end}}">
+  <td>
+    <strong>{{if .Child}}↳ {{end}}{{.Item.Label}}</strong>
+    <small>{{navigationTargetLabel .Item.TargetType}}{{if and (eq .Item.TargetType "page") (not .Item.PagePublished)}} · страница не опубликована{{end}}</small>
+  </td>
+  <td><code>{{navigationDestination .Item}}</code></td>
+  <td>{{if .Item.Enabled}}<span class="status status-success">Показывается</span>{{else}}<span class="status status-pending">Скрыт</span>{{end}}</td>
+  <td class="navigation-order-actions">
+    <form method="post" action="/admin/navigation/{{.Item.ID}}/move">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="direction" value="up">
+      <button class="icon-button" type="submit" title="Переместить выше" {{if not .CanMoveUp}}disabled{{end}}>↑</button>
+    </form>
+    <form method="post" action="/admin/navigation/{{.Item.ID}}/move">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="direction" value="down">
+      <button class="icon-button" type="submit" title="Переместить ниже" {{if not .CanMoveDown}}disabled{{end}}>↓</button>
+    </form>
+  </td>
+  <td class="table-actions">
+    <a class="icon-button" href="/admin/navigation/{{.Item.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a>
+    <form method="post" action="/admin/navigation/{{.Item.ID}}/delete">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <button class="icon-button link-danger" type="submit" title="Удалить" data-confirm-button="Удалить пункт навигации? Связанная страница останется без изменений."><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg></button>
+    </form>
+  </td>
+</tr>
+{{end}}
+
+{{define "content"}}
+<section class="admin-shell">
+  {{template "admin-heading" .}}
+  <div class="container admin-layout">
+    {{template "admin-nav" .}}
+    <div class="admin-content">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>Навигация</h2><p>Пункты шапки сайта управляются независимо от содержимого страниц. Публичная шапка будет подключена к этой структуре в следующей фазе.</p></div><a class="button button-small" href="/admin/navigation/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить пункт</a></div>
+        {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+        {{if .NavigationItems}}
+        <div class="table-wrap">
+          <table class="navigation-table">
+            <thead><tr><th>Название</th><th>Назначение</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
+            <tbody>
+              {{range .NavigationItems}}
+                {{template "navigation-row" .}}
+                {{range .Children}}{{template "navigation-row" .}}{{end}}
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}{{template "empty" "Добавьте первый пункт навигации."}}{{end}}
+      </section>
+    </div>
+  </div>
+</section>
+{{end}}

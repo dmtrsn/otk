@@ -312,7 +312,7 @@ func newSiteSettingsWebServer(t *testing.T) (*Server, *siteSettingsWebRepository
 		logger:   slog.New(slog.NewTextHandler(io.Discard, nil)),
 		render:   renderer,
 		auth:     &service.Auth{},
-		content:  service.NewContent(siteSettingsWebContentRepository{}, audit, nil, clock),
+		content:  service.NewContent(siteSettingsWebContentRepository{}, nil, audit, nil, clock),
 		settings: service.NewSiteSettings(repository, audit, clock),
 		limiter:  newRateLimiter(),
 	}, repository

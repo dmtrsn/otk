@@ -24,6 +24,10 @@ func (e ValidationErrors) Error() string {
 	return ErrValidation.Error()
 }
 
+func (e ValidationErrors) Is(target error) bool {
+	return target == ErrValidation
+}
+
 func (e ValidationErrors) ByField() map[string]string {
 	result := make(map[string]string, len(e))
 	for _, item := range e {

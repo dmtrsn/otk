@@ -39,20 +39,10 @@
       <div class="admin-panel editor-panel sticky-panel">
         <h2>Публикация</h2>
         <label class="check-row"><input type="checkbox" name="published" {{if .EditPage.Published}}checked{{end}}><span>Страница опубликована</span></label>
-        <label class="check-row"><input type="checkbox" name="in_menu" {{if .EditPage.InMenu}}checked{{end}} {{if not .User.Role.IsAdmin}}disabled{{end}}><span>Показывать в меню</span></label>
         <label>Адрес страницы
           <span class="slug-input"><b>/</b><input name="slug" value="{{.EditPage.Slug}}" maxlength="120" pattern="[a-z0-9-]+" required {{if not .User.Role.IsAdmin}}readonly{{end}}></span>
           {{template "form-error" (index .Errors "slug")}}
         </label>
-        <label>Родительский раздел
-          <select name="parent_slug" {{if not .User.Role.IsAdmin}}disabled{{end}}>
-            <option value="">Нет — верхний уровень</option>
-            {{range .Admin.Pages}}{{if ne .ID $.EditPage.ID}}<option value="{{.Slug}}" {{if eq $.EditPage.ParentSlug .Slug}}selected{{end}}>{{.Title}}</option>{{end}}{{end}}
-          </select>
-          {{if not .User.Role.IsAdmin}}<input type="hidden" name="parent_slug" value="{{.EditPage.ParentSlug}}">{{end}}
-          {{template "form-error" (index .Errors "parent_slug")}}
-        </label>
-        <label>Порядок в меню<input type="number" name="menu_order" value="{{.EditPage.MenuOrder}}" min="0" max="10000" {{if not .User.Role.IsAdmin}}readonly{{end}}></label>
         <button class="button button-full" type="submit">Сохранить изменения</button>
         <a class="button button-ghost button-full" href="/admin/pages">Отмена</a>
       </div>
