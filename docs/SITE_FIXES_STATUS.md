@@ -178,6 +178,14 @@
 - ⚠️ `make test` — the final race-enabled run was attempted, but Snap `snap-confine` cannot start race mode inside this sandbox because `cap_dac_override` is unavailable. The escalation service did not make that run available. The same target passed earlier in this implementation series, and the final non-race full suite passes; the final patched tree still requires one race rerun in a host environment with a working Go installation.
 - ⚠️ Live browser/database walkthrough — Chrome and Firefox are installed, but no local application/PostgreSQL listener is running and access to the local Docker daemon is denied. Handler/renderer regression tests cover the affected SSR pages and admin flows, but final interactive keyboard, image-load, responsive viewport, and cross-browser checks require a runnable local deployment.
 
+## Post-acceptance navigation fixes
+
+- Root cause of duplicate `Новости`: the shared public header rendered a hard-coded `/news` link before rendering CMS menu entries. A persisted `news` CMS page therefore produced a second visible link in both desktop and mobile views, which use the same navigation markup.
+- Fix: the header now renders CMS menu entries as its sole source of public section links. Forward-only migration `014_correct_public_header_navigation.sql` ensures the existing `news` page record is published in the root menu, and menu generation defensively ignores repeated repository entries. The sitemap also emits each public URL once.
+- Root cause of `Пассажирам` pointing home: the initial `home` CMS record was titled `Пассажирам`, and `pageURL` correctly maps the special `home` slug to `/`; there was no dedicated passenger CMS page.
+- Fix: migration `014_correct_public_header_navigation.sql` hides only the untouched legacy home menu item and creates or reuses the root `passengers` CMS page at `/passengers`. The logo/home route remains `/`.
+- Tests performed: `go test ./internal/delivery/web ./internal/platform/database`, `make check`, `make build`, and `git diff --check` — passed. Regression coverage verifies one header `Новости` item, a non-root `/passengers` page, independent home availability, unique menu generation, and the persisted migration contract.
+
 ### Final acceptance checklist
 
 - ✅ Card descriptions use the shared news/page rich-text editor, are sanitized before persistence and again on public read, and are rendered only through the sanitized rich-content path.

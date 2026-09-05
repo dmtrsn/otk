@@ -20,7 +20,6 @@
 
     <nav class="main-nav" id="main-nav" aria-label="Основное меню" data-menu>
       <ul>
-        <li><a class="{{if eq .Active "news"}}active{{end}}" href="/news">Новости</a></li>
         {{range .Menu}}
           <li class="{{if .Children}}has-submenu{{end}}">
             <a class="{{if eq $.Active .Page.Slug}}active{{end}}" href="{{pageURL .Page}}">{{.Page.Title}}</a>

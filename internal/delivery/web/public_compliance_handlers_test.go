@@ -155,6 +155,76 @@ func TestBankCardsPageIsPublicAndDiscoverableFromCMSMenu(t *testing.T) {
 	}
 }
 
+func TestPublicHeaderUsesSingleCMSNavigationEntryForNewsAndPassengers(t *testing.T) {
+	server, _ := newPublicComplianceWebServer(t)
+	handler := server.Handler()
+
+	passengersRequest := httptest.NewRequest(http.MethodGet, "/passengers", nil)
+	passengersResponse := httptest.NewRecorder()
+	handler.ServeHTTP(passengersResponse, passengersRequest)
+	if passengersResponse.Code != http.StatusOK {
+		t.Fatalf("GET /passengers status = %d; body = %s", passengersResponse.Code, passengersResponse.Body.String())
+	}
+	if !strings.Contains(passengersResponse.Body.String(), "<h1>Пассажирам</h1>") {
+		t.Errorf("GET /passengers did not render its CMS page: %s", passengersResponse.Body.String())
+	}
+	navigation := headerNavigation(passengersResponse.Body.String())
+	for link, want := range map[string]int{
+		`href="/news">Новости</a>`:          1,
+		`href="/passengers">Пассажирам</a>`: 1,
+	} {
+		if got := strings.Count(navigation, link); got != want {
+			t.Errorf("header navigation entries for %q = %d, want %d; navigation = %s", link, got, want, navigation)
+		}
+	}
+	if strings.Contains(navigation, `href="/">Пассажирам</a>`) {
+		t.Errorf("passengers navigation still points to home: %s", navigation)
+	}
+
+	homeRequest := httptest.NewRequest(http.MethodGet, "/", nil)
+	homeResponse := httptest.NewRecorder()
+	handler.ServeHTTP(homeResponse, homeRequest)
+	if homeResponse.Code != http.StatusOK {
+		t.Fatalf("GET / status = %d, want %d; body = %s", homeResponse.Code, http.StatusOK, homeResponse.Body.String())
+	}
+}
+
+func TestBuildMenuDoesNotDuplicateCMSItems(t *testing.T) {
+	menu := buildMenu([]domain.Page{
+		{Slug: "news", Title: "Новости", InMenu: true, Published: true},
+		{Slug: "news", Title: "Новости", InMenu: true, Published: true},
+		{Slug: "passengers", Title: "Пассажирам", InMenu: true, Published: true},
+	})
+	if len(menu) != 2 {
+		t.Fatalf("menu entries = %d, want 2: %#v", len(menu), menu)
+	}
+	if menu[0].Page.Slug != "news" || menu[1].Page.Slug != "passengers" {
+		t.Errorf("menu = %#v, want unique news and passengers items", menu)
+	}
+}
+
+func TestPageURLKeepsPassengersSeparateFromHome(t *testing.T) {
+	if got := pageURL(domain.Page{Slug: "passengers"}); got != "/passengers" {
+		t.Errorf("passengers URL = %q, want /passengers", got)
+	}
+	if got := pageURL(domain.Page{Slug: "home"}); got != "/" {
+		t.Errorf("home URL = %q, want /", got)
+	}
+}
+
+func headerNavigation(body string) string {
+	const start = `<nav class="main-nav"`
+	from := strings.Index(body, start)
+	if from < 0 {
+		return ""
+	}
+	to := strings.Index(body[from:], "</nav>")
+	if to < 0 {
+		return body[from:]
+	}
+	return body[from : from+to]
+}
+
 func newPublicComplianceWebServer(t *testing.T) (*Server, *publicComplianceTransport) {
 	t.Helper()
 	renderer, err := NewRenderer()
@@ -163,6 +233,16 @@ func newPublicComplianceWebServer(t *testing.T) (*Server, *publicComplianceTrans
 	}
 	repository := publicComplianceContentRepository{
 		pages: map[string]domain.Page{
+			"home": {
+				Slug: "home", Title: "Главная", Lead: "Главная страница", Published: true,
+			},
+			"passengers": {
+				Slug: "passengers", Title: "Пассажирам",
+				Lead: "Информация и сервисы для пассажиров", Published: true,
+			},
+			"news": {
+				Slug: "news", Title: "Новости", Published: true,
+			},
 			"fiscalization": {
 				Slug: "fiscalization", Title: "Получить чек",
 				Lead: "Фискализация по номеру билета или платежа", Published: true,
@@ -175,6 +255,8 @@ func newPublicComplianceWebServer(t *testing.T) (*Server, *publicComplianceTrans
 			},
 		},
 		menu: []domain.Page{
+			{Slug: "news", Title: "Новости", InMenu: true, Published: true},
+			{Slug: "passengers", Title: "Пассажирам", InMenu: true, Published: true},
 			{Slug: "cards", Title: "Виды карт", InMenu: true, Published: true},
 			{Slug: "bank-cards", Title: "Банковские карты", ParentSlug: "cards", InMenu: true, Published: true},
 		},
@@ -218,6 +300,18 @@ func (r publicComplianceContentRepository) PageBySlug(_ context.Context, slug st
 		return domain.Page{}, domain.ErrNotFound
 	}
 	return page, nil
+}
+
+func (publicComplianceContentRepository) ListNews(context.Context, int, int, string, bool) ([]domain.NewsItem, int, error) {
+	return nil, 0, nil
+}
+
+func (publicComplianceContentRepository) ListFAQs(context.Context, bool) ([]domain.FAQ, error) {
+	return nil, nil
+}
+
+func (publicComplianceContentRepository) ListCardProducts(context.Context, string) ([]domain.CardProduct, error) {
+	return nil, nil
 }
 
 type publicComplianceTransport struct {

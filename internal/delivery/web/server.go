@@ -199,7 +199,12 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 func buildMenu(pages []domain.Page) []MenuItem {
 	roots := make([]MenuItem, 0)
 	indices := make(map[string]int)
+	seen := make(map[string]struct{}, len(pages))
 	for _, page := range pages {
+		if _, duplicate := seen[page.Slug]; duplicate {
+			continue
+		}
+		seen[page.Slug] = struct{}{}
 		if page.ParentSlug != "" {
 			continue
 		}
@@ -471,9 +476,18 @@ func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
 	fmt.Fprint(w, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
-	fmt.Fprintf(w, "<url><loc>%s/</loc></url><url><loc>%s/news</loc></url>", s.config.PublicURL, s.config.PublicURL)
+	fmt.Fprintf(w, "<url><loc>%s/</loc></url>", s.config.PublicURL)
+	seen := map[string]struct{}{"/": {}}
 	for _, page := range menu {
-		fmt.Fprintf(w, "<url><loc>%s%s</loc></url>", s.config.PublicURL, pageURL(page))
+		path := pageURL(page)
+		if _, duplicate := seen[path]; duplicate {
+			continue
+		}
+		seen[path] = struct{}{}
+		fmt.Fprintf(w, "<url><loc>%s%s</loc></url>", s.config.PublicURL, path)
+	}
+	if _, hasNews := seen["/news"]; !hasNews {
+		fmt.Fprintf(w, "<url><loc>%s/news</loc></url>", s.config.PublicURL)
 	}
 	fmt.Fprint(w, "</urlset>")
 }
