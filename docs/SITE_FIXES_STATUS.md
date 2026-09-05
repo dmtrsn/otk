@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content.
-- Current phase: Phase 7 complete; do not begin another phase without explicit authorization.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance.
+- Current phase: Phase 8 complete; do not begin another phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -24,6 +24,7 @@
 - Phase 6 commit: `feat: make contacts and office map configurable`.
 - Phase 7 commit: `feat: make footer content configurable`.
 - Phase 7 follow-up commit: `feat: make site brand name configurable`.
+- Phase 8 commit: `fix: expose fiscalization and banking card section`.
 - Product functionality implemented in this phase:
   - News and generic CMS pages now use one reusable editor template partial and browser initializer.
   - The link dialog accepts independent visible text and URL, preserves selected text as the initial visible label, supports the existing internal/HTTPS/http/mailto/tel link rules, and offers safe `_blank` links with `noopener noreferrer`.
@@ -57,6 +58,8 @@
   - Existing footer links remain their current route-driven implementation; no unrestricted HTML content field was introduced.
   - Follow-up: administrators can now edit the short and full visual brand names in the existing `Брендинг` section next to the logo. The default short name is `ОТК`; the default full name is `Объединенная транспортная карта`.
   - The same validated `SiteBranding.ShortName` and `SiteBranding.FullName` values render in the header and footer logo blocks, including the header's accessible home-link name. Empty submitted or legacy values intentionally fall back to those code-owned defaults; bounded overlong values receive field-level validation errors.
+  - Fiscal receipt lookup remains a public `GET`/`POST /fiscalization` flow: it does not depend on a registered account or `requireUser`, accepts either ticket number or payment identifier, renders receipt/validation results server-side, keeps anonymous CSRF protection, and remains limited to 15 POST attempts per client IP per minute.
+  - The existing editable `bank-cards` CMS page remains the single public banking-card section. Forward-only migration `013_expose_bank_cards_page.sql` changes only its persisted menu visibility, so both new and already-created databases expose `Банковские карты` as a submenu of `Виды карт` without duplicating the page or replacing its CMS content.
 
 ## Site-settings architecture (Phases 5–7)
 
@@ -152,6 +155,12 @@
 - Added service coverage for footer normalization, bounds validation, audit metadata, safe defaults, and invalid persisted footer fallback. Added database migration/scanner coverage and handler/template coverage for field-error recovery, persistence, configured company/address/copyright rendering, and global support phone/email reuse.
 - Follow-up coverage verifies missing and cleared brand-name defaults, bounded validation, persistence, the additive migration/scanner, configured logo continuity, and identical custom header/footer short/full name rendering.
 
+## Checks for Phase 8
+
+- `go test ./internal/delivery/web ./internal/platform/database` — passed outside the sandbox with the approved Snap Go toolchain.
+- `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
+- Added handler regressions for anonymous fiscalization GET, CSRF-protected receipt results and lookup errors, CSRF rejection, rate limiting, and a public `Банковские карты` CMS page with its required external links and exactly one CMS-menu entry. Added migration coverage for the persisted menu-visibility update.
+
 ## Phase migrations
 
 - `005_card_product_image.sql` adds `card_products.image_url text NOT NULL DEFAULT ''` with `ADD COLUMN IF NOT EXISTS`. It is forward-only and supplies the empty image value to existing card-product rows, preserving their established fallback illustration.
@@ -161,11 +170,12 @@
 - `010_contact_support_settings.sql` additively supplies `support_phone`, `support_email`, and `support_text` on the same singleton. Existing blank/null legacy values receive the prior public defaults, existing non-empty values are preserved, and no applied migration is rewritten.
 - `011_footer_content_settings.sql` additively supplies non-null `footer_company_name`, `footer_description`, and `footer_address` on the same singleton. Existing blank/null legacy values receive the prior public footer values, existing non-empty values are preserved, and no applied migration is rewritten.
 - `012_site_brand_names.sql` additively supplies non-null `brand_short_name` and `brand_full_name` on the same singleton. Existing blank/null legacy values receive the code-owned header/footer defaults, existing non-empty values are preserved, and no applied migration is rewritten.
+- `013_expose_bank_cards_page.sql` is a forward-only data migration that sets `in_menu=true` only for the existing `bank-cards` page. It preserves the page's slug, title, parent placement, publication state, and CMS-managed body, while updating already-created databases as well as fresh installations.
 
 ## Known existing partial implementations
 
 - `/fiscalization` is already anonymously routable for both GET and POST; its POST remains rate-limited and does not require a session.
-- The published CMS page `/bank-cards` already exists and contains the required NSPK passenger-cabinet and SberBilet URLs. It is hidden from menu navigation (`in_menu=false`), so it is not currently discoverable.
+- The published CMS page `/bank-cards` contains the required NSPK passenger-cabinet and SberBilet URLs. It is now exposed through the established public menu as `Банковские карты` and remains editable through the normal CMS page form.
 - Offices remain CMS-editable through the established catalog. The public map and map links now consume those actual records and their validated coordinates; there is no parallel office or map-marker store.
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
 - Card products retain their editable accent and now persist an optional validated image reference.
