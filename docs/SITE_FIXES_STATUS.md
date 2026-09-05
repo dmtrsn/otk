@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance.
-- Current phase: Phase 8 complete; do not begin another phase without explicit authorization.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review.
+- Current phase: final acceptance review complete; do not begin another implementation phase without explicit authorization.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -160,6 +160,54 @@
 - `go test ./internal/delivery/web ./internal/platform/database` — passed outside the sandbox with the approved Snap Go toolchain.
 - `make check` — passed outside the sandbox with the approved Snap Go toolchain (`gofmt` check, `go vet ./...`, `go test ./...`).
 - Added handler regressions for anonymous fiscalization GET, CSRF-protected receipt results and lookup errors, CSRF rejection, rate limiting, and a public `Банковские карты` CMS page with its required external links and exactly one CMS-menu entry. Added migration coverage for the persisted menu-visibility update.
+
+## Final acceptance review
+
+- Reviewed `AGENTS.md`, this plan/status pair, the complete technical specification in `ТЗ сайта_14-07-26.docx`, the clean starting worktree, the full baseline-to-HEAD diff, all 13 site-fixes commits, and the complete affected domain/service/repository/handler/template/JavaScript/CSS/migration paths. The status document was treated as a claim to verify, not as evidence by itself.
+- Final-review fix: the document head now emits exactly one resolved favicon. A configured logo/favicon can no longer compete with the built-in favicon in browser icon selection; the built-in favicon remains the resolved default when no configured asset exists.
+- Final-review fix: configured transport-card images are layered over the existing accent-aware illustration. The illustration is present as the no-image/no-JavaScript fallback, and JavaScript removes a failed configured image so the established fallback is restored after a load error.
+- Final-review hardening: the staff temporary-password field declares `autocomplete="new-password"`; the server-rendered form continues to contain no submitted password value.
+- No new database migration was required by the final review. The complete project migration set added by the implementation remains `005_card_product_image.sql`, `006_user_soft_delete.sql`, `007_site_settings.sql`, `009_site_branding_logo.sql`, `010_contact_support_settings.sql`, `011_footer_content_settings.sql`, `012_site_brand_names.sql`, and `013_expose_bank_cards_page.sql`.
+
+### Final test results
+
+- ✅ `make check` — passed after the final-review fixes (`gofmt` check, `go vet ./...`, `go test ./...`).
+- ✅ `make build` — passed outside the sandbox with the approved Snap Go execution path (`CGO_ENABLED=0 go build ... ./cmd/server`).
+- ✅ `node --check internal/delivery/web/static/js/app.js` — passed.
+- ✅ `git diff --check` — passed.
+- ⚠️ `make test` — the final race-enabled run was attempted, but Snap `snap-confine` cannot start race mode inside this sandbox because `cap_dac_override` is unavailable. The escalation service did not make that run available. The same target passed earlier in this implementation series, and the final non-race full suite passes; the final patched tree still requires one race rerun in a host environment with a working Go installation.
+- ⚠️ Live browser/database walkthrough — Chrome and Firefox are installed, but no local application/PostgreSQL listener is running and access to the local Docker daemon is denied. Handler/renderer regression tests cover the affected SSR pages and admin flows, but final interactive keyboard, image-load, responsive viewport, and cross-browser checks require a runnable local deployment.
+
+### Final acceptance checklist
+
+- ✅ Card descriptions use the shared news/page rich-text editor, are sanitized before persistence and again on public read, and are rendered only through the sanitized rich-content path.
+- ✅ Tariff descriptions use the same shared editor and the same write/read sanitization boundary.
+- ✅ Transport-card images are editable, persisted by the catalog repository, URL-validated, previewed, rendered on cards and the home page with meaningful alternative text, responsive sizing, and an accent-aware load/no-image fallback.
+- ✅ The resolved global logo is used by the shared header and footer, and the resolved configured/default asset is the single favicon candidate where appropriate.
+- ✅ Invalid staff creation returns HTTP 422, reopens the dialog, shows field errors, preserves login/email/role, and does not render or invite current-password autofill into the temporary-password value.
+- ✅ Staff-dialog text selection and editing cannot trigger backdrop dismissal; explicit close controls and Escape remain available.
+- ✅ User deletion is exposed from user detail, soft-deletes the account out of normal user lists, rejects self-deletion, blocks login/session access, revokes stored sessions, and retains user, card, payment, transaction, and audit records.
+- ✅ Global support phone, email, and support information are administrator-managed through the typed site-settings singleton.
+- ✅ Office address, contact, hours, and validated coordinates remain managed through Office catalog records.
+- ✅ Public map selectors, direct links, coordinates, and iframe state are derived from actual Office records; the legacy generic `ОТК Самара` search and fixed map point are absent.
+- ✅ Footer legal/company/about/address fields are administrator-managed; footer phone/email reuse the single global support-contact model rather than duplicate settings.
+- ✅ Anonymous fiscalization GET and POST remain outside authentication middleware while global CSRF and the 15-per-minute POST limiter remain active.
+- ✅ The CMS-managed `Банковские карты` page is exposed in ordinary nested navigation and contains the required NSPK and SberBilet links.
+- ✅ The shared link dialog accepts visible text independently from its URL and safely restores the editor selection.
+- ✅ Rich-text images have bounded percentage or pixel sizing; the sanitizer restricts the attributes and public/editor CSS keeps images within mobile containers.
+- ✅ The sanitizer rejects scripts, executable/dangerous URLs, event handlers, inline styles, unsafe elements, unsupported image sizes, and invalid dimensions.
+- ✅ Existing CMS page/news editors, persistence, public templates, navigation, CSRF, and authorization behavior remain covered by the passing full test suite.
+- ✅ Existing public templates retain semantic labels/alternative text, keyboard-focusable navigation/forms, responsive layouts, table overflow handling, and responsive rich/content/card imagery.
+- ⚠️ Real Sber, transport SOAP, SMTP, production TLS, and external map availability require their production credentials/contracts/network and were not exercised by this local acceptance review.
+
+### Final architecture decisions
+
+- The shared rich-text partial and one browser initializer remain the only editor implementation; server-side allowlist sanitization remains the trust boundary.
+- Card/tariff descriptions receive defense-in-depth sanitization on the public read path before `safeHTML`; no additional raw-HTML template helper was introduced.
+- Card-product image references remain optional catalog data. The existing code-owned card illustration is retained in the DOM beneath configured content instead of introducing a second image-setting or upload path.
+- Global branding, support, and footer content remain one typed singleton resolved once into shared `ViewData`; Office records remain the only map/location source.
+- Configured branding resolves to one favicon URL/MIME pair. Missing or invalid settings resolve to the code-owned favicon before rendering rather than emitting competing icon declarations.
+- User removal remains a tombstone operation with authentication-time filtering and session revocation; no historical foreign-key target is physically deleted.
 
 ## Phase migrations
 

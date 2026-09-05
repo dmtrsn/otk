@@ -30,10 +30,9 @@
       {{range .Products}}
       <article class="product-card accent-{{accent .Accent}}">
         <div class="product-illustration{{if .ImageURL}} has-product-image{{end}}">
-          {{if .ImageURL}}<img class="product-image" src="{{.ImageURL}}" alt="{{.Name}}">{{else}}
           <span class="product-card-mini"><b>ОТК</b><small>{{.City}}</small></span>
           <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
-          {{end}}
+          {{if .ImageURL}}<img class="product-image" src="{{.ImageURL}}" alt="{{.Name}}" data-product-image>{{end}}
         </div>
         <span class="product-audience">{{.Audience}}</span>
         <h2>{{.Name}}</h2>

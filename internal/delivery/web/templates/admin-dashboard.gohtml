@@ -340,7 +340,7 @@
     {{with index .Errors "_form"}}<div class="form-alert" role="alert">{{.}}</div>{{end}}
     <label>Логин<input name="login" value="{{index .Form "login"}}" minlength="3" maxlength="40" required>{{template "form-error" (index .Errors "login")}}</label>
     <label>Электронная почта<input type="email" name="email" value="{{index .Form "email"}}" required>{{template "form-error" (index .Errors "email")}}</label>
-    <label>Временный пароль<input type="password" name="password" minlength="8" required>{{template "form-error" (index .Errors "password")}}<small>Передайте пароль сотруднику по защищённому каналу.</small></label>
+    <label>Временный пароль<input type="password" name="password" minlength="8" autocomplete="new-password" required>{{template "form-error" (index .Errors "password")}}<small>Передайте пароль сотруднику по защищённому каналу.</small></label>
     <label>Роль<select name="role">{{if eq (index .Form "role") "admin"}}<option value="editor">Редактор</option><option value="admin" selected>Администратор</option>{{else}}<option value="editor" selected>Редактор</option><option value="admin">Администратор</option>{{end}}</select>{{template "form-error" (index .Errors "role")}}</label>
     <div class="dialog-actions"><button class="button button-ghost" type="button" data-dialog-close>Отмена</button><button class="button" type="submit">Создать</button></div>
   </form>

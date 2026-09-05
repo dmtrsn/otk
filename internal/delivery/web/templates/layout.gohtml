@@ -7,8 +7,7 @@
   <meta name="theme-color" content="{{if .HolidayTheme.Enabled}}{{.HolidayTheme.Palette.Primary}}{{else}}#0b6aa9{{end}}">
   <meta name="description" content="{{.Description}}">
   <link rel="canonical" href="{{.Canonical}}">
-  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
-  {{if .Branding.LogoConfigured}}<link rel="icon" href="{{.Branding.FaviconURL}}" type="{{.Branding.FaviconMIME}}">{{end}}
+  {{if .Branding.FaviconURL}}<link rel="icon" href="{{.Branding.FaviconURL}}" type="{{.Branding.FaviconMIME}}">{{else}}<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">{{end}}
   <link rel="stylesheet" href="/static/css/app.css">
   {{if .HolidayTheme.Enabled}}<link rel="stylesheet" href="{{.HolidayTheme.StylesheetURL}}">{{end}}
   <script src="/static/js/app.js" defer></script>

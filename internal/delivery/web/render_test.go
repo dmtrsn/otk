@@ -159,7 +159,7 @@ func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
 			name:     "default",
 			branding: service.DefaultSiteBranding(),
 			expected: []string{
-				`<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">`,
+				`<link rel="icon" href="/static/img/favicon.svg" type="image/svg&#43;xml">`,
 				`class="brand-mark" src="/static/img/logo.svg"`,
 				`<strong>ОТК</strong><small>Объединенная транспортная карта</small>`,
 			},
@@ -178,7 +178,10 @@ func TestSharedLayoutRendersConfiguredAndDefaultBranding(t *testing.T) {
 				`data-fallback-src="/static/img/logo.svg"`,
 				`<strong>ГородКарта</strong><small>Городская транспортная карта</small>`,
 			},
-			forbidden: []string{`<svg class="brand-mark"`},
+			forbidden: []string{
+				`<link rel="icon" href="/static/img/favicon.svg"`,
+				`<svg class="brand-mark"`,
+			},
 		},
 	}
 
@@ -330,18 +333,25 @@ func TestCatalogPublicTemplatesRenderRichDescriptionsAndImageFallback(t *testing
 		},
 		Tariffs: []domain.Tariff{{Name: "Тариф", City: "Самара", Description: `<ul><li>Список</li></ul>`, PriceKopeks: 4000}},
 	}
+	data.Home.CardProducts = data.Products
 
-	for _, page := range []string{"cards", "tariffs"} {
+	for _, page := range []string{"cards", "home", "tariffs"} {
 		response := httptest.NewRecorder()
 		if err := renderer.Render(response, 200, page, data); err != nil {
 			t.Fatalf("Render(%q) error = %v", page, err)
 		}
 		body := response.Body.String()
-		if page == "cards" {
-			for _, expected := range []string{`class="product-image" src="/uploads/card.jpg"`, `<strong>Форматированное</strong> описание`, `class="product-card-mini"`} {
+		if page == "cards" || page == "home" {
+			for _, expected := range []string{
+				`class="product-image" src="/uploads/card.jpg" alt="Карта с изображением" data-product-image`,
+				`<strong>Форматированное</strong> описание`, `class="product-card-mini"`,
+			} {
 				if !strings.Contains(body, expected) {
 					t.Errorf("cards output does not contain %q", expected)
 				}
+			}
+			if count := strings.Count(body, `class="product-card-mini"`); count != len(data.Products) {
+				t.Errorf("fallback illustration count = %d, want %d", count, len(data.Products))
 			}
 			continue
 		}

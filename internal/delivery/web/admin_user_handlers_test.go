@@ -36,6 +36,7 @@ func TestAdminUserCreateValidationRerendersDialogWithSubmittedSafeValues(t *test
 		"нужны строчная, заглавная буквы и цифра",
 		`name="login" value="staff.member"`,
 		`name="email" value="staff@example.test"`,
+		`name="password" minlength="8" autocomplete="new-password" required`,
 		`<option value="admin" selected>`,
 		`data-open-dialog="add-user"`,
 	} {

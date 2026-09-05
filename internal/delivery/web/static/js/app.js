@@ -54,6 +54,16 @@
     if (image.complete && image.naturalWidth === 0) applyFallback();
   });
 
+  document.querySelectorAll("img[data-product-image]").forEach((image) => {
+    const applyFallback = () => {
+      const illustration = image.closest(".product-illustration");
+      illustration?.classList.remove("has-product-image");
+      image.remove();
+    };
+    image.addEventListener("error", applyFallback, { once: true });
+    if (image.complete && image.naturalWidth === 0) applyFallback();
+  });
+
   const logoURLInput = document.querySelector("[data-logo-url]");
   const logoPreview = document.querySelector("[data-logo-preview]");
   const logoPreviewStatus = document.querySelector("[data-logo-preview-status]");
