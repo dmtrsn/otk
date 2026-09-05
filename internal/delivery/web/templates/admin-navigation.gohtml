@@ -33,7 +33,7 @@
     {{template "admin-nav" .}}
     <div class="admin-content">
       <section class="admin-panel">
-        <div class="panel-heading"><div><h2>Навигация</h2><p>Пункты шапки сайта управляются независимо от содержимого страниц. Публичная шапка будет подключена к этой структуре в следующей фазе.</p></div><a class="button button-small" href="/admin/navigation/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить пункт</a></div>
+        <div class="panel-heading"><div><h2>Навигация</h2><p>Пункты шапки сайта управляются здесь независимо от содержимого страниц.</p></div><a class="button button-small" href="/admin/navigation/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить пункт</a></div>
         {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
         {{if .NavigationItems}}
         <div class="table-wrap">

@@ -26,28 +26,6 @@ func scanPage(row scanner) (domain.Page, error) {
 	return page, err
 }
 
-func (s *Store) Menu(ctx context.Context) ([]domain.Page, error) {
-	rows, err := s.pool.Query(ctx, `
-		SELECT `+pageColumns+`
-		FROM pages
-		WHERE in_menu AND published
-		ORDER BY CASE WHEN parent_slug = '' THEN 0 ELSE 1 END, parent_slug, menu_order, title`)
-	if err != nil {
-		return nil, fmt.Errorf("меню: %w", err)
-	}
-	defer rows.Close()
-
-	pages := make([]domain.Page, 0)
-	for rows.Next() {
-		page, err := scanPage(rows)
-		if err != nil {
-			return nil, fmt.Errorf("пункт меню: %w", err)
-		}
-		pages = append(pages, page)
-	}
-	return pages, rows.Err()
-}
-
 func (s *Store) PageBySlug(ctx context.Context, slug string, includeDraft bool) (domain.Page, error) {
 	page, err := scanPage(s.pool.QueryRow(ctx, `
 		SELECT `+pageColumns+`

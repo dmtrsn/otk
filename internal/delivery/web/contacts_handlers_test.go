@@ -82,8 +82,6 @@ type contactsContentRepository struct {
 	offices []domain.Office
 }
 
-func (contactsContentRepository) Menu(context.Context) ([]domain.Page, error) { return nil, nil }
-
 func (contactsContentRepository) PageBySlug(_ context.Context, slug string, _ bool) (domain.Page, error) {
 	if slug != "contacts" {
 		return domain.Page{}, domain.ErrNotFound

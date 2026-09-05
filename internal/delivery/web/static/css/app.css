@@ -427,18 +427,45 @@ h3 {
   align-items: center;
 }
 
-.main-nav > ul > li > a {
+.nav-parent-link,
+.nav-parent-label,
+.nav-group-toggle {
   display: inline-flex;
+  align-items: center;
   padding: .72rem .66rem;
   color: #314a5b;
   border-radius: 8px;
   font-size: .88rem;
   font-weight: 650;
+  line-height: inherit;
   white-space: nowrap;
 }
 
-.main-nav > ul > li > a:hover,
-.main-nav > ul > li > a.active {
+.nav-parent-label {
+  cursor: default;
+}
+
+.nav-group-toggle.submenu-toggle {
+  width: auto;
+  height: auto;
+  gap: .35rem;
+  margin-left: 0;
+  padding: .72rem .66rem;
+  background: transparent;
+  border: 0;
+}
+
+.nav-group-toggle svg {
+  width: .9rem;
+  height: .9rem;
+}
+
+.nav-parent-link:hover,
+.nav-parent-link.active,
+.nav-parent-link.section-active,
+.nav-group-toggle:hover,
+.nav-group-toggle.section-active,
+.active-section > .nav-parent-label {
   color: var(--blue-700);
   background: var(--blue-50);
 }
@@ -456,6 +483,11 @@ h3 {
 .submenu-toggle svg {
   width: .9rem;
   height: .9rem;
+  transition: transform .18s;
+}
+
+.submenu-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
 .submenu {
@@ -474,14 +506,16 @@ h3 {
   transition: opacity .18s, transform .18s, visibility .18s;
 }
 
-.has-submenu:hover .submenu,
-.has-submenu:focus-within .submenu {
+.has-submenu:hover:not(.submenu-closed) .submenu,
+.has-submenu:not(.linkless-submenu):focus-within:not(.submenu-closed) .submenu,
+.has-submenu.submenu-open .submenu {
   visibility: visible;
   opacity: 1;
   transform: none;
 }
 
-.submenu a {
+.submenu a,
+.submenu-label {
   display: block;
   padding: .58rem .7rem;
   color: var(--ink);
@@ -489,7 +523,8 @@ h3 {
   font-size: .88rem;
 }
 
-.submenu a:hover {
+.submenu a:hover,
+.submenu a.active {
   color: var(--blue-700);
   background: var(--blue-50);
 }
@@ -5201,7 +5236,9 @@ td small {
     min-width: 205px;
   }
 
-  .main-nav > ul > li > a {
+  .nav-parent-link,
+  .nav-parent-label,
+  .nav-group-toggle {
     padding-inline: .45rem;
     font-size: .82rem;
   }
@@ -5288,12 +5325,23 @@ td small {
     grid-template-columns: 1fr auto;
   }
 
-  .main-nav > ul > li > a {
+  .nav-parent-link,
+  .nav-parent-label,
+  .nav-group-toggle {
     padding: .75rem;
   }
 
   .submenu-toggle {
     width: 42px;
+  }
+
+  .nav-group-toggle.submenu-toggle {
+    width: 100%;
+    height: auto;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+    margin: 0;
+    text-align: left;
   }
 
   .submenu {
@@ -5312,8 +5360,9 @@ td small {
     display: block;
   }
 
-  .has-submenu.submenu-open .submenu-toggle svg {
-    transform: rotate(180deg);
+  .has-submenu:hover:not(.submenu-open) .submenu,
+  .has-submenu:not(.linkless-submenu):focus-within:not(.submenu-open) .submenu {
+    display: none;
   }
 
   .header-actions {

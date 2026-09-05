@@ -48,9 +48,9 @@ type Page struct {
 	Title    string
 	Lead     string
 	BodyHTML string
-	// ParentSlug, InMenu, and MenuOrder are legacy public-header fields. They
-	// remain persisted during the Phase 1 transition, but Page administration
-	// no longer changes them; NavigationItem owns the future header structure.
+	// ParentSlug, InMenu, and MenuOrder are retained legacy fields. Page
+	// administration and public header rendering no longer use them;
+	// NavigationItem owns all header structure and ordering.
 	ParentSlug string
 	InMenu     bool
 	MenuOrder  int

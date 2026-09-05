@@ -305,8 +305,6 @@ func (r *adminUserWebRepository) DeleteUserSessions(_ context.Context, userID st
 
 type adminUserWebContentRepository struct{ ports.ContentRepository }
 
-func (adminUserWebContentRepository) Menu(context.Context) ([]domain.Page, error) { return nil, nil }
-
 type adminUserWebAudit struct {
 	ports.AuditRepository
 	entries []domain.AuditEntry

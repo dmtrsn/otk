@@ -373,10 +373,6 @@ type holidayThemeWebContentRepository struct {
 	ports.ContentRepository
 }
 
-func (holidayThemeWebContentRepository) Menu(context.Context) ([]domain.Page, error) {
-	return nil, nil
-}
-
 type holidayThemeWebRepository struct {
 	state       domain.HolidayThemeState
 	stateExists bool

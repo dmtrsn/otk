@@ -357,8 +357,6 @@ func (r *siteSettingsWebRepository) SaveSiteSettings(_ context.Context, settings
 
 type siteSettingsWebContentRepository struct{ ports.ContentRepository }
 
-func (siteSettingsWebContentRepository) Menu(context.Context) ([]domain.Page, error) { return nil, nil }
-
 type siteSettingsWebAudit struct {
 	ports.AuditRepository
 	entries []domain.AuditEntry

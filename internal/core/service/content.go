@@ -35,10 +35,6 @@ func NewContent(
 	}
 }
 
-func (c *Content) Menu(ctx context.Context) ([]domain.Page, error) {
-	return c.repository.Menu(ctx)
-}
-
 func (c *Content) Home(ctx context.Context) (domain.HomeContent, error) {
 	page, err := c.repository.PageBySlug(ctx, "home", false)
 	if err != nil {
@@ -187,9 +183,8 @@ func (c *Content) SavePage(
 		if err != nil {
 			return page, err
 		}
-		// These fields temporarily feed the Phase 1 public header. They are no
-		// longer part of Page administration and must survive content edits
-		// unchanged until the public renderer moves to Navigation Items.
+		// Retain historical values for database compatibility. They are no
+		// longer part of Page administration or public header rendering.
 		page.ParentSlug = existing.ParentSlug
 		page.InMenu = existing.InMenu
 		page.MenuOrder = existing.MenuOrder

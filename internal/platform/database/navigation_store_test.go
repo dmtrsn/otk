@@ -52,3 +52,33 @@ func TestManagedNavigationMigrationDoesNotStorePageSlugAsTarget(t *testing.T) {
 		t.Error("navigation table must reference pages by ID instead of copying a slug")
 	}
 }
+
+func TestPublicManagedNavigationMigrationBuildsRequiredHierarchyBySlug(t *testing.T) {
+	const migrationName = "migrations/016_public_managed_navigation.sql"
+	migration, err := migrations.ReadFile(migrationName)
+	if err != nil {
+		t.Fatalf("read %s: %v", migrationName, err)
+	}
+
+	sql := string(migration)
+	for _, required := range []string{
+		"WHERE slug = 'home'",
+		"'Пассажирам', 'page', home_page_id",
+		"('cards', 'Виды карт', 10)",
+		"('bank-cards', 'Банковские карты', 20)",
+		"('tariffs', 'Тарифы', 30)",
+		"('payment-methods', 'Способы оплаты', 40)",
+		"parent_id = passenger_navigation_id",
+		"WHERE slug = 'news'",
+		"'Новости', 'page', desired_page_id",
+		"id <> selected_item_id",
+		"DELETE FROM navigation_items",
+	} {
+		if !strings.Contains(sql, required) {
+			t.Errorf("public navigation migration does not contain %q", required)
+		}
+	}
+	if strings.Contains(sql, "INSERT INTO pages") {
+		t.Error("public navigation migration must reference existing Pages instead of creating content")
+	}
+}

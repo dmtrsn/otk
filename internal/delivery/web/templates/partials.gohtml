@@ -21,15 +21,34 @@
     <nav class="main-nav" id="main-nav" aria-label="Основное меню" data-menu>
       <ul>
         {{range .Menu}}
-          <li class="{{if .Children}}has-submenu{{end}}">
-            <a class="{{if eq $.Active .Page.Slug}}active{{end}}" href="{{pageURL .Page}}">{{.Page.Title}}</a>
+          <li class="{{if .Children}}has-submenu{{end}}{{if and .Children (eq .Item.TargetType "none")}} linkless-submenu{{end}}{{if .SectionActive}} active-section{{end}}">
             {{if .Children}}
-              <button class="submenu-toggle" type="button" aria-expanded="false" aria-label="Открыть подразделы">
-                <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
-              </button>
-              <ul class="submenu">
-                {{range .Children}}<li><a href="{{pageURL .}}">{{.Title}}</a></li>{{end}}
+              {{if eq .Item.TargetType "none"}}
+                <button class="nav-group-toggle submenu-toggle{{if .SectionActive}} section-active{{end}}" type="button" aria-expanded="false" aria-controls="navigation-submenu-{{.Item.ID}}">
+                  <span>{{.Item.Label}}</span>
+                  <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
+                </button>
+              {{else}}
+                <a class="nav-parent-link{{if .Active}} active{{else if .SectionActive}} section-active{{end}}" href="{{.URL}}"{{if .Active}} aria-current="page"{{end}}{{if .Item.OpenNewTab}} target="_blank" rel="noopener noreferrer"{{end}}>{{.Item.Label}}</a>
+                <button class="submenu-toggle" type="button" aria-expanded="false" aria-controls="navigation-submenu-{{.Item.ID}}" aria-label="Показать подразделы «{{.Item.Label}}»">
+                  <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
+                </button>
+              {{end}}
+              <ul class="submenu" id="navigation-submenu-{{.Item.ID}}" aria-label="Подразделы «{{.Item.Label}}»">
+                {{range .Children}}
+                  <li>
+                    {{if eq .Item.TargetType "none"}}
+                      <span class="submenu-label{{if .Active}} active{{end}}">{{.Item.Label}}</span>
+                    {{else}}
+                      <a class="{{if .Active}}active{{end}}" href="{{.URL}}"{{if .Active}} aria-current="page"{{end}}{{if .Item.OpenNewTab}} target="_blank" rel="noopener noreferrer"{{end}}>{{.Item.Label}}</a>
+                    {{end}}
+                  </li>
+                {{end}}
               </ul>
+            {{else if eq .Item.TargetType "none"}}
+              <span class="nav-parent-label">{{.Item.Label}}</span>
+            {{else}}
+              <a class="nav-parent-link{{if .Active}} active{{end}}" href="{{.URL}}"{{if .Active}} aria-current="page"{{end}}{{if .Item.OpenNewTab}} target="_blank" rel="noopener noreferrer"{{end}}>{{.Item.Label}}</a>
             {{end}}
           </li>
         {{end}}

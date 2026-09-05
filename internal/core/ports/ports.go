@@ -27,7 +27,6 @@ type SessionRepository interface {
 }
 
 type ContentRepository interface {
-	Menu(context.Context) ([]domain.Page, error)
 	PageBySlug(context.Context, string, bool) (domain.Page, error)
 	PageByID(context.Context, string) (domain.Page, error)
 	ListPages(context.Context) ([]domain.Page, error)

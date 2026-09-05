@@ -53,6 +53,36 @@ func TestNavigationRequiresAdministrator(t *testing.T) {
 	}
 }
 
+func TestPublicNavigationFiltersUnavailableItems(t *testing.T) {
+	repository := &navigationRepositoryFake{items: []domain.NavigationItem{
+		{ID: "root-first", Label: "Сначала", TargetType: domain.NavigationTargetNone, SortOrder: 10, Enabled: true},
+		{ID: "root-later", Label: "Позже", TargetType: domain.NavigationTargetCustomURL, CustomURL: "/later", SortOrder: 20, Enabled: true},
+		{ID: "disabled", Label: "Скрыт", TargetType: domain.NavigationTargetCustomURL, CustomURL: "/disabled", SortOrder: 5, Enabled: false},
+		{ID: "draft", Label: "Черновик", TargetType: domain.NavigationTargetPage, PageSlug: "draft", PagePublished: false, SortOrder: 5, Enabled: true},
+		{ID: "unsafe", Label: "Опасный", TargetType: domain.NavigationTargetCustomURL, CustomURL: "javascript:alert(1)", SortOrder: 5, Enabled: true},
+		{ID: "child-first", Label: "Ребёнок 1", TargetType: domain.NavigationTargetPage, PageSlug: "child", PagePublished: true, ParentID: "root-first", SortOrder: 10, Enabled: true},
+		{ID: "child-later", Label: "Ребёнок 2", TargetType: domain.NavigationTargetCustomURL, CustomURL: "/child-2", ParentID: "root-first", SortOrder: 20, Enabled: true},
+	}}
+
+	items, err := NewNavigation(repository, nil, nil, nil).PublicItems(context.Background())
+	if err != nil {
+		t.Fatalf("PublicItems() error = %v", err)
+	}
+	got := make([]string, len(items))
+	for index := range items {
+		got[index] = items[index].ID
+	}
+	want := []string{"root-first", "root-later", "child-first", "child-later"}
+	if len(got) != len(want) {
+		t.Fatalf("public item IDs = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("public item IDs = %#v, want %#v", got, want)
+		}
+	}
+}
+
 func TestPageContentEditPreservesLegacyNavigationFields(t *testing.T) {
 	pages := &navigationContentFake{pages: map[string]domain.Page{
 		"page-1": {
@@ -189,6 +219,12 @@ func TestNavigationAllowsClickableAndLinklessParentsWithChildren(t *testing.T) {
 	linkless.TargetType = domain.NavigationTargetNone
 	if _, err := navigation.Save(context.Background(), navigationAdmin(), linkless, ""); err != nil {
 		t.Fatalf("make parent linkless: %v", err)
+	}
+	clickableAgain := repository.items[0]
+	clickableAgain.TargetType = domain.NavigationTargetPage
+	clickableAgain.PageID = "page-1"
+	if _, err := navigation.Save(context.Background(), navigationAdmin(), clickableAgain, ""); err != nil {
+		t.Fatalf("make parent clickable again: %v", err)
 	}
 	if repository.items[1].ParentID != "parent" {
 		t.Fatalf("child changed while switching parent target: %#v", repository.items[1])

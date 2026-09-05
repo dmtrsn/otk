@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -253,6 +254,112 @@ func TestSharedLayoutRendersConfiguredFooterAndGlobalContacts(t *testing.T) {
 	for _, forbidden := range []string{`href="tel:+79297076138"`, `href="mailto:info@s-otk.ru"`} {
 		if strings.Contains(body, forbidden) {
 			t.Errorf("footer output contains hard-coded contact %q", forbidden)
+		}
+	}
+}
+
+func TestManagedHeaderDropdownSemanticsAndActiveState(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	data := ViewData{
+		Title: "ОТК", Year: 2026, Status: http.StatusOK, Message: "Содержимое",
+		Branding: service.DefaultSiteBranding(), Form: map[string]string{}, Errors: map[string]string{},
+		Menu: []MenuItem{
+			{
+				Item: domain.NavigationItem{
+					ID: "passengers", Label: "Пассажирам", TargetType: domain.NavigationTargetPage,
+					PageSlug: "home", PagePublished: true, Enabled: true,
+				},
+				URL: "/", SectionActive: true,
+				Children: []MenuItem{{
+					Item: domain.NavigationItem{
+						ID: "bank-cards", Label: "Банковские карты", TargetType: domain.NavigationTargetPage,
+						PageSlug: "bank-cards", PagePublished: true, Enabled: true,
+					},
+					URL: "/bank-cards", Active: true, SectionActive: true,
+				}},
+			},
+			{
+				Item: domain.NavigationItem{
+					ID: "help", Label: "Справка", TargetType: domain.NavigationTargetNone, Enabled: true,
+				},
+				Children: []MenuItem{{
+					Item: domain.NavigationItem{
+						ID: "contacts", Label: "Контакты", TargetType: domain.NavigationTargetCustomURL,
+						CustomURL: "/contacts", Enabled: true,
+					},
+					URL: "/contacts",
+				}},
+			},
+		},
+	}
+	if err := renderer.Render(response, http.StatusOK, "error", data); err != nil {
+		t.Fatal(err)
+	}
+	navigation := headerNavigation(response.Body.String())
+	for _, expected := range []string{
+		`class="nav-parent-link section-active" href="/">Пассажирам</a>`,
+		`class="submenu-toggle" type="button" aria-expanded="false" aria-controls="navigation-submenu-passengers"`,
+		`class="active" href="/bank-cards" aria-current="page">Банковские карты</a>`,
+		`class="nav-group-toggle submenu-toggle" type="button" aria-expanded="false" aria-controls="navigation-submenu-help"`,
+		`<span>Справка</span>`,
+	} {
+		if !strings.Contains(navigation, expected) {
+			t.Errorf("managed navigation does not contain %q: %s", expected, navigation)
+		}
+	}
+	for _, forbidden := range []string{`href="#"`, `href="">Справка</a>`, `href="Группа без ссылки"`} {
+		if strings.Contains(navigation, forbidden) {
+			t.Errorf("managed navigation contains fake no-link target %q: %s", forbidden, navigation)
+		}
+	}
+	if !strings.Contains(response.Body.String(), `class="brand" href="/"`) {
+		t.Error("header logo no longer links to the home route")
+	}
+
+	css, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	javascript, err := assets.ReadFile("static/js/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{
+		".has-submenu:hover:not(.submenu-closed) .submenu",
+		".has-submenu:not(.linkless-submenu):focus-within:not(.submenu-closed) .submenu",
+		".has-submenu.submenu-open .submenu",
+		".nav-group-toggle",
+		"grid-column: 1 / -1",
+	} {
+		if !strings.Contains(string(css), expected) {
+			t.Errorf("responsive dropdown CSS does not contain %q", expected)
+		}
+	}
+	for _, expected := range []string{
+		`document.querySelectorAll(".has-submenu")`,
+		`button.setAttribute("aria-expanded", String(open))`,
+		`if (event.key !== "Escape") return`,
+	} {
+		if !strings.Contains(string(javascript), expected) {
+			t.Errorf("dropdown behavior does not contain %q", expected)
+		}
+	}
+}
+
+func TestPageEditorHasNoLegacyHeaderControls(t *testing.T) {
+	t.Parallel()
+	templateSource, err := assets.ReadFile("templates/admin-page-form.gohtml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, obsolete := range []string{"in_menu", "menu_order", "parent_slug", "Показывать в меню", "Показывать в шапке"} {
+		if strings.Contains(string(templateSource), obsolete) {
+			t.Errorf("Page editor still contains legacy navigation control %q", obsolete)
 		}
 	}
 }

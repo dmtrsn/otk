@@ -16,12 +16,31 @@
     });
   }
 
-  document.querySelectorAll(".submenu-toggle").forEach((button) => {
-    button.addEventListener("click", () => {
-      const item = button.closest(".has-submenu");
-      if (!item) return;
-      const open = item.classList.toggle("submenu-open");
+  document.querySelectorAll(".has-submenu").forEach((item) => {
+    const button = item.querySelector(":scope > .submenu-toggle");
+    if (!button) return;
+    const setOpen = (open, suppressFocus = false) => {
+      item.classList.toggle("submenu-open", open);
+      item.classList.toggle("submenu-closed", !open && suppressFocus);
       button.setAttribute("aria-expanded", String(open));
+    };
+    button.addEventListener("click", () => {
+      const open = item.classList.contains("submenu-open");
+      setOpen(!open, open);
+    });
+    item.addEventListener("focusin", (event) => {
+      if (event.target !== button && !item.classList.contains("submenu-closed")) setOpen(true);
+    });
+    item.addEventListener("focusout", (event) => {
+      if (!item.contains(event.relatedTarget)) setOpen(false);
+    });
+    item.addEventListener("mouseleave", () => {
+      if (!item.contains(document.activeElement)) setOpen(false);
+    });
+    item.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      setOpen(false, true);
+      button.focus();
     });
   });
 

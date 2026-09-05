@@ -11,9 +11,11 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -176,9 +178,14 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) baseData(r *http.Request, title, description, active string) ViewData {
-	menu, err := s.content.Menu(r.Context())
-	if err != nil {
-		s.logger.Error("load menu", "error", err, "request_id", requestID(r))
+	var navigationItems []domain.NavigationItem
+	if s.navigation != nil {
+		items, err := s.navigation.PublicItems(r.Context())
+		if err != nil {
+			s.logger.Error("load navigation", "error", err, "request_id", requestID(r))
+		} else {
+			navigationItems = items
+		}
 	}
 	branding := service.DefaultSiteBranding()
 	contacts := service.DefaultSiteContacts()
@@ -196,7 +203,7 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		Active:    active, Year: time.Now().Year(),
 		RequestID: requestID(r), CSRF: csrfToken(r),
 		Notice: noticeText(r.URL.Query().Get("status")),
-		User:   userPointer(r), Menu: buildMenu(menu),
+		User:   userPointer(r), Menu: buildMenu(navigationItems, active, r.URL.Path),
 		Form: map[string]string{}, Errors: map[string]string{},
 		Branding: branding, Contacts: contacts, Footer: footer,
 	}
@@ -204,30 +211,60 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 	return data
 }
 
-func buildMenu(pages []domain.Page) []MenuItem {
+func buildMenu(items []domain.NavigationItem, active, requestPath string) []MenuItem {
 	roots := make([]MenuItem, 0)
 	indices := make(map[string]int)
-	seen := make(map[string]struct{}, len(pages))
-	for _, page := range pages {
-		if _, duplicate := seen[page.Slug]; duplicate {
+	for _, item := range items {
+		if item.ParentID != "" {
 			continue
 		}
-		seen[page.Slug] = struct{}{}
-		if page.ParentSlug != "" {
-			continue
-		}
-		indices[page.Slug] = len(roots)
-		roots = append(roots, MenuItem{Page: page})
+		indices[item.ID] = len(roots)
+		itemActive := navigationItemActive(item, active, requestPath)
+		roots = append(roots, MenuItem{
+			Item: item, URL: navigationDestination(item), Active: itemActive, SectionActive: itemActive,
+		})
 	}
-	for _, page := range pages {
-		if page.ParentSlug == "" {
+	for _, item := range items {
+		if item.ParentID == "" {
 			continue
 		}
-		if index, ok := indices[page.ParentSlug]; ok {
-			roots[index].Children = append(roots[index].Children, page)
+		if index, ok := indices[item.ParentID]; ok {
+			itemActive := navigationItemActive(item, active, requestPath)
+			roots[index].Children = append(roots[index].Children, MenuItem{
+				Item: item, URL: navigationDestination(item), Active: itemActive, SectionActive: itemActive,
+			})
+			if itemActive {
+				roots[index].SectionActive = true
+			}
 		}
+	}
+	sort.SliceStable(roots, func(i, j int) bool {
+		if roots[i].Item.SortOrder == roots[j].Item.SortOrder {
+			return roots[i].Item.ID < roots[j].Item.ID
+		}
+		return roots[i].Item.SortOrder < roots[j].Item.SortOrder
+	})
+	for rootIndex := range roots {
+		sort.SliceStable(roots[rootIndex].Children, func(i, j int) bool {
+			if roots[rootIndex].Children[i].Item.SortOrder == roots[rootIndex].Children[j].Item.SortOrder {
+				return roots[rootIndex].Children[i].Item.ID < roots[rootIndex].Children[j].Item.ID
+			}
+			return roots[rootIndex].Children[i].Item.SortOrder < roots[rootIndex].Children[j].Item.SortOrder
+		})
 	}
 	return roots
+}
+
+func navigationItemActive(item domain.NavigationItem, active, requestPath string) bool {
+	switch item.TargetType {
+	case domain.NavigationTargetPage:
+		return item.PageSlug == active
+	case domain.NavigationTargetCustomURL:
+		parsed, err := url.Parse(item.CustomURL)
+		return err == nil && !parsed.IsAbs() && parsed.Path == requestPath
+	default:
+		return false
+	}
 }
 
 func (s *Server) renderError(w http.ResponseWriter, r *http.Request, err error) {
@@ -477,7 +514,7 @@ func (s *Server) robots(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {
-	menu, err := s.content.Menu(r.Context())
+	menu, err := s.navigation.PublicItems(r.Context())
 	if err != nil {
 		s.renderError(w, r, err)
 		return
@@ -486,16 +523,24 @@ func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
 	fmt.Fprintf(w, "<url><loc>%s/</loc></url>", s.config.PublicURL)
 	seen := map[string]struct{}{"/": {}}
-	for _, page := range menu {
-		path := pageURL(page)
+	for _, item := range menu {
+		if item.TargetType == domain.NavigationTargetNone {
+			continue
+		}
+		path := navigationDestination(item)
+		parsed, parseErr := url.Parse(path)
+		if parseErr != nil || parsed.IsAbs() || !strings.HasPrefix(parsed.Path, "/") {
+			continue
+		}
+		path = parsed.EscapedPath()
+		if parsed.RawQuery != "" {
+			path += "?" + parsed.RawQuery
+		}
 		if _, duplicate := seen[path]; duplicate {
 			continue
 		}
 		seen[path] = struct{}{}
 		fmt.Fprintf(w, "<url><loc>%s%s</loc></url>", s.config.PublicURL, path)
-	}
-	if _, hasNews := seen["/news"]; !hasNews {
-		fmt.Fprintf(w, "<url><loc>%s/news</loc></url>", s.config.PublicURL)
 	}
 	fmt.Fprint(w, "</urlset>")
 }

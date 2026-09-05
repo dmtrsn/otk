@@ -27,6 +27,37 @@ func NewNavigation(
 	return &Navigation{repository: repository, pages: pages, audit: audit, clock: clock}
 }
 
+// PublicItems returns the enabled, renderable Navigation Items. Page-backed
+// items follow the Page publication state, while invalid out-of-band custom
+// URLs fail closed instead of reaching the public header.
+func (n *Navigation) PublicItems(ctx context.Context) ([]domain.NavigationItem, error) {
+	items, err := n.repository.ListNavigationItems(ctx)
+	if err != nil {
+		return nil, err
+	}
+	public := make([]domain.NavigationItem, 0, len(items))
+	for _, item := range items {
+		if !item.Enabled {
+			continue
+		}
+		switch item.TargetType {
+		case domain.NavigationTargetPage:
+			if item.PageSlug == "" || !item.PagePublished {
+				continue
+			}
+		case domain.NavigationTargetCustomURL:
+			if !safeNavigationURL(item.CustomURL) {
+				continue
+			}
+		case domain.NavigationTargetNone:
+		default:
+			continue
+		}
+		public = append(public, item)
+	}
+	return public, nil
+}
+
 func (n *Navigation) AdminItems(ctx context.Context, actor domain.User) ([]domain.NavigationItem, error) {
 	if !actor.Role.IsAdmin() {
 		return nil, domain.ErrForbidden

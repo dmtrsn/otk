@@ -130,7 +130,7 @@ func TestAnonymousFiscalizationPOSTRemainsRateLimited(t *testing.T) {
 	}
 }
 
-func TestBankCardsPageIsPublicAndDiscoverableFromCMSMenu(t *testing.T) {
+func TestBankCardsPageIsPublicAndDiscoverableFromManagedNavigation(t *testing.T) {
 	server, _ := newPublicComplianceWebServer(t)
 	response := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/bank-cards", nil)
@@ -150,35 +150,36 @@ func TestBankCardsPageIsPublicAndDiscoverableFromCMSMenu(t *testing.T) {
 			t.Errorf("bank cards page does not contain %q", expected)
 		}
 	}
-	if count := strings.Count(body, `href="/bank-cards">Банковские карты</a>`); count != 1 {
+	if count := strings.Count(headerNavigation(body), `href="/bank-cards"`); count != 1 {
 		t.Errorf("bank cards menu entries = %d, want exactly one", count)
 	}
 }
 
-func TestPublicHeaderUsesSingleCMSNavigationEntryForNewsAndPassengers(t *testing.T) {
+func TestPublicHeaderUsesManagedNavigationOnly(t *testing.T) {
 	server, _ := newPublicComplianceWebServer(t)
 	handler := server.Handler()
 
-	passengersRequest := httptest.NewRequest(http.MethodGet, "/passengers", nil)
-	passengersResponse := httptest.NewRecorder()
-	handler.ServeHTTP(passengersResponse, passengersRequest)
-	if passengersResponse.Code != http.StatusOK {
-		t.Fatalf("GET /passengers status = %d; body = %s", passengersResponse.Code, passengersResponse.Body.String())
+	request := httptest.NewRequest(http.MethodGet, "/bank-cards", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET /bank-cards status = %d; body = %s", response.Code, response.Body.String())
 	}
-	if !strings.Contains(passengersResponse.Body.String(), "<h1>Пассажирам</h1>") {
-		t.Errorf("GET /passengers did not render its CMS page: %s", passengersResponse.Body.String())
-	}
-	navigation := headerNavigation(passengersResponse.Body.String())
+	navigation := headerNavigation(response.Body.String())
 	for link, want := range map[string]int{
-		`href="/news">Новости</a>`:          1,
-		`href="/passengers">Пассажирам</a>`: 1,
+		`href="/news">Новости</a>`:                   1,
+		`href="/">Пассажирам</a>`:                    1,
+		`href="/cards">Виды карт</a>`:                1,
+		`href="/bank-cards"`:                         1,
+		`href="/tariffs">Тарифы</a>`:                 1,
+		`href="/payment-methods">Способы оплаты</a>`: 1,
 	} {
 		if got := strings.Count(navigation, link); got != want {
 			t.Errorf("header navigation entries for %q = %d, want %d; navigation = %s", link, got, want, navigation)
 		}
 	}
-	if strings.Contains(navigation, `href="/">Пассажирам</a>`) {
-		t.Errorf("passengers navigation still points to home: %s", navigation)
+	if strings.Contains(navigation, `href="/passengers"`) || strings.Contains(navigation, "Старое меню страницы") {
+		t.Errorf("legacy Page menu state reached the managed header: %s", navigation)
 	}
 
 	homeRequest := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -189,17 +190,20 @@ func TestPublicHeaderUsesSingleCMSNavigationEntryForNewsAndPassengers(t *testing
 	}
 }
 
-func TestBuildMenuDoesNotDuplicateCMSItems(t *testing.T) {
-	menu := buildMenu([]domain.Page{
-		{Slug: "news", Title: "Новости", InMenu: true, Published: true},
-		{Slug: "news", Title: "Новости", InMenu: true, Published: true},
-		{Slug: "passengers", Title: "Пассажирам", InMenu: true, Published: true},
-	})
-	if len(menu) != 2 {
-		t.Fatalf("menu entries = %d, want 2: %#v", len(menu), menu)
+func TestBuildMenuUsesManagedHierarchyAndActiveState(t *testing.T) {
+	menu := buildMenu([]domain.NavigationItem{
+		{ID: "passengers", Label: "Пассажирам", TargetType: domain.NavigationTargetPage, PageSlug: "home"},
+		{ID: "cards", ParentID: "passengers", Label: "Виды карт", TargetType: domain.NavigationTargetPage, PageSlug: "cards", SortOrder: 10},
+		{ID: "bank-cards", ParentID: "passengers", Label: "Банковские карты", TargetType: domain.NavigationTargetPage, PageSlug: "bank-cards", SortOrder: 20},
+	}, "bank-cards", "/bank-cards")
+	if len(menu) != 1 || len(menu[0].Children) != 2 {
+		t.Fatalf("managed menu hierarchy = %#v", menu)
 	}
-	if menu[0].Page.Slug != "news" || menu[1].Page.Slug != "passengers" {
-		t.Errorf("menu = %#v, want unique news and passengers items", menu)
+	if menu[0].URL != "/" || !menu[0].SectionActive || menu[0].Active {
+		t.Fatalf("passenger parent state = %#v", menu[0])
+	}
+	if menu[0].Children[0].Item.PageSlug != "cards" || !menu[0].Children[1].Active {
+		t.Errorf("managed child state = %#v", menu[0].Children)
 	}
 }
 
@@ -238,7 +242,10 @@ func newPublicComplianceWebServer(t *testing.T) (*Server, *publicComplianceTrans
 			},
 			"passengers": {
 				Slug: "passengers", Title: "Пассажирам",
-				Lead: "Информация и сервисы для пассажиров", Published: true,
+				Lead: "Старое меню страницы", InMenu: true, Published: true,
+			},
+			"legacy-menu-page": {
+				Slug: "legacy-menu-page", Title: "Старое меню страницы", InMenu: true, Published: true,
 			},
 			"news": {
 				Slug: "news", Title: "Новости", Published: true,
@@ -254,24 +261,28 @@ func newPublicComplianceWebServer(t *testing.T) (*Server, *publicComplianceTrans
 					`<p><a href="https://securepayments.sberbank.ru/sberbilet">СберБилет</a></p>`,
 			},
 		},
-		menu: []domain.Page{
-			{Slug: "news", Title: "Новости", InMenu: true, Published: true},
-			{Slug: "passengers", Title: "Пассажирам", InMenu: true, Published: true},
-			{Slug: "cards", Title: "Виды карт", InMenu: true, Published: true},
-			{Slug: "bank-cards", Title: "Банковские карты", ParentSlug: "cards", InMenu: true, Published: true},
-		},
 	}
+	navigationRepository := publicComplianceNavigationRepository{items: []domain.NavigationItem{
+		{ID: "news", Label: "Новости", TargetType: domain.NavigationTargetPage, PageID: "page-news", PageSlug: "news", PagePublished: true, SortOrder: 0, Enabled: true},
+		{ID: "passengers", Label: "Пассажирам", TargetType: domain.NavigationTargetPage, PageID: "page-home", PageSlug: "home", PagePublished: true, SortOrder: 10, Enabled: true},
+		{ID: "cards", Label: "Виды карт", TargetType: domain.NavigationTargetPage, PageSlug: "cards", PagePublished: true, ParentID: "passengers", SortOrder: 10, Enabled: true},
+		{ID: "bank-cards", Label: "Банковские карты", TargetType: domain.NavigationTargetPage, PageSlug: "bank-cards", PagePublished: true, ParentID: "passengers", SortOrder: 20, Enabled: true},
+		{ID: "tariffs", Label: "Тарифы", TargetType: domain.NavigationTargetPage, PageSlug: "tariffs", PagePublished: true, ParentID: "passengers", SortOrder: 30, Enabled: true},
+		{ID: "payment-methods", Label: "Способы оплаты", TargetType: domain.NavigationTargetPage, PageSlug: "payment-methods", PagePublished: true, ParentID: "passengers", SortOrder: 40, Enabled: true},
+		{ID: "disabled", Label: "Скрытый пункт", TargetType: domain.NavigationTargetCustomURL, CustomURL: "/hidden", SortOrder: 20, Enabled: false},
+	}}
 	transport := &publicComplianceTransport{}
 	return &Server{
 		config: ServerConfig{
 			PublicURL: "https://example.test", CookieName: "session", MaxBodyBytes: 1 << 20,
 		},
-		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
-		render:  renderer,
-		auth:    &service.Auth{},
-		content: service.NewContent(repository, nil, nil, nil, nil),
-		support: service.NewSupport(nil, transport, nil, nil, nil, ""),
-		limiter: newRateLimiter(),
+		logger:     slog.New(slog.NewTextHandler(io.Discard, nil)),
+		render:     renderer,
+		auth:       &service.Auth{},
+		content:    service.NewContent(repository, nil, nil, nil, nil),
+		navigation: service.NewNavigation(navigationRepository, repository, nil, nil),
+		support:    service.NewSupport(nil, transport, nil, nil, nil, ""),
+		limiter:    newRateLimiter(),
 	}, transport
 }
 
@@ -287,11 +298,6 @@ func cookieNamed(cookies []*http.Cookie, name string) *http.Cookie {
 type publicComplianceContentRepository struct {
 	ports.ContentRepository
 	pages map[string]domain.Page
-	menu  []domain.Page
-}
-
-func (r publicComplianceContentRepository) Menu(context.Context) ([]domain.Page, error) {
-	return append([]domain.Page(nil), r.menu...), nil
 }
 
 func (r publicComplianceContentRepository) PageBySlug(_ context.Context, slug string, _ bool) (domain.Page, error) {
@@ -312,6 +318,15 @@ func (publicComplianceContentRepository) ListFAQs(context.Context, bool) ([]doma
 
 func (publicComplianceContentRepository) ListCardProducts(context.Context, string) ([]domain.CardProduct, error) {
 	return nil, nil
+}
+
+type publicComplianceNavigationRepository struct {
+	ports.NavigationRepository
+	items []domain.NavigationItem
+}
+
+func (r publicComplianceNavigationRepository) ListNavigationItems(context.Context) ([]domain.NavigationItem, error) {
+	return append([]domain.NavigationItem(nil), r.items...), nil
 }
 
 type publicComplianceTransport struct {

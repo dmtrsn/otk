@@ -17,8 +17,11 @@ import (
 )
 
 type MenuItem struct {
-	Page     domain.Page
-	Children []domain.Page
+	Item          domain.NavigationItem
+	URL           string
+	Active        bool
+	SectionActive bool
+	Children      []MenuItem
 }
 
 type NavigationAdminItem struct {
