@@ -216,6 +216,18 @@
 - Regression coverage verifies a single managed `Новости`, one clickable `Пассажирам` target at `/`, the four-child sibling hierarchy, managed ordering, disabled/unpublished/unsafe items being omitted, legacy Page `in_menu` state having no header effect, active child/parent states, clickable-parent and linkless-group semantics, responsive expansion hooks, Page-form control removal, child preservation across clickable/linkless changes, and the logo/home link.
 - Checks executed for Phase 2: focused `go test ./internal/core/service ./internal/delivery/web ./internal/platform/database` — passed; `node --check internal/delivery/web/static/js/app.js` — passed; `make check` — passed (`gofmt`, `go vet ./...`, `go test ./...`); `make build` — passed through the host toolchain after the sandboxed Snap invocation hit its known `cap_dac_override` limitation; `git diff --check` — passed. No live database/browser walkthrough was available because PostgreSQL was not listening and the Docker daemon was inaccessible; migration and SSR behavior are covered by repository/service/render/handler contract tests.
 
+### Managed navigation acceptance review — 2026-09-06
+
+- ✅ passed — Pages and Navigation remain independent: Page edits do not control header visibility, order, nesting, labels, or item targets; standalone Pages are supported; deleting a Navigation Item does not delete its Page.
+- ✅ passed — Navigation is the sole ordinary public-header and sitemap source, supports CMS Page/custom URL/no-link targets, omits disabled or unavailable items, preserves sibling ordering, and renders exactly one initial `Новости` item.
+- ✅ passed — The safe forward-only migrations use Page slugs to resolve existing records, create no Pages, use restrictive references, and establish `Пассажирам` → `/` with the four required direct children, including `Банковские карты` beside—not beneath—`Виды карт`.
+- ✅ passed — Service and database constraints enforce a maximum of two levels, prevent invalid tree changes, retain children when a parent changes between a Page target and `Без ссылки`, and support additional generic dropdown groups.
+- ✅ passed — Desktop clickable parents use a link plus a separate expansion button; no-link groups use buttons rather than fake links. Desktop pointer entry now synchronizes the visible submenu with `aria-expanded`; Escape returns focus to the expansion control.
+- ✅ passed — Mobile uses distinct navigation and expansion controls for clickable parents, semantic full-width buttons for no-link groups, and responsive submenu behavior. Links render as `<a>` and expansion-only controls as `<button>`.
+- ✅ passed — Logo/home navigation and authentication/account controls remain outside managed ordinary-header items and retain their existing routes and responsive layout.
+- ⚠️ environment-dependent — the restricted sandbox cannot start its Snap Go executable (`cap_dac_override` unavailable). The requested `make check` and `make build` passed with the approved host toolchain; JavaScript syntax and `git diff --check` also passed.
+- No ❌ managed-navigation acceptance items remain.
+
 ### Final acceptance checklist
 
 - ✅ Card descriptions use the shared news/page rich-text editor, are sanitized before persistence and again on public read, and are rendered only through the sanitized rich-content path.

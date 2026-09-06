@@ -28,6 +28,11 @@
       const open = item.classList.contains("submenu-open");
       setOpen(!open, open);
     });
+    item.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" && window.matchMedia("(min-width: 981px)").matches) {
+        setOpen(true);
+      }
+    });
     item.addEventListener("focusin", (event) => {
       if (event.target !== button && !item.classList.contains("submenu-closed")) setOpen(true);
     });
