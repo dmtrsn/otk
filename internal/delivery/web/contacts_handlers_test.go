@@ -56,7 +56,7 @@ func TestContactsRendersConfiguredSupportAndSelectedOfficeMap(t *testing.T) {
 		`href="mailto:support@example.test"`, "По будням 09:00–18:00",
 		`href="tel:&#43;78461111111"`, `href="mailto:one@example.test"`,
 		`office=office-one#offices-map`, `office=office-two#offices-map`,
-		"Второй офис на карте", "Координаты: 53.507800, 49.420400",
+		"Тольятти", "Второй офис на карте", "Координаты: 53.507800, 49.420400",
 		"49.420400%2C53.507800", "50.086700%2C53.185100",
 	} {
 		if !strings.Contains(body, expected) {

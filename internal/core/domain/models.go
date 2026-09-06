@@ -131,8 +131,26 @@ type Document struct {
 	UpdatedAt   time.Time
 }
 
+// City is the single catalog location directory shared by card products,
+// tariffs, and offices. Catalog models retain the joined City display name so
+// public and administrator templates never need to resolve references.
+type City struct {
+	ID        string
+	Name      string
+	Enabled   bool
+	SortOrder int
+}
+
+type TariffPeriod struct {
+	ID        string
+	Name      string
+	Enabled   bool
+	SortOrder int
+}
+
 type Office struct {
 	ID          string
+	CityID      string
 	City        string
 	Name        string
 	Address     string
@@ -146,12 +164,12 @@ type Office struct {
 
 type CardProduct struct {
 	ID          string
+	CityID      string
 	City        string
 	Slug        string
 	Name        string
 	Audience    string
 	Description string
-	Accent      string
 	ImageURL    string
 	SortOrder   int
 	Published   bool
@@ -159,10 +177,12 @@ type CardProduct struct {
 
 type Tariff struct {
 	ID          string
+	CityID      string
 	City        string
 	Name        string
 	Description string
 	PriceKopeks int64
+	PeriodID    string
 	Period      string
 	SortOrder   int
 	Published   bool

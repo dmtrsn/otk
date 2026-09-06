@@ -100,13 +100,16 @@ func (s *Store) DeleteDocument(ctx context.Context, id string) error {
 func (s *Store) OfficeByID(ctx context.Context, id string) (domain.Office, error) {
 	var item domain.Office
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, city, name, address, phone, email, working_time,
-		       latitude, longitude, sort_order
-		FROM offices WHERE id = $1`, id,
+		SELECT item.id, item.city_id, city.name, item.name, item.address,
+		       item.phone, item.email, item.working_time, item.latitude,
+		       item.longitude, item.sort_order
+		FROM offices item
+		JOIN cities city ON city.id = item.city_id
+		WHERE item.id = $1`, id,
 	).Scan(
-		&item.ID, &item.City, &item.Name, &item.Address, &item.Phone,
-		&item.Email, &item.WorkingTime, &item.Latitude, &item.Longitude,
-		&item.SortOrder,
+		&item.ID, &item.CityID, &item.City, &item.Name, &item.Address,
+		&item.Phone, &item.Email, &item.WorkingTime, &item.Latitude,
+		&item.Longitude, &item.SortOrder,
 	)
 	if err != nil {
 		return domain.Office{}, mapError(err)
@@ -119,28 +122,27 @@ func (s *Store) SaveOffice(ctx context.Context, item domain.Office) (domain.Offi
 	if item.ID == "" {
 		row = s.pool.QueryRow(ctx, `
 			INSERT INTO offices (
-				city, name, address, phone, email, working_time,
+				city_id, name, address, phone, email, working_time,
 				latitude, longitude, sort_order
 			) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-			RETURNING id, city, name, address, phone, email, working_time,
+			RETURNING id, city_id, name, address, phone, email, working_time,
 			          latitude, longitude, sort_order`,
-			item.City, item.Name, item.Address, item.Phone, item.Email,
+			item.CityID, item.Name, item.Address, item.Phone, item.Email,
 			item.WorkingTime, item.Latitude, item.Longitude, item.SortOrder)
 	} else {
 		row = s.pool.QueryRow(ctx, `
 			UPDATE offices SET
-				city=$2, name=$3, address=$4, phone=$5, email=$6,
+				city_id=$2, name=$3, address=$4, phone=$5, email=$6,
 				working_time=$7, latitude=$8, longitude=$9, sort_order=$10
 			WHERE id=$1
-			RETURNING id, city, name, address, phone, email, working_time,
+			RETURNING id, city_id, name, address, phone, email, working_time,
 			          latitude, longitude, sort_order`,
-			item.ID, item.City, item.Name, item.Address, item.Phone, item.Email,
+			item.ID, item.CityID, item.Name, item.Address, item.Phone, item.Email,
 			item.WorkingTime, item.Latitude, item.Longitude, item.SortOrder)
 	}
 	if err := row.Scan(
-		&item.ID, &item.City, &item.Name, &item.Address, &item.Phone,
-		&item.Email, &item.WorkingTime, &item.Latitude, &item.Longitude,
-		&item.SortOrder,
+		&item.ID, &item.CityID, &item.Name, &item.Address, &item.Phone,
+		&item.Email, &item.WorkingTime, &item.Latitude, &item.Longitude, &item.SortOrder,
 	); err != nil {
 		return domain.Office{}, mapError(err)
 	}
@@ -153,8 +155,12 @@ func (s *Store) DeleteOffice(ctx context.Context, id string) error {
 
 func (s *Store) ListAllCardProducts(ctx context.Context) ([]domain.CardProduct, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, slug, name, audience, description, accent, image_url, sort_order, published
-		FROM card_products ORDER BY sort_order, city, name`)
+		SELECT item.id, item.city_id, city.name, item.slug, item.name,
+		       item.audience, item.description, item.image_url,
+		       item.sort_order, item.published
+		FROM card_products item
+		JOIN cities city ON city.id = item.city_id
+		ORDER BY item.sort_order, city.name, item.name`)
 	if err != nil {
 		return nil, fmt.Errorf("все виды карт: %w", err)
 	}
@@ -163,8 +169,8 @@ func (s *Store) ListAllCardProducts(ctx context.Context) ([]domain.CardProduct, 
 	for rows.Next() {
 		var item domain.CardProduct
 		if err := rows.Scan(
-			&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-			&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
+			&item.ID, &item.CityID, &item.City, &item.Slug, &item.Name, &item.Audience,
+			&item.Description, &item.ImageURL, &item.SortOrder, &item.Published,
 		); err != nil {
 			return nil, fmt.Errorf("вид карты: %w", err)
 		}
@@ -176,11 +182,15 @@ func (s *Store) ListAllCardProducts(ctx context.Context) ([]domain.CardProduct, 
 func (s *Store) CardProductByID(ctx context.Context, id string) (domain.CardProduct, error) {
 	var item domain.CardProduct
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, city, slug, name, audience, description, accent, image_url, sort_order, published
-		FROM card_products WHERE id = $1`, id,
+		SELECT item.id, item.city_id, city.name, item.slug, item.name,
+		       item.audience, item.description, item.image_url,
+		       item.sort_order, item.published
+		FROM card_products item
+		JOIN cities city ON city.id = item.city_id
+		WHERE item.id = $1`, id,
 	).Scan(
-		&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-		&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
+		&item.ID, &item.CityID, &item.City, &item.Slug, &item.Name, &item.Audience,
+		&item.Description, &item.ImageURL, &item.SortOrder, &item.Published,
 	)
 	if err != nil {
 		return domain.CardProduct{}, mapError(err)
@@ -193,24 +203,24 @@ func (s *Store) SaveCardProduct(ctx context.Context, item domain.CardProduct) (d
 	if item.ID == "" {
 		row = s.pool.QueryRow(ctx, `
 			INSERT INTO card_products (
-				city, slug, name, audience, description, accent, image_url, sort_order, published
-			) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-			RETURNING id, city, slug, name, audience, description, accent, image_url, sort_order, published`,
-			item.City, item.Slug, item.Name, item.Audience, item.Description,
-			item.Accent, item.ImageURL, item.SortOrder, item.Published)
+				city_id, slug, name, audience, description, image_url, sort_order, published
+			) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+			RETURNING id, city_id, slug, name, audience, description, image_url, sort_order, published`,
+			item.CityID, item.Slug, item.Name, item.Audience, item.Description,
+			item.ImageURL, item.SortOrder, item.Published)
 	} else {
 		row = s.pool.QueryRow(ctx, `
 			UPDATE card_products SET
-				city=$2, slug=$3, name=$4, audience=$5, description=$6,
-				accent=$7, image_url=$8, sort_order=$9, published=$10
+				city_id=$2, slug=$3, name=$4, audience=$5, description=$6,
+				image_url=$7, sort_order=$8, published=$9
 			WHERE id=$1
-			RETURNING id, city, slug, name, audience, description, accent, image_url, sort_order, published`,
-			item.ID, item.City, item.Slug, item.Name, item.Audience,
-			item.Description, item.Accent, item.ImageURL, item.SortOrder, item.Published)
+			RETURNING id, city_id, slug, name, audience, description, image_url, sort_order, published`,
+			item.ID, item.CityID, item.Slug, item.Name, item.Audience,
+			item.Description, item.ImageURL, item.SortOrder, item.Published)
 	}
 	if err := row.Scan(
-		&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-		&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
+		&item.ID, &item.CityID, &item.Slug, &item.Name, &item.Audience,
+		&item.Description, &item.ImageURL, &item.SortOrder, &item.Published,
 	); err != nil {
 		return domain.CardProduct{}, mapError(err)
 	}
@@ -223,8 +233,13 @@ func (s *Store) DeleteCardProduct(ctx context.Context, id string) error {
 
 func (s *Store) ListAllTariffs(ctx context.Context) ([]domain.Tariff, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, name, description, price_kopeks, period, sort_order, published
-		FROM tariffs ORDER BY sort_order, city, name`)
+		SELECT item.id, item.city_id, city.name, item.name, item.description,
+		       item.price_kopeks, item.period_id, period.name,
+		       item.sort_order, item.published
+		FROM tariffs item
+		JOIN cities city ON city.id = item.city_id
+		JOIN tariff_periods period ON period.id = item.period_id
+		ORDER BY item.sort_order, city.name, item.name`)
 	if err != nil {
 		return nil, fmt.Errorf("все тарифы: %w", err)
 	}
@@ -233,8 +248,8 @@ func (s *Store) ListAllTariffs(ctx context.Context) ([]domain.Tariff, error) {
 	for rows.Next() {
 		var item domain.Tariff
 		if err := rows.Scan(
-			&item.ID, &item.City, &item.Name, &item.Description,
-			&item.PriceKopeks, &item.Period, &item.SortOrder, &item.Published,
+			&item.ID, &item.CityID, &item.City, &item.Name, &item.Description,
+			&item.PriceKopeks, &item.PeriodID, &item.Period, &item.SortOrder, &item.Published,
 		); err != nil {
 			return nil, fmt.Errorf("тариф: %w", err)
 		}
@@ -246,11 +261,16 @@ func (s *Store) ListAllTariffs(ctx context.Context) ([]domain.Tariff, error) {
 func (s *Store) TariffByID(ctx context.Context, id string) (domain.Tariff, error) {
 	var item domain.Tariff
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, city, name, description, price_kopeks, period, sort_order, published
-		FROM tariffs WHERE id = $1`, id,
+		SELECT item.id, item.city_id, city.name, item.name, item.description,
+		       item.price_kopeks, item.period_id, period.name,
+		       item.sort_order, item.published
+		FROM tariffs item
+		JOIN cities city ON city.id = item.city_id
+		JOIN tariff_periods period ON period.id = item.period_id
+		WHERE item.id = $1`, id,
 	).Scan(
-		&item.ID, &item.City, &item.Name, &item.Description,
-		&item.PriceKopeks, &item.Period, &item.SortOrder, &item.Published,
+		&item.ID, &item.CityID, &item.City, &item.Name, &item.Description,
+		&item.PriceKopeks, &item.PeriodID, &item.Period, &item.SortOrder, &item.Published,
 	)
 	if err != nil {
 		return domain.Tariff{}, mapError(err)
@@ -263,24 +283,24 @@ func (s *Store) SaveTariff(ctx context.Context, item domain.Tariff) (domain.Tari
 	if item.ID == "" {
 		row = s.pool.QueryRow(ctx, `
 			INSERT INTO tariffs (
-				city, name, description, price_kopeks, period, sort_order, published
+				city_id, name, description, price_kopeks, period_id, sort_order, published
 			) VALUES ($1,$2,$3,$4,$5,$6,$7)
-			RETURNING id, city, name, description, price_kopeks, period, sort_order, published`,
-			item.City, item.Name, item.Description, item.PriceKopeks,
-			item.Period, item.SortOrder, item.Published)
+			RETURNING id, city_id, name, description, price_kopeks, period_id, sort_order, published`,
+			item.CityID, item.Name, item.Description, item.PriceKopeks,
+			item.PeriodID, item.SortOrder, item.Published)
 	} else {
 		row = s.pool.QueryRow(ctx, `
 			UPDATE tariffs SET
-				city=$2, name=$3, description=$4, price_kopeks=$5,
-				period=$6, sort_order=$7, published=$8
+				city_id=$2, name=$3, description=$4, price_kopeks=$5,
+				period_id=$6, sort_order=$7, published=$8
 			WHERE id=$1
-			RETURNING id, city, name, description, price_kopeks, period, sort_order, published`,
-			item.ID, item.City, item.Name, item.Description, item.PriceKopeks,
-			item.Period, item.SortOrder, item.Published)
+			RETURNING id, city_id, name, description, price_kopeks, period_id, sort_order, published`,
+			item.ID, item.CityID, item.Name, item.Description, item.PriceKopeks,
+			item.PeriodID, item.SortOrder, item.Published)
 	}
 	if err := row.Scan(
-		&item.ID, &item.City, &item.Name, &item.Description,
-		&item.PriceKopeks, &item.Period, &item.SortOrder, &item.Published,
+		&item.ID, &item.CityID, &item.Name, &item.Description,
+		&item.PriceKopeks, &item.PeriodID, &item.SortOrder, &item.Published,
 	); err != nil {
 		return domain.Tariff{}, mapError(err)
 	}

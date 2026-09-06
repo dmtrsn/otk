@@ -35,7 +35,7 @@
         {{else if eq .CatalogMode "offices"}}
           <h2>Офис обслуживания</h2>
           <div class="form-row">
-            <label>Город<input name="city" value="{{.EditOffice.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
+            <label>Город<select name="city_id" required><option value="">Выберите город</option>{{range .Cities}}<option value="{{.ID}}" {{if eq $.EditOffice.CityID .ID}}selected{{end}}>{{if .Name}}{{.Name}}{{else}}(пустое старое значение){{end}}{{if not .Enabled}} (отключён){{end}}</option>{{end}}</select>{{template "form-error" (index .Errors "city_id")}}</label>
             <label>Название<input name="name" value="{{.EditOffice.Name}}" maxlength="200" required>{{template "form-error" (index .Errors "name")}}</label>
           </div>
           <label>Адрес<input name="address" value="{{.EditOffice.Address}}" required>{{template "form-error" (index .Errors "address")}}</label>
@@ -52,7 +52,7 @@
         {{else if eq .CatalogMode "cards"}}
           <h2>Вид транспортной карты</h2>
           <div class="form-row">
-            <label>Город<input name="city" value="{{.EditProduct.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
+            <label>Город<select name="city_id" required><option value="">Выберите город</option>{{range .Cities}}<option value="{{.ID}}" {{if eq $.EditProduct.CityID .ID}}selected{{end}}>{{if .Name}}{{.Name}}{{else}}(пустое старое значение){{end}}{{if not .Enabled}} (отключён){{end}}</option>{{end}}</select>{{template "form-error" (index .Errors "city_id")}}</label>
             <label>Название<input name="name" value="{{.EditProduct.Name}}" maxlength="220" required>{{template "form-error" (index .Errors "name")}}</label>
           </div>
           <label>Адрес карточки<input name="slug" value="{{.EditProduct.Slug}}" maxlength="140" pattern="[a-z0-9-]+" placeholder="samara-civil" required>{{template "form-error" (index .Errors "slug")}}</label>
@@ -68,11 +68,10 @@
             {{template "form-error" (index .Errors "image_url")}}
           </label>
           {{if .EditProduct.ImageURL}}<figure class="catalog-image-preview"><img src="{{.EditProduct.ImageURL}}" alt="Предпросмотр: {{.EditProduct.Name}}"></figure>{{end}}
-          <label>Цвет<select name="accent"><option value="blue" {{if eq .EditProduct.Accent "blue"}}selected{{end}}>Синий</option><option value="green" {{if eq .EditProduct.Accent "green"}}selected{{end}}>Зелёный</option><option value="violet" {{if eq .EditProduct.Accent "violet"}}selected{{end}}>Фиолетовый</option><option value="orange" {{if eq .EditProduct.Accent "orange"}}selected{{end}}>Оранжевый</option></select></label>
         {{else if eq .CatalogMode "tariffs"}}
           <h2>Тариф</h2>
           <div class="form-row">
-            <label>Город<input name="city" value="{{.EditTariff.City}}" maxlength="120" list="cities-list" required>{{template "form-error" (index .Errors "city")}}</label>
+            <label>Город<select name="city_id" required><option value="">Выберите город</option>{{range .Cities}}<option value="{{.ID}}" {{if eq $.EditTariff.CityID .ID}}selected{{end}}>{{if .Name}}{{.Name}}{{else}}(пустое старое значение){{end}}{{if not .Enabled}} (отключён){{end}}</option>{{end}}</select>{{template "form-error" (index .Errors "city_id")}}</label>
             <label>Название<input name="name" value="{{.EditTariff.Name}}" maxlength="220" required>{{template "form-error" (index .Errors "name")}}</label>
           </div>
           <div class="field-group">
@@ -82,7 +81,7 @@
           </div>
           <div class="form-row">
             <label>Стоимость, ₽<input name="price" value="{{rublesInput .EditTariff.PriceKopeks}}" inputmode="decimal" required>{{template "form-error" (index .Errors "price")}}</label>
-            <label>Период<input name="period" value="{{.EditTariff.Period}}" maxlength="120" placeholder="за поездку / 30 дней" required>{{template "form-error" (index .Errors "period")}}</label>
+            <label>Период<select name="period_id" required><option value="">Выберите период</option>{{range .TariffPeriods}}<option value="{{.ID}}" {{if eq $.EditTariff.PeriodID .ID}}selected{{end}}>{{if .Name}}{{.Name}}{{else}}(пустое старое значение){{end}}{{if not .Enabled}} (отключён){{end}}</option>{{end}}</select>{{template "form-error" (index .Errors "period_id")}}</label>
           </div>
         {{end}}
       </div>
@@ -105,7 +104,6 @@
       </div>
       {{end}}
     </aside>
-    <datalist id="cities-list">{{range .Cities}}<option value="{{.}}">{{end}}</datalist>
   </form>
 </section>
 {{end}}

@@ -1,0 +1,81 @@
+{{define "content"}}
+<section class="admin-shell">
+  {{template "admin-heading" .}}
+  <div class="container admin-layout">
+    {{template "admin-nav" .}}
+
+    <div class="admin-content">
+      <nav class="filter-pills" aria-label="Справочники">
+        <a class="{{if eq .ReferenceKind "cities"}}active{{end}}" href="/admin/references/cities">Города</a>
+        <a class="{{if eq .ReferenceKind "tariff-periods"}}active{{end}}" href="/admin/references/tariff-periods">Периоды тарифов</a>
+      </nav>
+
+      {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
+
+      <section class="admin-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>{{if .IsNew}}Добавить{{else}}Изменить{{end}} {{if eq .ReferenceKind "cities"}}город{{else}}период тарифа{{end}}</h2>
+            <p>Отключённые значения сохраняются в существующих материалах, но не предлагаются для новых.</p>
+          </div>
+        </div>
+        <form method="post" action="/admin/references/{{.ReferenceKind}}/save">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <input type="hidden" name="id" value="{{if eq .ReferenceKind "cities"}}{{.EditCity.ID}}{{else}}{{.EditTariffPeriod.ID}}{{end}}">
+          <div class="form-row">
+            <label>Название
+              <input name="name" value="{{if eq .ReferenceKind "cities"}}{{.EditCity.Name}}{{else}}{{.EditTariffPeriod.Name}}{{end}}" maxlength="120" required autofocus>
+              {{template "form-error" (index .Errors "name")}}
+            </label>
+            <label>Порядок
+              <input type="number" name="sort_order" min="0" max="10000" value="{{if eq .ReferenceKind "cities"}}{{.EditCity.SortOrder}}{{else}}{{.EditTariffPeriod.SortOrder}}{{end}}" required>
+              {{template "form-error" (index .Errors "sort_order")}}
+            </label>
+          </div>
+          <label class="check-row"><input type="checkbox" name="enabled" {{if eq .ReferenceKind "cities"}}{{if .EditCity.Enabled}}checked{{end}}{{else}}{{if .EditTariffPeriod.Enabled}}checked{{end}}{{end}}><span>Доступен для выбора</span></label>
+          <div class="dialog-actions">
+            <button class="button" type="submit">Сохранить</button>
+            {{if not .IsNew}}<a class="button button-ghost" href="/admin/references/{{.ReferenceKind}}">Отмена</a>{{end}}
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>{{if eq .ReferenceKind "cities"}}Города{{else}}Периоды тарифов{{end}}</h2><p>Порядок используется в списках выбора.</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Название</th><th>Порядок</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              {{if eq .ReferenceKind "cities"}}
+                {{range .Cities}}
+                <tr>
+                  <td><strong>{{if .Name}}{{.Name}}{{else}}(пустое старое значение){{end}}</strong></td>
+                  <td>{{.SortOrder}}</td>
+                  <td>{{if .Enabled}}<span class="status status-success">Активен</span>{{else}}<span class="status status-pending">Отключён</span>{{end}}</td>
+                  <td class="table-actions">
+                    <a class="icon-button" href="/admin/references/cities?edit={{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a>
+                    <form method="post" action="/admin/references/cities/{{.ID}}/delete"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="icon-button link-danger" type="submit" title="Удалить" data-confirm-button="Удалить неиспользуемый город?"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg></button></form>
+                  </td>
+                </tr>
+                {{else}}<tr><td colspan="4">Городов пока нет.</td></tr>{{end}}
+              {{else}}
+                {{range .TariffPeriods}}
+                <tr>
+                  <td><strong>{{if .Name}}{{.Name}}{{else}}(пустое старое значение){{end}}</strong></td>
+                  <td>{{.SortOrder}}</td>
+                  <td>{{if .Enabled}}<span class="status status-success">Активен</span>{{else}}<span class="status status-pending">Отключён</span>{{end}}</td>
+                  <td class="table-actions">
+                    <a class="icon-button" href="/admin/references/tariff-periods?edit={{.ID}}" title="Редактировать"><svg aria-hidden="true"><use href="/static/img/icons.svg#edit"></use></svg></a>
+                    <form method="post" action="/admin/references/tariff-periods/{{.ID}}/delete"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="icon-button link-danger" type="submit" title="Удалить" data-confirm-button="Удалить неиспользуемый период?"><svg aria-hidden="true"><use href="/static/img/icons.svg#trash"></use></svg></button></form>
+                  </td>
+                </tr>
+                {{else}}<tr><td colspan="4">Периодов пока нет.</td></tr>{{end}}
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{{end}}

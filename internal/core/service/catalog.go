@@ -14,6 +14,7 @@ import (
 
 type Catalog struct {
 	repository ports.ContentRepository
+	references ports.ReferenceRepository
 	audit      ports.AuditRepository
 	sanitizer  ports.HTMLSanitizer
 	clock      ports.Clock
@@ -21,11 +22,15 @@ type Catalog struct {
 
 func NewCatalog(
 	repository ports.ContentRepository,
+	references ports.ReferenceRepository,
 	audit ports.AuditRepository,
 	sanitizer ports.HTMLSanitizer,
 	clock ports.Clock,
 ) *Catalog {
-	return &Catalog{repository: repository, audit: audit, sanitizer: sanitizer, clock: clock}
+	return &Catalog{
+		repository: repository, references: references, audit: audit,
+		sanitizer: sanitizer, clock: clock,
+	}
 }
 
 func (c *Catalog) FAQ(ctx context.Context, actor domain.User, id string) (domain.FAQ, error) {
@@ -132,16 +137,25 @@ func (c *Catalog) SaveOffice(
 	if !actor.Role.CanEdit() {
 		return domain.Office{}, domain.ErrForbidden
 	}
-	item.City = strings.TrimSpace(item.City)
+	currentCityID := ""
+	if item.ID != "" {
+		existing, err := c.repository.OfficeByID(ctx, item.ID)
+		if err != nil {
+			return item, err
+		}
+		currentCityID = existing.CityID
+	}
+	city, err := c.validCity(ctx, item.CityID, currentCityID)
+	if err != nil {
+		return item, err
+	}
+	item.CityID, item.City = city.ID, city.Name
 	item.Name = strings.TrimSpace(item.Name)
 	item.Address = strings.TrimSpace(item.Address)
 	item.Phone = strings.TrimSpace(item.Phone)
 	item.Email = strings.ToLower(strings.TrimSpace(item.Email))
 	item.WorkingTime = strings.TrimSpace(item.WorkingTime)
 	var validation domain.ValidationErrors
-	if item.City == "" || len([]rune(item.City)) > 120 {
-		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
-	}
 	if item.Name == "" || len([]rune(item.Name)) > 200 {
 		validation = append(validation, domain.FieldError{Field: "name", Message: "Укажите название офиса"})
 	}
@@ -203,17 +217,25 @@ func (c *Catalog) SaveCardProduct(
 	if !actor.Role.CanEdit() {
 		return domain.CardProduct{}, domain.ErrForbidden
 	}
-	item.City = strings.TrimSpace(item.City)
+	currentCityID := ""
+	if item.ID != "" {
+		existing, err := c.repository.CardProductByID(ctx, item.ID)
+		if err != nil {
+			return item, err
+		}
+		currentCityID = existing.CityID
+	}
+	city, err := c.validCity(ctx, item.CityID, currentCityID)
+	if err != nil {
+		return item, err
+	}
+	item.CityID, item.City = city.ID, city.Name
 	item.Slug = strings.ToLower(strings.TrimSpace(item.Slug))
 	item.Name = strings.TrimSpace(item.Name)
 	item.Audience = strings.TrimSpace(item.Audience)
 	item.Description = c.sanitizer.Sanitize(strings.TrimSpace(item.Description))
-	item.Accent = strings.ToLower(strings.TrimSpace(item.Accent))
 	item.ImageURL = strings.TrimSpace(item.ImageURL)
 	var validation domain.ValidationErrors
-	if item.City == "" || len([]rune(item.City)) > 120 {
-		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
-	}
 	if !slugPattern.MatchString(item.Slug) || len(item.Slug) > 140 {
 		validation = append(validation, domain.FieldError{Field: "slug", Message: "Латинские буквы, цифры и дефисы"})
 	}
@@ -222,9 +244,6 @@ func (c *Catalog) SaveCardProduct(
 	}
 	if len(item.ImageURL) > 2000 || (item.ImageURL != "" && !safeCatalogURL(item.ImageURL)) {
 		validation = append(validation, domain.FieldError{Field: "image_url", Message: "Укажите внутреннюю ссылку или HTTPS-адрес"})
-	}
-	if item.Accent != "blue" && item.Accent != "green" && item.Accent != "violet" && item.Accent != "orange" {
-		item.Accent = "blue"
 	}
 	if len(validation) > 0 {
 		return domain.CardProduct{}, validation
@@ -260,22 +279,32 @@ func (c *Catalog) SaveTariff(
 	if !actor.Role.CanEdit() {
 		return domain.Tariff{}, domain.ErrForbidden
 	}
-	item.City = strings.TrimSpace(item.City)
+	currentCityID, currentPeriodID := "", ""
+	if item.ID != "" {
+		existing, err := c.repository.TariffByID(ctx, item.ID)
+		if err != nil {
+			return item, err
+		}
+		currentCityID, currentPeriodID = existing.CityID, existing.PeriodID
+	}
+	city, err := c.validCity(ctx, item.CityID, currentCityID)
+	if err != nil {
+		return item, err
+	}
+	period, err := c.validTariffPeriod(ctx, item.PeriodID, currentPeriodID)
+	if err != nil {
+		return item, err
+	}
+	item.CityID, item.City = city.ID, city.Name
+	item.PeriodID, item.Period = period.ID, period.Name
 	item.Name = strings.TrimSpace(item.Name)
 	item.Description = c.sanitizer.Sanitize(strings.TrimSpace(item.Description))
-	item.Period = strings.TrimSpace(item.Period)
 	var validation domain.ValidationErrors
-	if item.City == "" || len([]rune(item.City)) > 120 {
-		validation = append(validation, domain.FieldError{Field: "city", Message: "Укажите город"})
-	}
 	if item.Name == "" || len([]rune(item.Name)) > 220 {
 		validation = append(validation, domain.FieldError{Field: "name", Message: "Введите название тарифа"})
 	}
 	if item.PriceKopeks < 0 || item.PriceKopeks > 100_000_000 {
 		validation = append(validation, domain.FieldError{Field: "price", Message: "Проверьте стоимость"})
-	}
-	if item.Period == "" || len([]rune(item.Period)) > 120 {
-		validation = append(validation, domain.FieldError{Field: "period", Message: "Укажите период действия"})
 	}
 	if len(validation) > 0 {
 		return domain.Tariff{}, validation
@@ -290,6 +319,48 @@ func (c *Catalog) SaveTariff(
 
 func (c *Catalog) DeleteTariff(ctx context.Context, actor domain.User, id, ip string) error {
 	return c.delete(ctx, actor, id, ip, "tariff", c.repository.DeleteTariff)
+}
+
+func (c *Catalog) validCity(
+	ctx context.Context,
+	cityID, currentCityID string,
+) (domain.City, error) {
+	cityID = strings.TrimSpace(cityID)
+	if cityID == "" {
+		return domain.City{}, domain.ValidationErrors{{Field: "city_id", Message: "Выберите город"}}
+	}
+	city, err := c.references.CityByID(ctx, cityID)
+	if errors.Is(err, domain.ErrNotFound) {
+		return domain.City{}, domain.ValidationErrors{{Field: "city_id", Message: "Выбранный город не существует"}}
+	}
+	if err != nil {
+		return domain.City{}, err
+	}
+	if !city.Enabled && city.ID != currentCityID {
+		return domain.City{}, domain.ValidationErrors{{Field: "city_id", Message: "Выбранный город отключён"}}
+	}
+	return city, nil
+}
+
+func (c *Catalog) validTariffPeriod(
+	ctx context.Context,
+	periodID, currentPeriodID string,
+) (domain.TariffPeriod, error) {
+	periodID = strings.TrimSpace(periodID)
+	if periodID == "" {
+		return domain.TariffPeriod{}, domain.ValidationErrors{{Field: "period_id", Message: "Выберите период"}}
+	}
+	period, err := c.references.TariffPeriodByID(ctx, periodID)
+	if errors.Is(err, domain.ErrNotFound) {
+		return domain.TariffPeriod{}, domain.ValidationErrors{{Field: "period_id", Message: "Выбранный период не существует"}}
+	}
+	if err != nil {
+		return domain.TariffPeriod{}, err
+	}
+	if !period.Enabled && period.ID != currentPeriodID {
+		return domain.TariffPeriod{}, domain.ValidationErrors{{Field: "period_id", Message: "Выбранный период отключён"}}
+	}
+	return period, nil
 }
 
 func (c *Catalog) delete(

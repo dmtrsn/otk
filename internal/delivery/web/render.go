@@ -79,7 +79,8 @@ type ViewData struct {
 	HasSelectedOffice      bool
 	Products               []domain.CardProduct
 	Tariffs                []domain.Tariff
-	Cities                 []string
+	Cities                 []domain.City
+	TariffPeriods          []domain.TariffPeriod
 	Receipt                *domain.Receipt
 	Account                domain.AccountOverview
 	Admin                  domain.AdminOverview
@@ -103,14 +104,17 @@ type ViewData struct {
 	OfficeLongitude        string
 	EditProduct            domain.CardProduct
 	EditTariff             domain.Tariff
+	EditCity               domain.City
+	EditTariffPeriod       domain.TariffPeriod
 	EditSiteSettings       domain.SiteSettings
 	Payment                *domain.Payment
 
-	AuthMode    string
-	CatalogMode string
-	IsNew       bool
-	Status      int
-	Message     string
+	AuthMode      string
+	CatalogMode   string
+	ReferenceKind string
+	IsNew         bool
+	Status        int
+	Message       string
 }
 
 type Renderer struct {
@@ -140,7 +144,6 @@ func NewRenderer() (*Renderer, error) {
 		"initials":              initials,
 		"query":                 queryURL,
 		"fileSize":              formatFileSize,
-		"accent":                accentClass,
 		"isImage":               isImagePath,
 		"richEditor": func(id, name, label, value string) richTextEditor {
 			return richTextEditor{ID: id, Name: name, Label: label, Value: value}
@@ -152,6 +155,7 @@ func NewRenderer() (*Renderer, error) {
 		"admin-dashboard", "admin-page-form", "admin-news-form",
 		"admin-catalog-form", "admin-user-detail", "admin-holiday-themes", "error",
 		"admin-site-settings", "admin-navigation", "admin-navigation-form",
+		"admin-references",
 	}
 	result := &Renderer{
 		templates:        make(map[string]*template.Template, len(pages)),
@@ -420,6 +424,10 @@ func auditEntityLabel(entity string) string {
 		return "вид карты"
 	case "tariff":
 		return "тариф"
+	case "city":
+		return "город"
+	case "tariff_period":
+		return "период тарифа"
 	case "file":
 		return "файл"
 	case "feedback":
@@ -486,15 +494,6 @@ func formatFileSize(size int64) string {
 		return fmt.Sprintf("%.1f КБ", float64(size)/1024)
 	default:
 		return fmt.Sprintf("%.1f МБ", float64(size)/(1<<20))
-	}
-}
-
-func accentClass(value string) string {
-	switch value {
-	case "green", "violet", "orange":
-		return value
-	default:
-		return "blue"
 	}
 }
 

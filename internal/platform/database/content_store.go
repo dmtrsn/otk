@@ -313,9 +313,12 @@ func (s *Store) ListDocuments(ctx context.Context, includeDraft bool) ([]domain.
 
 func (s *Store) ListOffices(ctx context.Context) ([]domain.Office, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, name, address, phone, email, working_time,
-		       latitude, longitude, sort_order
-		FROM offices ORDER BY sort_order, city, name`)
+		SELECT item.id, item.city_id, city.name, item.name, item.address,
+		       item.phone, item.email, item.working_time, item.latitude,
+		       item.longitude, item.sort_order
+		FROM offices item
+		JOIN cities city ON city.id = item.city_id
+		ORDER BY item.sort_order, city.name, item.name`)
 	if err != nil {
 		return nil, fmt.Errorf("офисы: %w", err)
 	}
@@ -325,9 +328,9 @@ func (s *Store) ListOffices(ctx context.Context) ([]domain.Office, error) {
 	for rows.Next() {
 		var item domain.Office
 		if err := rows.Scan(
-			&item.ID, &item.City, &item.Name, &item.Address, &item.Phone,
-			&item.Email, &item.WorkingTime, &item.Latitude, &item.Longitude,
-			&item.SortOrder,
+			&item.ID, &item.CityID, &item.City, &item.Name, &item.Address,
+			&item.Phone, &item.Email, &item.WorkingTime, &item.Latitude,
+			&item.Longitude, &item.SortOrder,
 		); err != nil {
 			return nil, fmt.Errorf("офис: %w", err)
 		}
@@ -338,10 +341,13 @@ func (s *Store) ListOffices(ctx context.Context) ([]domain.Office, error) {
 
 func (s *Store) ListCardProducts(ctx context.Context, city string) ([]domain.CardProduct, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, slug, name, audience, description, accent, image_url, sort_order, published
-		FROM card_products
-		WHERE published AND ($1 = '' OR city = $1)
-		ORDER BY sort_order, name`, city)
+		SELECT item.id, item.city_id, city.name, item.slug, item.name,
+		       item.audience, item.description, item.image_url,
+		       item.sort_order, item.published
+		FROM card_products item
+		JOIN cities city ON city.id = item.city_id
+		WHERE item.published AND ($1 = '' OR city.name = $1)
+		ORDER BY item.sort_order, item.name`, city)
 	if err != nil {
 		return nil, fmt.Errorf("виды карт: %w", err)
 	}
@@ -351,8 +357,8 @@ func (s *Store) ListCardProducts(ctx context.Context, city string) ([]domain.Car
 	for rows.Next() {
 		var item domain.CardProduct
 		if err := rows.Scan(
-			&item.ID, &item.City, &item.Slug, &item.Name, &item.Audience,
-			&item.Description, &item.Accent, &item.ImageURL, &item.SortOrder, &item.Published,
+			&item.ID, &item.CityID, &item.City, &item.Slug, &item.Name, &item.Audience,
+			&item.Description, &item.ImageURL, &item.SortOrder, &item.Published,
 		); err != nil {
 			return nil, fmt.Errorf("вид карты: %w", err)
 		}
@@ -363,10 +369,14 @@ func (s *Store) ListCardProducts(ctx context.Context, city string) ([]domain.Car
 
 func (s *Store) ListTariffs(ctx context.Context, city string) ([]domain.Tariff, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, city, name, description, price_kopeks, period, sort_order, published
-		FROM tariffs
-		WHERE published AND ($1 = '' OR city = $1)
-		ORDER BY sort_order, name`, city)
+		SELECT item.id, item.city_id, city.name, item.name, item.description,
+		       item.price_kopeks, item.period_id, period.name,
+		       item.sort_order, item.published
+		FROM tariffs item
+		JOIN cities city ON city.id = item.city_id
+		JOIN tariff_periods period ON period.id = item.period_id
+		WHERE item.published AND ($1 = '' OR city.name = $1)
+		ORDER BY item.sort_order, item.name`, city)
 	if err != nil {
 		return nil, fmt.Errorf("тарифы: %w", err)
 	}
@@ -376,8 +386,8 @@ func (s *Store) ListTariffs(ctx context.Context, city string) ([]domain.Tariff, 
 	for rows.Next() {
 		var item domain.Tariff
 		if err := rows.Scan(
-			&item.ID, &item.City, &item.Name, &item.Description, &item.PriceKopeks,
-			&item.Period, &item.SortOrder, &item.Published,
+			&item.ID, &item.CityID, &item.City, &item.Name, &item.Description,
+			&item.PriceKopeks, &item.PeriodID, &item.Period, &item.SortOrder, &item.Published,
 		); err != nil {
 			return nil, fmt.Errorf("тариф: %w", err)
 		}

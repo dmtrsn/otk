@@ -86,7 +86,7 @@ func (s *Server) adminCatalogSave(w http.ResponseWriter, r *http.Request) {
 		latitude, latErr := strconv.ParseFloat(data.OfficeLatitude, 64)
 		longitude, lonErr := strconv.ParseFloat(data.OfficeLongitude, 64)
 		data.EditOffice = domain.Office{
-			ID: id, City: r.FormValue("city"), Name: r.FormValue("name"),
+			ID: id, CityID: r.FormValue("city_id"), Name: r.FormValue("name"),
 			Address: r.FormValue("address"), Phone: r.FormValue("phone"),
 			Email: r.FormValue("email"), WorkingTime: r.FormValue("working_time"),
 			Latitude: latitude, Longitude: longitude, SortOrder: order,
@@ -105,19 +105,18 @@ func (s *Server) adminCatalogSave(w http.ResponseWriter, r *http.Request) {
 		_, err = s.catalog.SaveOffice(r.Context(), actor, data.EditOffice, clientIP(r))
 	case "cards":
 		data.EditProduct = domain.CardProduct{
-			ID: id, City: r.FormValue("city"), Slug: r.FormValue("slug"),
+			ID: id, CityID: r.FormValue("city_id"), Slug: r.FormValue("slug"),
 			Name: r.FormValue("name"), Audience: r.FormValue("audience"),
-			Description: r.FormValue("description"), Accent: r.FormValue("accent"),
-			ImageURL:  r.FormValue("image_url"),
+			Description: r.FormValue("description"), ImageURL: r.FormValue("image_url"),
 			SortOrder: order, Published: published,
 		}
 		_, err = s.catalog.SaveCardProduct(r.Context(), actor, data.EditProduct, clientIP(r))
 	case "tariffs":
 		price, priceErr := service.PaymentAmount(r.FormValue("price"))
 		data.EditTariff = domain.Tariff{
-			ID: id, City: r.FormValue("city"), Name: r.FormValue("name"),
+			ID: id, CityID: r.FormValue("city_id"), Name: r.FormValue("name"),
 			Description: r.FormValue("description"), PriceKopeks: price,
-			Period: r.FormValue("period"), SortOrder: order, Published: published,
+			PeriodID: r.FormValue("period_id"), SortOrder: order, Published: published,
 		}
 		if priceErr != nil {
 			s.renderCatalogForm(w, r, http.StatusUnprocessableEntity, *data,
@@ -166,13 +165,11 @@ func (s *Server) catalogData(mode string) *ViewData {
 	case "documents":
 		data.EditDocument = domain.Document{Published: true, SortOrder: 100}
 	case "offices":
-		data.EditOffice = domain.Office{City: "Самара", SortOrder: 100}
+		data.EditOffice = domain.Office{SortOrder: 100}
 	case "cards":
-		data.EditProduct = domain.CardProduct{
-			City: "Самара", Accent: "blue", Published: true, SortOrder: 100,
-		}
+		data.EditProduct = domain.CardProduct{Published: true, SortOrder: 100}
 	case "tariffs":
-		data.EditTariff = domain.Tariff{City: "Самара", Published: true, SortOrder: 100}
+		data.EditTariff = domain.Tariff{Published: true, SortOrder: 100}
 	default:
 		return nil
 	}
@@ -186,6 +183,54 @@ func (s *Server) renderCatalogForm(
 	catalog ViewData,
 	fields map[string]string,
 ) {
+	actor := *userFromContext(r.Context())
+	currentCityID := ""
+	switch catalog.CatalogMode {
+	case "offices":
+		currentCityID = catalog.EditOffice.CityID
+	case "cards":
+		currentCityID = catalog.EditProduct.CityID
+	case "tariffs":
+		currentCityID = catalog.EditTariff.CityID
+	}
+	if currentCityID != "" || catalog.CatalogMode == "offices" ||
+		catalog.CatalogMode == "cards" || catalog.CatalogMode == "tariffs" {
+		cities, err := s.references.CityOptions(r.Context(), actor, currentCityID)
+		if err != nil && fields != nil && fields["city_id"] != "" {
+			cities, err = s.references.CityOptions(r.Context(), actor, "")
+		}
+		if err != nil {
+			s.renderError(w, r, err)
+			return
+		}
+		catalog.Cities = cities
+		if fields == nil && catalog.IsNew && currentCityID == "" && len(cities) > 0 {
+			switch catalog.CatalogMode {
+			case "offices":
+				catalog.EditOffice.CityID = cities[0].ID
+			case "cards":
+				catalog.EditProduct.CityID = cities[0].ID
+			case "tariffs":
+				catalog.EditTariff.CityID = cities[0].ID
+			}
+		}
+	}
+	if catalog.CatalogMode == "tariffs" {
+		periods, err := s.references.TariffPeriodOptions(
+			r.Context(), actor, catalog.EditTariff.PeriodID,
+		)
+		if err != nil && fields != nil && fields["period_id"] != "" {
+			periods, err = s.references.TariffPeriodOptions(r.Context(), actor, "")
+		}
+		if err != nil {
+			s.renderError(w, r, err)
+			return
+		}
+		catalog.TariffPeriods = periods
+		if fields == nil && catalog.IsNew && catalog.EditTariff.PeriodID == "" && len(periods) > 0 {
+			catalog.EditTariff.PeriodID = periods[0].ID
+		}
+	}
 	title := catalogTitle(catalog.CatalogMode)
 	data := s.baseData(r, title+" — ОТК", "", "admin")
 	data.CatalogMode, data.IsNew = catalog.CatalogMode, catalog.IsNew
@@ -193,7 +238,7 @@ func (s *Server) renderCatalogForm(
 	data.EditFAQ, data.EditDocument, data.EditOffice = catalog.EditFAQ, catalog.EditDocument, catalog.EditOffice
 	data.OfficeLatitude, data.OfficeLongitude = catalog.OfficeLatitude, catalog.OfficeLongitude
 	data.EditProduct, data.EditTariff = catalog.EditProduct, catalog.EditTariff
-	data.Cities = cities
+	data.Cities, data.TariffPeriods = catalog.Cities, catalog.TariffPeriods
 	if fields != nil {
 		data.Errors = fields
 	}

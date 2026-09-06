@@ -94,6 +94,11 @@ func (s *Server) renderAccount(
 		s.renderError(w, r, err)
 		return
 	}
+	cities, err := s.references.ActiveCities(r.Context())
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
 	data := s.baseData(r, "Личный кабинет — ОТК", "Карты, поездки и пополнение баланса.", "account")
 	data.Account, data.Cities = overview, cities
 	if form != nil {

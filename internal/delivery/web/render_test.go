@@ -80,7 +80,7 @@ func TestTemplatesExecute(t *testing.T) {
 		Offices:    []OfficeView{{Office: domain.Office{City: "Самара", Name: "Офис", Address: "Адрес"}}},
 		Products:   []domain.CardProduct{{Name: "Карта", City: "Самара"}},
 		Tariffs:    []domain.Tariff{{Name: "Тариф", City: "Самара", PriceKopeks: 4000}},
-		Cities:     []string{"Самара"},
+		Cities:     []domain.City{{ID: "city-1", Name: "Самара", Enabled: true}},
 		Receipt:    &domain.Receipt{Number: "1", AmountKopeks: 4000, PaidAt: now},
 		Account: domain.AccountOverview{
 			Cards:    []domain.TransportCard{card},
@@ -385,6 +385,91 @@ func TestAdminNavigationIncludesSiteSettingsForAdministrators(t *testing.T) {
 	}
 }
 
+func TestCatalogAdminFormsUseManagedReferencesAndRemoveCardColor(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := ViewData{
+		Title: "CMS", Year: 2026, CSRF: "token", IsNew: false,
+		User:     &domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true},
+		Branding: service.DefaultSiteBranding(), Form: map[string]string{}, Errors: map[string]string{},
+		Cities: []domain.City{
+			{ID: "city-1", Name: "Самара", Enabled: true},
+			{ID: "city-old", Name: "Архивный город", Enabled: false},
+		},
+		TariffPeriods: []domain.TariffPeriod{
+			{ID: "period-1", Name: "за поездку", Enabled: true},
+			{ID: "period-old", Name: "старый период", Enabled: false},
+		},
+		EditProduct: domain.CardProduct{ID: "card-1", CityID: "city-old", Name: "Карта"},
+		EditTariff: domain.Tariff{
+			ID: "tariff-1", CityID: "city-1", PeriodID: "period-old", Name: "Тариф",
+		},
+		EditOffice: domain.Office{ID: "office-1", CityID: "city-1", Name: "Офис"},
+	}
+
+	for _, mode := range []string{"cards", "tariffs", "offices"} {
+		data.CatalogMode = mode
+		response := httptest.NewRecorder()
+		if err := renderer.Render(response, http.StatusOK, "admin-catalog-form", data); err != nil {
+			t.Fatalf("render %s form: %v", mode, err)
+		}
+		body := response.Body.String()
+		if !strings.Contains(body, `select name="city_id"`) || strings.Contains(body, `input name="city"`) {
+			t.Errorf("%s form does not use the shared City select", mode)
+		}
+		if !strings.Contains(body, `value="city-1"`) {
+			t.Errorf("%s form does not render persisted City IDs", mode)
+		}
+		if mode == "tariffs" {
+			if !strings.Contains(body, `select name="period_id"`) || strings.Contains(body, `input name="period"`) ||
+				!strings.Contains(body, `value="period-old" selected>старый период (отключён)`) {
+				t.Error("tariff form does not preserve its managed disabled period")
+			}
+		}
+		if mode == "cards" {
+			if strings.Contains(body, `name="accent"`) || strings.Contains(body, ">Цвет<") {
+				t.Error("Card color remains administrator-controlled")
+			}
+			if !strings.Contains(body, `value="city-old" selected>Архивный город (отключён)`) {
+				t.Error("card form does not preserve its managed disabled city")
+			}
+		}
+	}
+}
+
+func TestAdminReferenceDirectoryRendersManagementControls(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	data := ViewData{
+		Title: "CMS", Year: 2026, CSRF: "token", AdminSection: "references",
+		ReferenceKind: "cities", IsNew: true,
+		User:     &domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true},
+		Branding: service.DefaultSiteBranding(), Form: map[string]string{}, Errors: map[string]string{},
+		Cities:   []domain.City{{ID: "city-1", Name: "Самара", Enabled: true, SortOrder: 10}},
+		EditCity: domain.City{Enabled: true, SortOrder: 100},
+	}
+	if err := renderer.Render(response, http.StatusOK, "admin-references", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		`href="/admin/references/cities"`, `href="/admin/references/tariff-periods"`,
+		`action="/admin/references/cities/save"`, `name="enabled"`, `name="sort_order"`,
+		`action="/admin/references/cities/city-1/delete"`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("reference UI does not contain %q", expected)
+		}
+	}
+}
+
 func TestRichEditorControlsDoNotBlockAdminFormSubmission(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()
@@ -438,7 +523,7 @@ func TestCatalogPublicTemplatesRenderRichDescriptionsAndImageFallback(t *testing
 			{Name: "Карта с изображением", City: "Самара", Description: `<p><strong>Форматированное</strong> описание</p>`, ImageURL: "/uploads/card.jpg"},
 			{Name: "Карта без изображения", City: "Самара", Description: "Обычное описание"},
 		},
-		Tariffs: []domain.Tariff{{Name: "Тариф", City: "Самара", Description: `<ul><li>Список</li></ul>`, PriceKopeks: 4000}},
+		Tariffs: []domain.Tariff{{Name: "Тариф", City: "Самара", Description: `<ul><li>Список</li></ul>`, PriceKopeks: 4000, Period: "за поездку"}},
 	}
 	data.Home.CardProducts = data.Products
 
@@ -460,9 +545,13 @@ func TestCatalogPublicTemplatesRenderRichDescriptionsAndImageFallback(t *testing
 			if count := strings.Count(body, `class="product-card-mini"`); count != len(data.Products) {
 				t.Errorf("fallback illustration count = %d, want %d", count, len(data.Products))
 			}
+			if strings.Contains(body, "accent-") {
+				t.Error("public card rendering still depends on administrator color accents")
+			}
 			continue
 		}
-		if !strings.Contains(body, `<ul><li>Список</li></ul>`) {
+		if !strings.Contains(body, `<ul><li>Список</li></ul>`) ||
+			!strings.Contains(body, `<span>за поездку</span>`) || !strings.Contains(body, `<span class="tag">Самара</span>`) {
 			t.Errorf("tariffs output does not contain rich description: %s", body)
 		}
 	}

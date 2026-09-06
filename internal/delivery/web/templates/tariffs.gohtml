@@ -14,7 +14,7 @@
       <label for="city">Город</label>
       <div class="select-wrap">
         <select id="city" name="city" data-auto-submit>
-          {{range .Cities}}<option value="{{.}}" {{if eq (index $.Form "city") .}}selected{{end}}>{{.}}</option>{{end}}
+          {{range .Cities}}<option value="{{.Name}}" {{if eq (index $.Form "city") .Name}}selected{{end}}>{{.Name}}</option>{{end}}
         </select>
         <svg aria-hidden="true"><use href="/static/img/icons.svg#chevron"></use></svg>
       </div>

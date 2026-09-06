@@ -139,7 +139,7 @@
     </label>
     <label>Город
       <select name="city">
-        {{range .Cities}}<option value="{{.}}" {{if eq (index $.Form "city") .}}selected{{end}}>{{.}}</option>{{end}}
+        {{range .Cities}}<option value="{{.Name}}" {{if eq (index $.Form "city") .Name}}selected{{end}}>{{.Name}}</option>{{end}}
       </select>
     </label>
     <div class="dialog-actions"><button class="button button-ghost" type="button" data-dialog-close>Отмена</button><button class="button" type="submit">Добавить</button></div>

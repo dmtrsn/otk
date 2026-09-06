@@ -23,6 +23,7 @@
           {{if .User.Role.IsAdmin}}<a href="/admin/navigation"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg><span><strong>Навигация</strong><small>Пункты меню в шапке сайта</small></span></a>{{end}}
           <a href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#news"></use></svg><span><strong>Новости</strong><small>Публикации ленты</small></span></a>
           <a href="/admin/catalog/faqs"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg><span><strong>FAQ</strong><small>Частые вопросы</small></span></a>
+          {{if .User.Role.IsAdmin}}<a href="/admin/references/cities"><svg aria-hidden="true"><use href="/static/img/icons.svg#settings"></use></svg><span><strong>Справочники</strong><small>Города и периоды тарифов</small></span></a>{{end}}
           <a href="/admin/feedback"><svg aria-hidden="true"><use href="/static/img/icons.svg#message"></use></svg><span><strong>Обращения</strong><small>Сообщения из формы связи</small></span></a>
         </div>
       </section>

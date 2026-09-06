@@ -45,6 +45,7 @@ type Server struct {
 	support    *service.Support
 	admin      *service.Admin
 	catalog    *service.Catalog
+	references *service.References
 	holiday    *service.HolidayThemes
 	settings   *service.SiteSettings
 	health     ports.HealthRepository
@@ -69,6 +70,7 @@ func NewServer(
 	support *service.Support,
 	admin *service.Admin,
 	catalog *service.Catalog,
+	references *service.References,
 	holiday *service.HolidayThemes,
 	settings *service.SiteSettings,
 	health ports.HealthRepository,
@@ -80,7 +82,8 @@ func NewServer(
 	return &Server{
 		config: config, logger: logger, render: renderer, auth: auth,
 		content: content, navigation: navigation, account: account, support: support, admin: admin,
-		catalog: catalog, holiday: holiday, settings: settings, health: health, limiter: newRateLimiter(),
+		catalog: catalog, references: references, holiday: holiday, settings: settings,
+		health: health, limiter: newRateLimiter(),
 	}, nil
 }
 
@@ -146,6 +149,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/catalog/{kind}/{id}", s.requireEditor(http.HandlerFunc(s.adminCatalogEdit)))
 	mux.Handle("POST /admin/catalog/{kind}/save", s.requireEditor(http.HandlerFunc(s.adminCatalogSave)))
 	mux.Handle("POST /admin/catalog/{kind}/{id}/delete", s.requireEditor(http.HandlerFunc(s.adminCatalogDelete)))
+	mux.Handle("GET /admin/references/{kind}", s.requireAdmin(http.HandlerFunc(s.adminReferences)))
+	mux.Handle("POST /admin/references/{kind}/save", s.requireAdmin(http.HandlerFunc(s.adminReferenceSave)))
+	mux.Handle("POST /admin/references/{kind}/{id}/delete", s.requireAdmin(http.HandlerFunc(s.adminReferenceDelete)))
 	mux.Handle("GET /admin/files", s.requireEditor(http.HandlerFunc(s.adminFiles)))
 	mux.Handle("GET /admin/feedback", s.requireEditor(http.HandlerFunc(s.adminFeedback)))
 	mux.Handle("POST /admin/feedback/{id}/claim", s.requireEditor(http.HandlerFunc(s.adminFeedbackClaim)))

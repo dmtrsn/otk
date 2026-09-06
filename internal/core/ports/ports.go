@@ -64,6 +64,18 @@ type ContentRepository interface {
 	DeleteTariff(context.Context, string) error
 }
 
+type ReferenceRepository interface {
+	ListCities(context.Context, bool) ([]domain.City, error)
+	CityByID(context.Context, string) (domain.City, error)
+	SaveCity(context.Context, domain.City) (domain.City, error)
+	DeleteCity(context.Context, string) error
+
+	ListTariffPeriods(context.Context, bool) ([]domain.TariffPeriod, error)
+	TariffPeriodByID(context.Context, string) (domain.TariffPeriod, error)
+	SaveTariffPeriod(context.Context, domain.TariffPeriod) (domain.TariffPeriod, error)
+	DeleteTariffPeriod(context.Context, string) error
+}
+
 type NavigationRepository interface {
 	ListNavigationItems(context.Context) ([]domain.NavigationItem, error)
 	NavigationItemByID(context.Context, string) (domain.NavigationItem, error)

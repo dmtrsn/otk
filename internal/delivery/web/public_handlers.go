@@ -13,8 +13,6 @@ import (
 	"github.com/sotk/site/internal/core/service"
 )
 
-var cities = []string{"Самара", "Тольятти", "Сызрань", "Новокуйбышевск", "Жигулёвск", "Кинель"}
-
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		s.renderError(w, r, domain.ErrNotFound)
@@ -84,6 +82,11 @@ func (s *Server) newsDetail(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) cards(w http.ResponseWriter, r *http.Request) {
 	city := strings.TrimSpace(r.URL.Query().Get("city"))
+	cities, err := s.references.ActiveCities(r.Context())
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
 	page, err := s.content.Page(r.Context(), "cards", false)
 	if err != nil {
 		s.renderError(w, r, err)
@@ -104,8 +107,13 @@ func (s *Server) cards(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) tariffs(w http.ResponseWriter, r *http.Request) {
 	city := strings.TrimSpace(r.URL.Query().Get("city"))
-	if city == "" {
-		city = "Самара"
+	cities, err := s.references.ActiveCities(r.Context())
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
+	if city == "" && len(cities) > 0 {
+		city = cities[0].Name
 	}
 	page, err := s.content.Page(r.Context(), "tariffs", false)
 	if err != nil {

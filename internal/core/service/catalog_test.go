@@ -16,13 +16,13 @@ func TestCatalogSanitizesRichDescriptionsAndPersistsCardImage(t *testing.T) {
 	t.Parallel()
 	repository := &catalogRepositoryFake{}
 	audit := &catalogAuditFake{}
-	catalog := NewCatalog(repository, audit, security.HTMLCleaner{}, catalogTestClock{})
+	catalog := NewCatalog(repository, repository, audit, security.HTMLCleaner{}, catalogTestClock{})
 	actor := domain.User{ID: "editor-1", Role: domain.RoleEditor}
 
 	product, err := catalog.SaveCardProduct(context.Background(), actor, domain.CardProduct{
-		City: "Самара", Slug: "regular-card", Name: "Обычная карта", Audience: "Для поездок",
+		CityID: "city-1", Slug: "regular-card", Name: "Обычная карта", Audience: "Для поездок",
 		Description: `<h2 onclick="alert(1)">Описание</h2><p><strong>Безопасный</strong> текст <script>alert(1)</script><a href="/cards">ссылка</a></p><img src="/uploads/card.jpg" data-size="50" onerror="alert(1)">`,
-		Accent:      "green", ImageURL: "/uploads/2026/09/regular-card.jpg", Published: true,
+		ImageURL:    "/uploads/2026/09/regular-card.jpg", Published: true,
 	}, "198.51.100.9")
 	if err != nil {
 		t.Fatalf("SaveCardProduct() error = %v", err)
@@ -42,8 +42,8 @@ func TestCatalogSanitizesRichDescriptionsAndPersistsCardImage(t *testing.T) {
 	}
 
 	tariff, err := catalog.SaveTariff(context.Background(), actor, domain.Tariff{
-		City: "Самара", Name: "Поездка", Description: `<p><em>Выгодный</em> тариф <img src="javascript:alert(1)"></p>`,
-		PriceKopeks: 4000, Period: "за поездку", Published: true,
+		CityID: "city-1", Name: "Поездка", Description: `<p><em>Выгодный</em> тариф <img src="javascript:alert(1)"></p>`,
+		PriceKopeks: 4000, PeriodID: "period-1", Published: true,
 	}, "198.51.100.9")
 	if err != nil {
 		t.Fatalf("SaveTariff() error = %v", err)
@@ -59,11 +59,11 @@ func TestCatalogSanitizesRichDescriptionsAndPersistsCardImage(t *testing.T) {
 func TestCatalogValidatesAndNormalizesOfficeContactAndCoordinates(t *testing.T) {
 	t.Parallel()
 	repository := &catalogRepositoryFake{}
-	catalog := NewCatalog(repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
+	catalog := NewCatalog(repository, repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
 	actor := domain.User{ID: "editor-1", Role: domain.RoleEditor}
 
 	saved, err := catalog.SaveOffice(context.Background(), actor, domain.Office{
-		City: " Самара ", Name: " Главный офис ", Address: " ул. Крупской, 1 ",
+		CityID: "city-1", Name: " Главный офис ", Address: " ул. Крупской, 1 ",
 		Phone: " +7 (846) 207-31-68 ", Email: " HELP@EXAMPLE.TEST ",
 		WorkingTime: " Пн–Пт 09:00–18:00 ", Latitude: 53.1851, Longitude: 50.0867,
 	}, "198.51.100.9")
@@ -87,7 +87,7 @@ func TestCatalogValidatesAndNormalizesOfficeContactAndCoordinates(t *testing.T) 
 	}
 	for _, test := range invalid {
 		t.Run(test.name, func(t *testing.T) {
-			test.office.City, test.office.Name, test.office.Address = "Самара", "Офис", "Адрес"
+			test.office.CityID, test.office.Name, test.office.Address = "city-1", "Офис", "Адрес"
 			_, err := catalog.SaveOffice(context.Background(), actor, test.office, "")
 			if !catalogValidationContains(err, test.wantField) {
 				t.Fatalf("SaveOffice() error = %v, want %s validation", err, test.wantField)
@@ -102,10 +102,10 @@ func TestCatalogValidatesAndNormalizesOfficeContactAndCoordinates(t *testing.T) 
 func TestCatalogRejectsUnsafeCardImageURL(t *testing.T) {
 	t.Parallel()
 	repository := &catalogRepositoryFake{}
-	catalog := NewCatalog(repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
+	catalog := NewCatalog(repository, repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
 
 	_, err := catalog.SaveCardProduct(context.Background(), domain.User{Role: domain.RoleEditor}, domain.CardProduct{
-		City: "Самара", Slug: "unsafe-card", Name: "Карта", Accent: "blue",
+		CityID: "city-1", Slug: "unsafe-card", Name: "Карта",
 		ImageURL: "javascript:alert(1)",
 	}, "")
 	if !catalogValidationContains(err, "image_url") {
@@ -113,6 +113,78 @@ func TestCatalogRejectsUnsafeCardImageURL(t *testing.T) {
 	}
 	if repository.cardSaves != 0 {
 		t.Fatalf("SaveCardProduct() repository calls = %d, want 0", repository.cardSaves)
+	}
+}
+
+func TestCatalogUsesSharedReferencesAndEnforcesDisabledSelections(t *testing.T) {
+	t.Parallel()
+	repository := &catalogRepositoryFake{
+		cities: map[string]domain.City{
+			"city-active":   {ID: "city-active", Name: "Самара", Enabled: true},
+			"city-disabled": {ID: "city-disabled", Name: "Архивный город", Enabled: false},
+		},
+		periods: map[string]domain.TariffPeriod{
+			"period-active":   {ID: "period-active", Name: "за поездку", Enabled: true},
+			"period-disabled": {ID: "period-disabled", Name: "старый период", Enabled: false},
+		},
+	}
+	catalog := NewCatalog(repository, repository, &catalogAuditFake{}, security.HTMLCleaner{}, catalogTestClock{})
+	editor := domain.User{Role: domain.RoleEditor}
+
+	if _, err := catalog.SaveCardProduct(context.Background(), editor, domain.CardProduct{
+		CityID: "city-active", Slug: "card", Name: "Карта",
+	}, ""); err != nil {
+		t.Fatalf("SaveCardProduct() error = %v", err)
+	}
+	if _, err := catalog.SaveOffice(context.Background(), editor, domain.Office{
+		CityID: "city-active", Name: "Офис", Address: "Адрес", Latitude: 1, Longitude: 1,
+	}, ""); err != nil {
+		t.Fatalf("SaveOffice() error = %v", err)
+	}
+	if _, err := catalog.SaveTariff(context.Background(), editor, domain.Tariff{
+		CityID: "city-active", PeriodID: "period-active", Name: "Тариф", PriceKopeks: 4000,
+	}, ""); err != nil {
+		t.Fatalf("SaveTariff() error = %v", err)
+	}
+	if len(repository.cityLookups) != 3 {
+		t.Fatalf("shared CityByID lookup count = %d, want card, office, and tariff", len(repository.cityLookups))
+	}
+	for _, id := range repository.cityLookups {
+		if id != "city-active" {
+			t.Fatalf("shared CityByID lookup = %q", id)
+		}
+	}
+
+	if _, err := catalog.SaveCardProduct(context.Background(), editor, domain.CardProduct{
+		CityID: "city-disabled", Slug: "disabled-card", Name: "Карта",
+	}, ""); !catalogValidationContains(err, "city_id") {
+		t.Fatalf("new disabled city error = %v", err)
+	}
+	if _, err := catalog.SaveTariff(context.Background(), editor, domain.Tariff{
+		CityID: "city-active", PeriodID: "period-disabled", Name: "Тариф", PriceKopeks: 4000,
+	}, ""); !catalogValidationContains(err, "period_id") {
+		t.Fatalf("new disabled period error = %v", err)
+	}
+	if _, err := catalog.SaveOffice(context.Background(), editor, domain.Office{
+		CityID: "missing", Name: "Офис", Address: "Адрес", Latitude: 1, Longitude: 1,
+	}, ""); !catalogValidationContains(err, "city_id") {
+		t.Fatalf("missing city error = %v", err)
+	}
+
+	repository.existingCard = domain.CardProduct{ID: "card-existing", CityID: "city-disabled"}
+	if _, err := catalog.SaveCardProduct(context.Background(), editor, domain.CardProduct{
+		ID: "card-existing", CityID: "city-disabled", Slug: "existing-card", Name: "Карта",
+	}, ""); err != nil {
+		t.Fatalf("existing disabled city was not preserved: %v", err)
+	}
+	repository.existingTariff = domain.Tariff{
+		ID: "tariff-existing", CityID: "city-active", PeriodID: "period-disabled",
+	}
+	if _, err := catalog.SaveTariff(context.Background(), editor, domain.Tariff{
+		ID: "tariff-existing", CityID: "city-active", PeriodID: "period-disabled",
+		Name: "Старый тариф", PriceKopeks: 4000,
+	}, ""); err != nil {
+		t.Fatalf("existing disabled period was not preserved: %v", err)
 	}
 }
 
@@ -156,10 +228,59 @@ func catalogValidationContains(err error, field string) bool {
 
 type catalogRepositoryFake struct {
 	ports.ContentRepository
-	card        domain.CardProduct
-	cardSaves   int
-	tariffSaves int
-	officeSaves int
+	ports.ReferenceRepository
+	card           domain.CardProduct
+	cardSaves      int
+	tariffSaves    int
+	officeSaves    int
+	cities         map[string]domain.City
+	periods        map[string]domain.TariffPeriod
+	cityLookups    []string
+	existingCard   domain.CardProduct
+	existingTariff domain.Tariff
+}
+
+func (r *catalogRepositoryFake) CityByID(_ context.Context, id string) (domain.City, error) {
+	r.cityLookups = append(r.cityLookups, id)
+	if r.cities != nil {
+		item, ok := r.cities[id]
+		if !ok {
+			return domain.City{}, domain.ErrNotFound
+		}
+		return item, nil
+	}
+	if id != "city-1" {
+		return domain.City{}, domain.ErrNotFound
+	}
+	return domain.City{ID: id, Name: "Самара", Enabled: true}, nil
+}
+
+func (r *catalogRepositoryFake) TariffPeriodByID(_ context.Context, id string) (domain.TariffPeriod, error) {
+	if r.periods != nil {
+		item, ok := r.periods[id]
+		if !ok {
+			return domain.TariffPeriod{}, domain.ErrNotFound
+		}
+		return item, nil
+	}
+	if id != "period-1" {
+		return domain.TariffPeriod{}, domain.ErrNotFound
+	}
+	return domain.TariffPeriod{ID: id, Name: "за поездку", Enabled: true}, nil
+}
+
+func (r *catalogRepositoryFake) CardProductByID(_ context.Context, id string) (domain.CardProduct, error) {
+	if r.existingCard.ID == id {
+		return r.existingCard, nil
+	}
+	return domain.CardProduct{}, domain.ErrNotFound
+}
+
+func (r *catalogRepositoryFake) TariffByID(_ context.Context, id string) (domain.Tariff, error) {
+	if r.existingTariff.ID == id {
+		return r.existingTariff, nil
+	}
+	return domain.Tariff{}, domain.ErrNotFound
 }
 
 func (r *catalogRepositoryFake) SaveOffice(_ context.Context, item domain.Office) (domain.Office, error) {

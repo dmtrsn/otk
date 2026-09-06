@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish.
-- Current phase: post-acceptance administrator UI polish complete. Navigation Items remain the only ordinary public-header source; no later implementation phase has been started.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists.
+- Current phase: managed catalog reference lists complete. Navigation Items remain the only ordinary public-header source; no later implementation phase has been started.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -34,7 +34,7 @@
   - Exact dimensions have optional aspect-ratio preservation when natural image dimensions are available. The helper text reflects whether automatic proportional updates are currently possible, and its checkbox/helper spacing follows the admin form layout.
   - Editor controls are explicitly non-submitting and their dialog fields do not participate in the surrounding admin form's native validation; page and news Save actions remain available.
   - Card and tariff descriptions now use that same shared editor in the catalog form. They are sanitized by the catalog service before persistence and sanitized again by the public content service before safe HTML rendering, so pre-existing plain text remains legible and out-of-band unsafe HTML cannot reach a public template.
-  - Transport-card types now have an optional validated image URL/path. The admin form points editors to the Files upload workflow and shows a preview; public cards and the home-card listing use the configured image with the existing accent retained as a visual frame. Cards without an image keep the original accent-aware SVG/card illustration fallback.
+  - Transport-card types now have an optional validated image URL/path. The admin form points editors to the Files upload workflow and shows a preview; public cards and the home-card listing use the configured image with the standard site-owned frame. Cards without an image keep the standard SVG/card illustration fallback.
   - Administrator user creation now rerenders the Users page with HTTP 422 for credential and role validation failures. The Add User dialog reopens automatically with Russian field-level errors and a form-level recovery message; submitted login, email, and role are preserved, while the password is never emitted back to the page.
   - Duplicate login/email conflicts are converted to useful login and email field errors by the authoritative authentication service. Successful staff creation keeps its normal 303 redirect.
   - Standard application dialogs no longer close on ambiguous backdrop clicks, so text selection, drag selection, Ctrl+A, editing, and replacement inside the Add User form cannot dismiss it. Explicit close/cancel controls and native Escape behavior remain available.
@@ -167,7 +167,7 @@
 
 - Reviewed `AGENTS.md`, this plan/status pair, the complete technical specification in `ТЗ сайта_14-07-26.docx`, the clean starting worktree, the full baseline-to-HEAD diff, all 13 site-fixes commits, and the complete affected domain/service/repository/handler/template/JavaScript/CSS/migration paths. The status document was treated as a claim to verify, not as evidence by itself.
 - Final-review fix: the document head now emits exactly one resolved favicon. A configured logo/favicon can no longer compete with the built-in favicon in browser icon selection; the built-in favicon remains the resolved default when no configured asset exists.
-- Final-review fix: configured transport-card images are layered over the existing accent-aware illustration. The illustration is present as the no-image/no-JavaScript fallback, and JavaScript removes a failed configured image so the established fallback is restored after a load error.
+- Final-review fix: configured transport-card images are layered over the standard illustration. The illustration is present as the no-image/no-JavaScript fallback, and JavaScript removes a failed configured image so the established fallback is restored after a load error.
 - Final-review hardening: the staff temporary-password field declares `autocomplete="new-password"`; the server-rendered form continues to contain no submitted password value.
 - No new database migration was required by the final review. The complete project migration set added by the implementation remains `005_card_product_image.sql`, `006_user_soft_delete.sql`, `007_site_settings.sql`, `009_site_branding_logo.sql`, `010_contact_support_settings.sql`, `011_footer_content_settings.sql`, `012_site_brand_names.sql`, and `013_expose_bank_cards_page.sql`.
 
@@ -236,11 +236,23 @@
 - File-row copy controls now have a neutral normal state, visible hover/focus and press states, and retain the existing temporary green copied-success state.
 - Checks passed: `node --check internal/delivery/web/static/js/app.js`, `make check`, `make build`, and `git diff --check`.
 
+### Managed catalog reference lists — 2026-09-06
+
+- `domain.City` is the one shared persisted City directory for Card Products, Tariffs, and Offices. Each catalog record stores `city_id`; PostgreSQL joins the current City name into the domain model for administrator lists and public Card/Tariff/Office rendering. There are no card-, tariff-, or office-specific city lists.
+- `domain.TariffPeriod` is the separate persisted tariff-period directory. Tariffs store `period_id` and receive the joined current period name for public and administrator rendering.
+- Both directories follow domain → `ports.ReferenceRepository` → `service.References`/`service.Catalog` → PostgreSQL `Store` → administrator delivery. The administrator-only `Справочники` area supports listing, adding, renaming, enabling/disabling, ordering, and deleting unused values.
+- Card, Tariff, and Office editors submit reference IDs through managed `<select>` controls. The catalog service authoritatively rejects missing/nonexistent IDs and disabled values for new assignments. An existing record may retain its currently referenced disabled value, and that value alone is added back to its edit options.
+- Forward-only migration `017_managed_catalog_references.sql` gathers trimmed distinct legacy City strings from all three source tables and all distinct Tariff period strings before backfilling references. Exact duplicates after surrounding-whitespace normalization share a record; case/spelling variants remain distinct. The six required municipalities are inserted only when a case-insensitive equivalent is absent, and their initial display order keeps Самара as the default tariff selection.
+- Referential integrity uses non-null foreign keys with `ON DELETE RESTRICT`. Directory deletion converts a PostgreSQL reference violation into a clear administrator validation message naming the dependent Card/Tariff/Office records; disabling never removes existing references.
+- Card `accent` had no purpose outside the retired per-card color customization. The migration cleanly removes the column, the domain/store/form no longer expose it, and public cards use the site's standard blue card presentation and image frame. Existing optional card images and readable no-image illustration remain intact.
+- Coverage includes one shared City migration/port, legacy City/Period backfill structure, duplicate-safe required cities, restrictive deletion, directory authorization/normalization/options/deletion errors, catalog ID and disabled-reference validation, City selects in all three editors, the Tariff Period select, removal of Card color controls/classes, and joined public Card/Tariff/Office names.
+- Checks passed: focused `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web`, `make check`, `make test` (race-enabled), `make build`, and `git diff --check`. The repository has no live-database integration harness; the local PostgreSQL credentials did not authenticate and Docker access was unavailable, so the forward migration was verified by the available embedded-migration/database contract tests rather than applied to that local instance.
+
 ### Final acceptance checklist
 
 - ✅ Card descriptions use the shared news/page rich-text editor, are sanitized before persistence and again on public read, and are rendered only through the sanitized rich-content path.
 - ✅ Tariff descriptions use the same shared editor and the same write/read sanitization boundary.
-- ✅ Transport-card images are editable, persisted by the catalog repository, URL-validated, previewed, rendered on cards and the home page with meaningful alternative text, responsive sizing, and an accent-aware load/no-image fallback.
+- ✅ Transport-card images are editable, persisted by the catalog repository, URL-validated, previewed, and rendered on cards and the home page with meaningful alternative text, responsive sizing, and the standard readable load/no-image fallback.
 - ✅ The resolved global logo is used by the shared header and footer, and the resolved configured/default asset is the single favicon candidate where appropriate.
 - ✅ Invalid staff creation returns HTTP 422, reopens the dialog, shows field errors, preserves login/email/role, and does not render or invite current-password autofill into the temporary-password value.
 - ✅ Staff-dialog text selection and editing cannot trigger backdrop dismissal; explicit close controls and Escape remain available.
@@ -279,6 +291,7 @@
 - `013_expose_bank_cards_page.sql` is a forward-only data migration that sets `in_menu=true` only for the existing `bank-cards` page. It preserves the page's slug, title, parent placement, publication state, and CMS-managed body, while updating already-created databases as well as fresh installations.
 - `015_managed_navigation.sql` creates relational Navigation Items with restrictive Page/parent references and target/hierarchy constraints, then prepares Phase 2 by copying the currently configured legacy Page navigation without duplicating Page content or slugs.
 - `016_public_managed_navigation.sql` reuses existing Navigation/Page records by stable Page slug, makes `Пассажирам` target the `home` Page at `/`, establishes its four required direct children, consolidates `Новости`, preserves unrelated useful Navigation Items, and creates no Pages. The legacy Page navigation columns remain non-destructively retained but are no longer queried for the public header.
+- `017_managed_catalog_references.sql` creates the City and Tariff Period directories, migrates every legacy string value into a reference before dropping the old text columns, adds the six missing default municipalities without duplicating existing equivalents, applies restrictive foreign keys, and removes the retired Card accent column.
 
 ## Known existing partial implementations
 
@@ -286,7 +299,7 @@
 - The published CMS page `/bank-cards` contains the required NSPK passenger-cabinet and SberBilet URLs. Managed Navigation exposes it as a direct child of `Пассажирам`, and its content remains editable through the normal CMS page form.
 - Offices remain CMS-editable through the established catalog. The public map and map links now consume those actual records and their validated coordinates; there is no parallel office or map-marker store.
 - Card and tariff descriptions use the same shared rich-text editor as news and generic pages. The shared editor accepts independent link text/URL, controlled image sizes, and a server-side HTML allowlist remains the trust boundary.
-- Card products retain their editable accent and now persist an optional validated image reference.
+- Card products retain their optional validated image reference and use the site's standard card presentation; per-product accent customization has been removed.
 - Logo/favicon, support phone/email/information, and footer company/about/address/copyright now use the global site-settings singleton. Footer phone/email bind to global `SiteContacts`; there are no independent footer contact settings.
 - Staff creation preserves non-sensitive submitted fields and reports validation/conflict errors in its reopened dialog. Users now supports access enable/disable and safe soft deletion as distinct operations.
 
