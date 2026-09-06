@@ -465,6 +465,8 @@ h3 {
 .nav-parent-link.section-active,
 .nav-group-toggle:hover,
 .nav-group-toggle.section-active,
+.nav-parent-link:focus-visible,
+.nav-group-toggle:focus-visible,
 .active-section > .nav-parent-label {
   color: var(--blue-700);
   background: var(--blue-50);
@@ -3410,6 +3412,30 @@ td small {
   width: 1rem;
 }
 
+.icon-button[data-copy] {
+  color: #536977;
+  background: #fff;
+  border: 1px solid #cddae2;
+  transition: color .18s, background .18s, border-color .18s, transform .18s;
+}
+
+.icon-button[data-copy]:hover {
+  color: var(--blue-700);
+  background: var(--blue-50);
+  border-color: #9fc9e2;
+}
+
+.icon-button[data-copy]:active {
+  background: var(--blue-100);
+  transform: translateY(1px);
+}
+
+.icon-button[data-copy].copied {
+  color: #1f7a4d;
+  background: var(--green-100);
+  border-color: #9bd6b4;
+}
+
 .status-button {
   padding: .35rem .6rem;
   border: 0;
@@ -4244,6 +4270,8 @@ td small {
 .editor-aside {
   display: grid;
   gap: 1rem;
+  position: sticky;
+  top: 125px;
 }
 
 .holiday-theme-selector-panel {
@@ -4985,38 +5013,31 @@ td small {
 }
 
 .sticky-panel {
-  position: sticky;
-  top: 125px;
+  position: static;
 }
 
 .slug-input {
   display: flex;
   align-items: center;
-  overflow: hidden;
+  gap: .35rem;
+  padding: 2px;
   background: var(--soft);
   border: 1px solid #cddae2;
   border-radius: 9px;
 }
 
-.slug-input:focus-within {
-  border-color: var(--blue-600);
-  box-shadow: 0 0 0 3px rgba(19, 130, 196, .12);
-}
-
 .slug-input b {
-  padding-left: .75rem;
+  padding-left: .55rem;
   color: var(--muted);
   font-size: .78rem;
   white-space: nowrap;
 }
 
 .slug-input input {
-  border: 0;
-  box-shadow: none;
-}
-
-.slug-input input:focus {
-  box-shadow: none;
+  min-width: 0;
+  flex: 1;
+  background: #fff;
+  border-color: transparent;
 }
 
 .danger-zone {
@@ -5716,6 +5737,10 @@ td small {
     grid-template-columns: 1fr;
   }
 
+  .editor-aside {
+    position: static;
+  }
+
   .holiday-theme-selector-panel {
     align-items: stretch;
     flex-direction: column;
@@ -5725,9 +5750,6 @@ td small {
     justify-content: flex-start;
   }
 
-  .sticky-panel {
-    position: static;
-  }
 }
 
 @media (max-width: 520px) {

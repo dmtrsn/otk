@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2.
-- Current phase: post-acceptance managed header navigation Phase 2 complete. Navigation Items are the only ordinary public-header source; no later implementation phase has been started.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish.
+- Current phase: post-acceptance administrator UI polish complete. Navigation Items remain the only ordinary public-header source; no later implementation phase has been started.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -227,6 +227,14 @@
 - ✅ passed — Logo/home navigation and authentication/account controls remain outside managed ordinary-header items and retain their existing routes and responsive layout.
 - ⚠️ environment-dependent — the restricted sandbox cannot start its Snap Go executable (`cap_dac_override` unavailable). The requested `make check` and `make build` passed with the approved host toolchain; JavaScript syntax and `git diff --check` also passed.
 - No ❌ managed-navigation acceptance items remain.
+
+### Post-acceptance administrator UI polish — 2026-09-06
+
+- The shared `.editor-aside` is now sticky as one action column, so publication/settings and the adjacent destructive action remain together for pages, news, FAQ, documents, cards, tariffs, offices, and the other shared editor forms. At the existing single-column breakpoint it returns to normal document flow, so it cannot cover mobile form fields.
+- Shared prefixed slug controls retain their quiet grey static prefix while the editable input alone receives the existing accessible focus border and ring; the enclosing prefix control no longer appears focused.
+- Clickable and `Без ссылки` header groups share the same neutral, hover, and keyboard-focus color treatment. Their non-color distinction remains explicit in the Navigation editor's destination text and in public markup: links are anchors, while no-link groups are expansion buttons.
+- File-row copy controls now have a neutral normal state, visible hover/focus and press states, and retain the existing temporary green copied-success state.
+- Checks passed: `node --check internal/delivery/web/static/js/app.js`, `make check`, `make build`, and `git diff --check`.
 
 ### Final acceptance checklist
 
