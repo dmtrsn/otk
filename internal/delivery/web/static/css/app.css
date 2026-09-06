@@ -3436,6 +3436,10 @@ td small {
   gap: 1rem;
 }
 
+.reference-form > .dialog-actions {
+  margin-top: .5rem;
+}
+
 .upload-picker {
   display: grid;
   gap: .55rem;

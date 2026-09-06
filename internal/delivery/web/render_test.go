@@ -476,8 +476,13 @@ func TestAdminReferenceDirectoryRendersManagementControls(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(css), ".reference-form {\n  display: grid;\n  gap: 1rem;") {
-		t.Error("reference form does not use the shared stacked-form spacing")
+	for _, expected := range []string{
+		".reference-form {\n  display: grid;\n  gap: 1rem;",
+		".reference-form > .dialog-actions {\n  margin-top: .5rem;",
+	} {
+		if !strings.Contains(string(css), expected) {
+			t.Errorf("reference form spacing does not contain %q", expected)
+		}
 	}
 }
 
