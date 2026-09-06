@@ -465,12 +465,19 @@ func TestAdminReferenceDirectoryRendersManagementControls(t *testing.T) {
 	body := response.Body.String()
 	for _, expected := range []string{
 		`href="/admin/references/cities"`, `href="/admin/references/tariff-periods"`,
-		`action="/admin/references/cities/save"`, `name="enabled"`, `name="sort_order"`,
+		`class="reference-form" method="post" action="/admin/references/cities/save"`, `name="enabled"`, `name="sort_order"`,
 		`action="/admin/references/cities/city-1/delete"`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("reference UI does not contain %q", expected)
 		}
+	}
+	css, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(css), ".reference-form {\n  display: grid;\n  gap: 1rem;") {
+		t.Error("reference form does not use the shared stacked-form spacing")
 	}
 }
 

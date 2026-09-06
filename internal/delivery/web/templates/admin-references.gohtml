@@ -19,7 +19,7 @@
             <p>Отключённые значения сохраняются в существующих материалах, но не предлагаются для новых.</p>
           </div>
         </div>
-        <form method="post" action="/admin/references/{{.ReferenceKind}}/save">
+        <form class="reference-form" method="post" action="/admin/references/{{.ReferenceKind}}/save">
           <input type="hidden" name="_csrf" value="{{.CSRF}}">
           <input type="hidden" name="id" value="{{if eq .ReferenceKind "cities"}}{{.EditCity.ID}}{{else}}{{.EditTariffPeriod.ID}}{{end}}">
           <div class="form-row">
