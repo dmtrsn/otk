@@ -334,6 +334,10 @@ func TestManagedHeaderDropdownSemanticsAndActiveState(t *testing.T) {
 		".has-submenu:not(.linkless-submenu):focus-within:not(.submenu-closed) .submenu",
 		".has-submenu.submenu-open .submenu",
 		".nav-group-toggle",
+		".nav-group-toggle.submenu-toggle {\n  width: auto;\n  height: auto;\n  gap: .35rem;\n  margin-left: 0;\n  padding: .72rem .66rem;\n  color: #314a5b;",
+		".nav-group-toggle.submenu-toggle svg {\n  color: var(--muted);",
+		".has-submenu.submenu-open > .nav-group-toggle",
+		"box-shadow: 0 0 0 2px rgba(11, 106, 169, .16);",
 		"grid-column: 1 / -1",
 	} {
 		if !strings.Contains(string(css), expected) {

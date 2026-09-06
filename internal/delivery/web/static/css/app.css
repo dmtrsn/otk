@@ -451,6 +451,7 @@ h3 {
   gap: .35rem;
   margin-left: 0;
   padding: .72rem .66rem;
+  color: #314a5b;
   background: transparent;
   border: 0;
 }
@@ -460,6 +461,10 @@ h3 {
   height: .9rem;
 }
 
+.nav-group-toggle.submenu-toggle svg {
+  color: var(--muted);
+}
+
 .nav-parent-link:hover,
 .nav-parent-link.active,
 .nav-parent-link.section-active,
@@ -467,7 +472,9 @@ h3 {
 .nav-group-toggle.section-active,
 .nav-parent-link:focus-visible,
 .nav-group-toggle:focus-visible,
-.active-section > .nav-parent-label {
+.active-section > .nav-parent-label,
+.has-submenu.submenu-open > .nav-parent-link,
+.has-submenu.submenu-open > .nav-group-toggle {
   color: var(--blue-700);
   background: var(--blue-50);
 }
@@ -2121,8 +2128,9 @@ textarea {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--blue-600);
-  box-shadow: 0 0 0 3px rgba(19, 130, 196, .12);
+  border-color: var(--blue-700);
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(11, 106, 169, .16);
 }
 
 input[readonly] {
@@ -4141,8 +4149,9 @@ td small {
 }
 
 .rich-editor-surface:focus {
-  border-color: var(--blue-600);
-  box-shadow: 0 0 0 3px rgba(19, 130, 196, .12);
+  border-color: var(--blue-700);
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(11, 106, 169, .16);
 }
 
 .rich-editor-surface h2,

@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists.
-- Current phase: managed catalog reference lists complete. Navigation Items remain the only ordinary public-header source; no later implementation phase has been started.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction.
+- Current phase: focused admin/header visual correction complete. Navigation Items remain the only ordinary public-header source; no later implementation phase has been started.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -247,6 +247,13 @@
 - Card `accent` had no purpose outside the retired per-card color customization. The migration cleanly removes the column, the domain/store/form no longer expose it, and public cards use the site's standard blue card presentation and image frame. Existing optional card images and readable no-image illustration remain intact.
 - Coverage includes one shared City migration/port, legacy City/Period backfill structure, duplicate-safe required cities, restrictive deletion, directory authorization/normalization/options/deletion errors, catalog ID and disabled-reference validation, City selects in all three editors, the Tariff Period select, removal of Card color controls/classes, and joined public Card/Tariff/Office names.
 - Checks passed: focused `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web`, `make check`, `make test` (race-enabled), `make build`, and `git diff --check`. The repository has no live-database integration harness; the local PostgreSQL credentials did not authenticate and Docker access was unavailable, so the forward migration was verified by the available embedded-migration/database contract tests rather than applied to that local instance.
+
+### Focused admin/header visual correction — 2026-09-06
+
+- The prior editable-field state stacked the global 3px keyboard outline with the control's 3px focus shadow and blue border, creating a heavy double-looking ring. Shared inputs, selects, textareas, and the rich-text surface now use a blue-700 border plus one restrained 2px low-intensity ring; the explicit replacement remains visible for keyboard focus. Prefixed slug fields retain focus only on their editable input, not the static prefix.
+- The public-header difference came from the no-link group's combined `.nav-group-toggle.submenu-toggle`: the later generic `.submenu-toggle` rule overrode its base label color with the muted chevron color. The more-specific combined control now restores the shared group-label color while its SVG intentionally keeps the common muted chevron color.
+- Clickable anchors and semantic no-link buttons retain their distinct behavior and now share the same normal label treatment, hover/focus state, and open-state background on desktop and mobile.
+- Checks passed: `go test ./internal/delivery/web`, `node --check internal/delivery/web/static/js/app.js`, `make check`, `make build`, and `git diff --check`. The full make checks ran through the approved host Go toolchain because the sandboxed Snap Go executable cannot start without `cap_dac_override`.
 
 ### Final acceptance checklist
 
