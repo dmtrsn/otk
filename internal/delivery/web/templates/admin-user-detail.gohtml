@@ -11,7 +11,7 @@
       <section class="admin-panel">
         <div class="panel-heading">
           <div>
-            <p class="admin-back"><a href="/admin/users">← К списку пользователей</a></p>
+            <p class="admin-back"><a href="{{if $u.User.DeletedAt}}/admin/users?view=deleted{{else}}/admin/users{{end}}">← К списку пользователей</a></p>
             <h2>{{$u.User.Login}}</h2>
             <p>{{$u.User.Email}} · {{roleLabel $u.User.Role}} · зарегистрирован {{date $u.User.CreatedAt}}</p>
           </div>

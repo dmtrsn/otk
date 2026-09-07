@@ -13,6 +13,8 @@ type UserRepository interface {
 	UserByLoginOrEmail(context.Context, string) (domain.User, error)
 	UserByID(context.Context, string) (domain.User, error)
 	ListUsers(context.Context, int) ([]domain.User, error)
+	CountUsers(context.Context, domain.UserListFilter) (int, error)
+	ListUsersPage(context.Context, domain.UserListFilter, int, int) ([]domain.User, error)
 	SetUserActive(context.Context, string, bool) error
 	SoftDeleteUser(context.Context, string, time.Time) error
 	EnsureAdmin(context.Context, domain.User) error

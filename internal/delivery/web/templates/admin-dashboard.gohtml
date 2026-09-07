@@ -291,10 +291,35 @@
 
       {{if and (eq .AdminSection "users") .User.Role.IsAdmin}}
       <section class="admin-panel">
-        <div class="panel-heading"><div><h2>Пользователи</h2><p>Откройте пользователя, чтобы посмотреть журнал действий и аналитику.</p></div><button class="button button-small" type="button" data-dialog-open="add-user"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить сотрудника</button></div>
+        <div class="panel-heading">
+          <div>
+            <h2>{{if .Admin.UserDeleted}}Удалённые пользователи{{else}}Пользователи{{end}}</h2>
+            <p>{{if .Admin.UserDeleted}}Удалённые учётные записи доступны только для просмотра; восстановление не предусмотрено.{{else}}Откройте пользователя, чтобы посмотреть журнал действий и аналитику.{{end}}</p>
+          </div>
+          {{if not .Admin.UserDeleted}}<button class="button button-small" type="button" data-dialog-open="add-user"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить сотрудника</button>{{end}}
+        </div>
+
+        <nav class="filter-pills user-list-tabs" aria-label="Разделы пользователей">
+          <a class="{{if not .Admin.UserDeleted}}active{{end}}" href="{{query "/admin/users" "q" .Admin.UserSearch}}">Пользователи</a>
+          <a class="{{if .Admin.UserDeleted}}active{{end}}" href="{{query "/admin/users" "view" "deleted" "q" .Admin.UserSearch}}">Удалённые</a>
+        </nav>
+
+        <form class="user-search" method="get" action="/admin/users">
+          {{if .Admin.UserDeleted}}<input type="hidden" name="view" value="deleted">{{end}}
+          <label for="user-search">Поиск по логину или электронной почте</label>
+          <div class="user-search-controls">
+            <input id="user-search" type="search" name="q" value="{{.Admin.UserSearch}}" placeholder="Введите логин или email" autocomplete="off">
+            <button class="button button-small" type="submit">Найти</button>
+            {{if .Admin.UserSearch}}<a class="button button-small button-ghost" href="{{query "/admin/users" "view" .Admin.UserView}}">Сбросить</a>{{end}}
+          </div>
+        </form>
+
+        <p class="user-list-summary">{{if .Admin.UserTotal}}Найдено: {{.Admin.UserTotal}} · страница {{.Admin.UserPage}} из {{.Admin.UserTotalPages}}.{{else if .Admin.UserSearch}}По запросу «{{.Admin.UserSearch}}» ничего не найдено.{{else if .Admin.UserDeleted}}Удалённых пользователей нет.{{else}}Пользователей пока нет.{{end}}</p>
+
+        {{if .Admin.Users}}
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Пользователь</th><th>Роль</th><th>Создан</th><th>Доступ</th></tr></thead>
+            <thead><tr><th>Пользователь</th><th>Роль</th><th>Создан</th><th>{{if .Admin.UserDeleted}}Состояние{{else}}Доступ{{end}}</th></tr></thead>
             <tbody>
               {{range .Admin.Users}}
               <tr>
@@ -305,7 +330,8 @@
                 </td>
                 <td>{{roleLabel .Role}}</td><td>{{date .CreatedAt}}</td>
                 <td>
-                  {{if eq .ID $.User.ID}}<span class="muted">Текущая учётная запись</span>{{else}}
+                  {{if $.Admin.UserDeleted}}<span class="pill danger">Удалён</span>
+                  {{else if eq .ID $.User.ID}}<span class="muted">Текущая учётная запись</span>{{else}}
                   <form method="post" action="/admin/users/{{.ID}}/active">
                     <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="active" value="{{if .Active}}false{{else}}true{{end}}">
                     <button class="status-button {{if .Active}}enabled{{else}}disabled{{end}}" type="submit">{{if .Active}}Активен{{else}}Отключён{{end}}</button>
@@ -317,6 +343,19 @@
             </tbody>
           </table>
         </div>
+        {{end}}
+
+        {{if gt .Admin.UserTotalPages 1}}
+        <nav class="pagination" aria-label="Страницы пользователей">
+          {{if .Admin.UserPrevious}}<a class="pagination-direction" href="{{query "/admin/users" "view" .Admin.UserView "q" .Admin.UserSearch "page" .Admin.UserPrevious}}" rel="prev">Назад</a>{{end}}
+          {{if gt .Admin.UserFirstPage 1}}<a href="{{query "/admin/users" "view" .Admin.UserView "q" .Admin.UserSearch "page" 1}}">1</a>{{if gt .Admin.UserFirstPage 2}}<span aria-hidden="true">…</span>{{end}}{{end}}
+          {{range seq .Admin.UserFirstPage .Admin.UserLastPage}}
+          <a class="{{if eq . $.Admin.UserPage}}active{{end}}" href="{{query "/admin/users" "view" $.Admin.UserView "q" $.Admin.UserSearch "page" .}}" {{if eq . $.Admin.UserPage}}aria-current="page"{{end}}>{{.}}</a>
+          {{end}}
+          {{if lt .Admin.UserLastPage .Admin.UserTotalPages}}<span aria-hidden="true">…</span><a href="{{query "/admin/users" "view" .Admin.UserView "q" .Admin.UserSearch "page" .Admin.UserTotalPages}}">{{.Admin.UserTotalPages}}</a>{{end}}
+          {{if .Admin.UserNext}}<a class="pagination-direction" href="{{query "/admin/users" "view" .Admin.UserView "q" .Admin.UserSearch "page" .Admin.UserNext}}" rel="next">Вперёд</a>{{end}}
+        </nav>
+        {{end}}
       </section>
       {{end}}
 
@@ -334,7 +373,7 @@
   </div>
 </section>
 
-{{if and (eq .AdminSection "users") .User.Role.IsAdmin}}
+{{if and (eq .AdminSection "users") .User.Role.IsAdmin (not .Admin.UserDeleted)}}
 <dialog class="dialog" id="add-user" data-dialog>
   <div class="dialog-header"><div><span class="eyebrow">Доступ сотрудников</span><h2>Новый пользователь</h2></div><button type="button" data-dialog-close aria-label="Закрыть">×</button></div>
   <form method="post" action="/admin/users">

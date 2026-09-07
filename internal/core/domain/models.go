@@ -33,6 +33,11 @@ type User struct {
 	DeletedAt    *time.Time
 }
 
+type UserListFilter struct {
+	Search  string
+	Deleted bool
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    string
@@ -437,6 +442,16 @@ type AdminOverview struct {
 	CardProducts   []CardProduct
 	Tariffs        []Tariff
 	Users          []User
+	UserSearch     string
+	UserView       string
+	UserDeleted    bool
+	UserPage       int
+	UserTotalPages int
+	UserTotal      int
+	UserFirstPage  int
+	UserLastPage   int
+	UserPrevious   int
+	UserNext       int
 	Feedback       []Feedback
 	FeedbackView   string
 	FeedbackCounts FeedbackCounts

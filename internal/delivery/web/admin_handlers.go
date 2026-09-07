@@ -361,7 +361,11 @@ func (s *Server) renderAdminUsers(
 	form, fields map[string]string,
 ) {
 	actor := *userFromContext(r.Context())
-	overview, err := s.admin.Section(r.Context(), actor, "users", "")
+	query := r.URL.Query()
+	overview, err := s.admin.Users(r.Context(), actor, domain.UserListFilter{
+		Search:  query.Get("q"),
+		Deleted: strings.TrimSpace(query.Get("view")) == "deleted",
+	}, atoiDefault(query.Get("page"), 1))
 	if err != nil {
 		s.renderError(w, r, err)
 		return

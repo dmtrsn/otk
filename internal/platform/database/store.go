@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -20,6 +21,13 @@ type Store struct {
 
 const userColumns = `
 	id, login, email, password_hash, role, active, created_at, updated_at, deleted_at`
+
+const userListSearchPredicate = `($1 = ''
+		       OR strpos(lower(login), lower($1)) > 0
+		       OR strpos(lower(email), lower($1)) > 0)`
+
+const userListOrderAndPagination = `ORDER BY created_at DESC, id DESC
+		LIMIT $2 OFFSET $3`
 
 func NewStore(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
@@ -88,6 +96,63 @@ func (s *Store) ListUsers(ctx context.Context, limit int) ([]domain.User, error)
 		users = append(users, user)
 	}
 	return users, rows.Err()
+}
+
+func (s *Store) CountUsers(ctx context.Context, filter domain.UserListFilter) (int, error) {
+	var total int
+	err := s.pool.QueryRow(ctx, `
+		SELECT count(*)
+		FROM users
+		WHERE `+userDeletionPredicate(filter.Deleted)+`
+		  AND `+userListSearchPredicate,
+		strings.TrimSpace(filter.Search),
+	).Scan(&total)
+	if err != nil {
+		return 0, fmt.Errorf("подсчёт пользователей: %w", err)
+	}
+	return total, nil
+}
+
+func (s *Store) ListUsersPage(
+	ctx context.Context,
+	filter domain.UserListFilter,
+	limit, offset int,
+) ([]domain.User, error) {
+	if limit <= 0 || limit > 20 {
+		limit = 20
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	rows, err := s.pool.Query(ctx, `
+		SELECT `+userColumns+`
+		FROM users
+		WHERE `+userDeletionPredicate(filter.Deleted)+`
+		  AND `+userListSearchPredicate+`
+		`+userListOrderAndPagination,
+		strings.TrimSpace(filter.Search), limit, offset,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("список пользователей: %w", err)
+	}
+	defer rows.Close()
+
+	users := make([]domain.User, 0, limit)
+	for rows.Next() {
+		user, err := scanUser(rows)
+		if err != nil {
+			return nil, fmt.Errorf("чтение пользователя: %w", err)
+		}
+		users = append(users, user)
+	}
+	return users, rows.Err()
+}
+
+func userDeletionPredicate(deleted bool) string {
+	if deleted {
+		return "deleted_at IS NOT NULL"
+	}
+	return "deleted_at IS NULL"
 }
 
 func (s *Store) SetUserActive(ctx context.Context, id string, active bool) error {

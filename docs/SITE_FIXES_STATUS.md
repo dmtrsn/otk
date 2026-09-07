@@ -13,12 +13,13 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction.
-- Current phase: focused admin/header visual correction complete. Navigation Items remain the only ordinary public-header source; no later implementation phase has been started.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation.
+- Current phase: administrator Users search, pagination, and deleted-user separation complete. Authentication and soft-deletion architecture remain unchanged in meaning; no later implementation phase has been started.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
 - Phase 4 commit: `feat: add safe user deletion`.
+- Administrator Users improvement commit: `feat: improve admin user management`.
 - Phase 5 commit: `feat: add site branding settings`.
 - Phase 5 regression fix: `fix: repair site settings page`.
 - Phase 6 commit: `feat: make contacts and office map configurable`.
@@ -40,6 +41,8 @@
   - Standard application dialogs no longer close on ambiguous backdrop clicks, so text selection, drag selection, Ctrl+A, editing, and replacement inside the Add User form cannot dismiss it. Explicit close/cancel controls and native Escape behavior remain available.
   - An administrator can delete another user from a clearly labelled danger zone on the user-detail page. The mutation is POST-only, uses the existing CSRF middleware, asks for explicit browser confirmation, and rejects self-deletion in the authentication service.
   - User deletion is a soft delete: the user row is marked with `deleted_at` and made inactive, while sessions are revoked and both login and session authentication reject tombstoned accounts. Deleted records are omitted from normal user lists and cannot be re-enabled through the active/inactive action.
+  - Administrator Users now has separate `Пользователи` and `Удалённые` views. Both use case-insensitive, surrounding-whitespace-trimmed database search over the actual identity fields (`login` and `email`), filtered counts, and deterministic database-backed pagination of at most 20 rows per page. Search survives tab and pagination navigation; malformed, non-positive, and out-of-range pages resolve safely.
+  - The deleted view remains admin-only and read-only: it selects only tombstoned rows, exposes no restore, access-toggle, or staff-creation controls, and renders no password hash or session data. Login lookup, session creation/lookup, access changes, deletion, and identifier uniqueness retain the Phase 4 security semantics.
   - A deleted user's detail URL remains an explicitly labelled, read-only tombstone so administrators can inspect retained cards, payments, transactions, and audit history without presenting the account as active or offering access/delete actions.
   - Every successful deletion appends an administrator-attributed `delete` / `user` audit entry containing the target ID, login, and role. The success response is not returned unless session revocation and audit persistence both succeed.
   - A focused site-settings pipeline now follows the existing domain → repository port → core service → PostgreSQL store → web delivery direction. Administrators can open `Настройки сайта`, configure an image URL/path, inspect the current logo, preview the new value, or clear it to restore the built-in brand.
@@ -255,6 +258,15 @@
 - Clickable anchors and semantic no-link buttons retain their distinct behavior and now share the same normal label treatment, hover/focus state, and open-state background on desktop and mobile.
 - Checks passed: `go test ./internal/delivery/web`, `node --check internal/delivery/web/static/js/app.js`, `make check`, `make build`, and `git diff --check`. The full make checks ran through the approved host Go toolchain because the sandboxed Snap Go executable cannot start without `cap_dac_override`.
 
+### Administrator Users improvement — 2026-09-07
+
+- `/admin/users` remains the normal non-deleted view, while its explicit `view=deleted` tab lists only soft-deleted users. Both routes pass through the existing `requireAdmin` boundary. Deleted rows remain read-only tombstones with no restore, active/inactive, delete, or add-staff controls; their detail pages keep the retained historical-data view.
+- The `User` model has no separate nickname, username, or display-name field. Search therefore covers the two real identity fields, `login` and `email`, with a trimmed parameter and case-insensitive PostgreSQL comparison. The handler does not construct SQL and no Go/template/JavaScript in-memory filtering is used in production.
+- `ports.UserRepository` now exposes explicit filtered count and paginated-list operations. `service.Admin.Users` owns administrator authorization, a fixed 20-row page size, safe page normalization/clamping, and the small numbered navigation window. PostgreSQL owns active/deleted filtering, search, `LIMIT`/`OFFSET`, and stable `created_at DESC, id DESC` ordering; every user-supplied value remains a query parameter.
+- The existing authentication and deletion queries were not broadened: login lookup still requires `deleted_at IS NULL`; session creation and lookup still require `active` plus `deleted_at IS NULL`; active-state changes and soft deletion still affect only undeleted rows. Restore and identifier reuse remain outside the implemented scope.
+- Coverage verifies active/deleted isolation, read-only deleted UI and sensitive-field omission, login and email search, case-insensitivity and whitespace trimming, search combined with both deletion states, 20-row maximum pages, second-page offsets, query/view retention in pagination links, malformed/non-positive/out-of-range page handling, and editor denial. The pre-existing deleted-login and stale-session authentication tests continue to pass.
+- Checks passed: focused `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web`; `make check` (`gofmt`, `go vet ./...`, `go test ./...`); `make build`; and `git diff --check`. The first sandboxed build hit the known Snap `cap_dac_override` limitation; the approved host-toolchain rerun passed.
+
 ### Final acceptance checklist
 
 - ✅ Card descriptions use the shared news/page rich-text editor, are sanitized before persistence and again on public read, and are rendered only through the sanitized rich-content path.
@@ -264,6 +276,7 @@
 - ✅ Invalid staff creation returns HTTP 422, reopens the dialog, shows field errors, preserves login/email/role, and does not render or invite current-password autofill into the temporary-password value.
 - ✅ Staff-dialog text selection and editing cannot trigger backdrop dismissal; explicit close controls and Escape remain available.
 - ✅ User deletion is exposed from user detail, soft-deletes the account out of normal user lists, rejects self-deletion, blocks login/session access, revokes stored sessions, and retains user, card, payment, transaction, and audit records.
+- ✅ Administrator Users separates active and deleted accounts, searches real login/email fields in PostgreSQL, and paginates each filtered list at 20 rows without changing authentication or restore semantics.
 - ✅ Global support phone, email, and support information are administrator-managed through the typed site-settings singleton.
 - ✅ Office address, contact, hours, and validated coordinates remain managed through Office catalog records.
 - ✅ Public map selectors, direct links, coordinates, and iframe state are derived from actual Office records; the legacy generic `ОТК Самара` search and fixed map point are absent.

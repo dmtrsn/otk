@@ -3873,6 +3873,58 @@ td small {
   margin-top: 1rem;
 }
 
+.user-list-tabs {
+  margin-bottom: 1rem;
+}
+
+.user-search {
+  display: grid;
+  gap: .35rem;
+  margin-bottom: .75rem;
+  padding: .85rem;
+  background: #f7fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.user-search > label,
+.user-list-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.user-search > label {
+  font-weight: 650;
+}
+
+.user-search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.user-search-controls input {
+  flex: 1 1 16rem;
+  min-height: 2.2rem;
+  padding: .4rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: .78rem;
+  color: var(--ink);
+}
+
+.user-list-summary {
+  margin-bottom: 1rem;
+}
+
+.pagination .pagination-direction {
+  width: auto;
+  padding: 0 .8rem;
+}
+
 @media (max-width: 900px) {
   .tx-search {
     grid-template-columns: 1fr 1fr;

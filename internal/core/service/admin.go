@@ -114,10 +114,7 @@ func (a *Admin) Section(ctx context.Context, actor domain.User, section, feedbac
 		}
 		return result, nil
 	case "users":
-		if !actor.Role.IsAdmin() {
-			return domain.AdminOverview{}, domain.ErrForbidden
-		}
-		result.Users, err = a.users.ListUsers(ctx, 200)
+		return a.Users(ctx, actor, domain.UserListFilter{}, 1)
 	case "audit":
 		if !actor.Role.IsAdmin() {
 			return domain.AdminOverview{}, domain.ErrForbidden
@@ -128,6 +125,69 @@ func (a *Admin) Section(ctx context.Context, actor domain.User, section, feedbac
 	}
 	if err != nil {
 		return domain.AdminOverview{}, err
+	}
+	return result, nil
+}
+
+const adminUserPageSize = 20
+
+func (a *Admin) Users(
+	ctx context.Context,
+	actor domain.User,
+	filter domain.UserListFilter,
+	page int,
+) (domain.AdminOverview, error) {
+	if !actor.Role.IsAdmin() {
+		return domain.AdminOverview{}, domain.ErrForbidden
+	}
+
+	filter.Search = strings.TrimSpace(filter.Search)
+	total, err := a.users.CountUsers(ctx, filter)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+	totalPages := (total + adminUserPageSize - 1) / adminUserPageSize
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	if page < 1 {
+		page = 1
+	}
+	if page > totalPages {
+		page = totalPages
+	}
+
+	users, err := a.users.ListUsersPage(ctx, filter, adminUserPageSize, (page-1)*adminUserPageSize)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+
+	firstPage, lastPage := page-2, page+2
+	if firstPage < 1 {
+		lastPage += 1 - firstPage
+		firstPage = 1
+	}
+	if lastPage > totalPages {
+		firstPage -= lastPage - totalPages
+		lastPage = totalPages
+	}
+	if firstPage < 1 {
+		firstPage = 1
+	}
+
+	result := domain.AdminOverview{
+		Users: users, UserSearch: filter.Search, UserDeleted: filter.Deleted,
+		UserPage: page, UserTotalPages: totalPages, UserTotal: total,
+		UserFirstPage: firstPage, UserLastPage: lastPage,
+	}
+	if filter.Deleted {
+		result.UserView = "deleted"
+	}
+	if page > 1 {
+		result.UserPrevious = page - 1
+	}
+	if page < totalPages {
+		result.UserNext = page + 1
 	}
 	return result, nil
 }

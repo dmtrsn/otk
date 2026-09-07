@@ -3,11 +3,13 @@ package web
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -187,6 +189,213 @@ func TestAdminUserDeleteSucceedsAndDeletedUserIsExcludedFromList(t *testing.T) {
 	}
 }
 
+func TestAdminUsersSeparatesActiveAndDeletedLists(t *testing.T) {
+	server, repository, _ := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	deletedAt := time.Date(2026, time.September, 3, 12, 0, 0, 0, time.UTC)
+	repository.users = []domain.User{
+		{ID: "active-1", Login: "visible.active", Email: "active@example.test", Active: true},
+		{ID: "deleted-1", Login: "visible.deleted", Email: "deleted@example.test", PasswordHash: "secret-hash", DeletedAt: &deletedAt},
+	}
+
+	activeResponse := httptest.NewRecorder()
+	server.Handler().ServeHTTP(activeResponse, adminUserListRequest("/admin/users", &actor))
+	if activeResponse.Code != http.StatusOK {
+		t.Fatalf("active status = %d; body = %s", activeResponse.Code, activeResponse.Body.String())
+	}
+	activeBody := activeResponse.Body.String()
+	if !strings.Contains(activeBody, "visible.active") || strings.Contains(activeBody, "visible.deleted") {
+		t.Fatalf("active list did not isolate active users: %s", activeBody)
+	}
+
+	deletedResponse := httptest.NewRecorder()
+	server.Handler().ServeHTTP(deletedResponse, adminUserListRequest("/admin/users?view=deleted", &actor))
+	if deletedResponse.Code != http.StatusOK {
+		t.Fatalf("deleted status = %d; body = %s", deletedResponse.Code, deletedResponse.Body.String())
+	}
+	deletedBody := deletedResponse.Body.String()
+	for _, expected := range []string{"Удалённые пользователи", "visible.deleted", ">Удалённые</a>", ">Удалён</span>"} {
+		if !strings.Contains(deletedBody, expected) {
+			t.Fatalf("deleted list does not contain %q: %s", expected, deletedBody)
+		}
+	}
+	for _, forbidden := range []string{"visible.active", "secret-hash", `/active"`, `data-dialog-open="add-user"`} {
+		if strings.Contains(deletedBody, forbidden) {
+			t.Fatalf("deleted list contains %q: %s", forbidden, deletedBody)
+		}
+	}
+}
+
+func TestAdminUsersSearchesLoginAndEmailCaseInsensitively(t *testing.T) {
+	server, repository, _ := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	deletedAt := time.Date(2026, time.September, 3, 12, 0, 0, 0, time.UTC)
+	repository.users = []domain.User{
+		{ID: "active-login", Login: "Case.Login", Email: "login-only@sample.test", Active: true},
+		{ID: "active-email", Login: "mail-user", Email: "Mail.Match@Example.test", Active: true},
+		{ID: "deleted-login", Login: "case.deleted", Email: "former@sample.test", DeletedAt: &deletedAt},
+		{ID: "deleted-email", Login: "former-mail", Email: "mail.match@example.test", DeletedAt: &deletedAt},
+	}
+
+	tests := []struct {
+		name       string
+		path       string
+		included   string
+		excluded   []string
+		wantSearch string
+		deleted    bool
+	}{
+		{
+			name: "login", path: "/admin/users?q=CASE.LOGIN", included: "Case.Login",
+			excluded: []string{"mail-user", "case.deleted"}, wantSearch: "CASE.LOGIN",
+		},
+		{
+			name: "email", path: "/admin/users?q=MAIL.MATCH%40EXAMPLE.TEST", included: "mail-user",
+			excluded: []string{"Case.Login", "former-mail"}, wantSearch: "MAIL.MATCH@EXAMPLE.TEST",
+		},
+		{
+			name: "deleted login", path: "/admin/users?view=deleted&q=%20%20CASE.DELETED%20", included: "case.deleted",
+			excluded: []string{"Case.Login", "former-mail"}, wantSearch: "CASE.DELETED", deleted: true,
+		},
+		{
+			name: "deleted email", path: "/admin/users?view=deleted&q=MAIL.MATCH%40EXAMPLE.TEST", included: "former-mail",
+			excluded: []string{"mail-user", "case.deleted"}, wantSearch: "MAIL.MATCH@EXAMPLE.TEST", deleted: true,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			server.Handler().ServeHTTP(response, adminUserListRequest(test.path, &actor))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+			}
+			body := response.Body.String()
+			if !strings.Contains(body, test.included) {
+				t.Fatalf("search result does not contain %q: %s", test.included, body)
+			}
+			for _, excluded := range test.excluded {
+				if strings.Contains(body, excluded) {
+					t.Fatalf("search result contains %q: %s", excluded, body)
+				}
+			}
+			if repository.lastFilter.Search != test.wantSearch || repository.lastFilter.Deleted != test.deleted {
+				t.Fatalf("filter = %#v, want search %q deleted %t", repository.lastFilter, test.wantSearch, test.deleted)
+			}
+			if !strings.Contains(body, `name="q" value="`+test.wantSearch+`"`) {
+				t.Fatalf("search input did not preserve %q: %s", test.wantSearch, body)
+			}
+		})
+	}
+}
+
+func TestAdminUsersPaginationUsesTwentyRowsAndPreservesSearch(t *testing.T) {
+	server, repository, _ := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	baseTime := time.Date(2026, time.September, 1, 12, 0, 0, 0, time.UTC)
+	for index := 0; index < 45; index++ {
+		repository.users = append(repository.users, domain.User{
+			ID: fmt.Sprintf("user-%02d", index), Login: fmt.Sprintf("member-%02d", index),
+			Email: fmt.Sprintf("member-%02d@example.test", index), Active: true,
+			CreatedAt: baseTime.Add(time.Duration(index) * time.Minute),
+		})
+	}
+
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, adminUserListRequest("/admin/users?q=%20MeMbEr%20&page=2", &actor))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+	}
+	body := response.Body.String()
+	if repository.lastLimit != 20 || repository.lastOffset != 20 {
+		t.Fatalf("page query limit/offset = %d/%d, want 20/20", repository.lastLimit, repository.lastOffset)
+	}
+	if rows := strings.Count(body, `class="user-link"`); rows != 20 {
+		t.Fatalf("rendered user rows = %d, want 20", rows)
+	}
+	for _, expected := range []string{
+		"member-24", "страница 2 из 3",
+		`href="/admin/users?page=1&amp;q=MeMbEr" rel="prev"`,
+		`href="/admin/users?page=3&amp;q=MeMbEr" rel="next"`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Fatalf("pagination does not contain %q: %s", expected, body)
+		}
+	}
+	if strings.Contains(body, "member-44") {
+		t.Fatalf("second page contains a first-page user: %s", body)
+	}
+}
+
+func TestAdminDeletedUsersPaginationPreservesViewAndSearch(t *testing.T) {
+	server, repository, _ := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	deletedAt := time.Date(2026, time.September, 3, 12, 0, 0, 0, time.UTC)
+	for index := 0; index < 21; index++ {
+		repository.users = append(repository.users, domain.User{
+			ID: fmt.Sprintf("deleted-%02d", index), Login: fmt.Sprintf("former-%02d", index),
+			Email: fmt.Sprintf("former-%02d@example.test", index), DeletedAt: &deletedAt,
+		})
+	}
+
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, adminUserListRequest("/admin/users?view=deleted&q=former", &actor))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+	}
+	if expected := `href="/admin/users?page=2&amp;q=former&amp;view=deleted" rel="next"`; !strings.Contains(response.Body.String(), expected) {
+		t.Fatalf("deleted pagination does not preserve view/search %q: %s", expected, response.Body.String())
+	}
+}
+
+func TestAdminUsersInvalidPagesAreHandledSafely(t *testing.T) {
+	server, repository, _ := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	for index := 0; index < 25; index++ {
+		repository.users = append(repository.users, domain.User{
+			ID: fmt.Sprintf("user-%02d", index), Login: fmt.Sprintf("user-%02d", index), Active: true,
+		})
+	}
+
+	tests := []struct {
+		page       string
+		wantOffset int
+		wantText   string
+	}{
+		{page: "malformed", wantOffset: 0, wantText: "страница 1 из 2"},
+		{page: "0", wantOffset: 0, wantText: "страница 1 из 2"},
+		{page: "-5", wantOffset: 0, wantText: "страница 1 из 2"},
+		{page: "999", wantOffset: 20, wantText: "страница 2 из 2"},
+	}
+	for _, test := range tests {
+		t.Run(test.page, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			server.Handler().ServeHTTP(response, adminUserListRequest("/admin/users?page="+test.page, &actor))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+			}
+			if repository.lastOffset != test.wantOffset || repository.lastLimit != 20 {
+				t.Fatalf("limit/offset = %d/%d, want 20/%d", repository.lastLimit, repository.lastOffset, test.wantOffset)
+			}
+			if !strings.Contains(response.Body.String(), test.wantText) {
+				t.Fatalf("response does not contain %q: %s", test.wantText, response.Body.String())
+			}
+		})
+	}
+}
+
+func TestAdminUsersSectionsRemainAdminOnly(t *testing.T) {
+	server, _, _ := newAdminUserWebServer(t)
+	editor := domain.User{ID: "editor-1", Login: "editor", Role: domain.RoleEditor, Active: true}
+	for _, path := range []string{"/admin/users", "/admin/users?view=deleted"} {
+		response := httptest.NewRecorder()
+		server.Handler().ServeHTTP(response, adminUserListRequest(path, &editor))
+		if response.Code != http.StatusForbidden {
+			t.Fatalf("%s status = %d, want %d; body = %s", path, response.Code, http.StatusForbidden, response.Body.String())
+		}
+	}
+}
+
 func TestAdminUserDeleteRequiresCSRF(t *testing.T) {
 	server, repository, _ := newAdminUserWebServer(t)
 	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
@@ -223,6 +432,11 @@ func adminUserDeleteRequest(t *testing.T, userID string, actor *domain.User) *ht
 	return request.WithContext(context.WithValue(request.Context(), userContextKey, actor))
 }
 
+func adminUserListRequest(path string, actor *domain.User) *http.Request {
+	request := httptest.NewRequest(http.MethodGet, path, nil)
+	return request.WithContext(context.WithValue(request.Context(), userContextKey, actor))
+}
+
 func newAdminUserWebServer(t *testing.T) (*Server, *adminUserWebRepository, *adminUserWebAudit) {
 	t.Helper()
 	renderer, err := NewRenderer()
@@ -254,6 +468,9 @@ type adminUserWebRepository struct {
 	softDeleteCalls    int
 	deleteSessionCalls int
 	deletedSessionUser string
+	lastFilter         domain.UserListFilter
+	lastLimit          int
+	lastOffset         int
 }
 
 func (r *adminUserWebRepository) CreateUser(_ context.Context, user domain.User) (domain.User, error) {
@@ -273,6 +490,50 @@ func (r *adminUserWebRepository) ListUsers(context.Context, int) ([]domain.User,
 		}
 	}
 	return users, nil
+}
+
+func (r *adminUserWebRepository) CountUsers(_ context.Context, filter domain.UserListFilter) (int, error) {
+	return len(r.filteredUsers(filter)), nil
+}
+
+func (r *adminUserWebRepository) ListUsersPage(
+	_ context.Context,
+	filter domain.UserListFilter,
+	limit, offset int,
+) ([]domain.User, error) {
+	r.lastFilter, r.lastLimit, r.lastOffset = filter, limit, offset
+	users := r.filteredUsers(filter)
+	if offset >= len(users) {
+		return nil, nil
+	}
+	end := offset + limit
+	if end > len(users) {
+		end = len(users)
+	}
+	return users[offset:end], nil
+}
+
+func (r *adminUserWebRepository) filteredUsers(filter domain.UserListFilter) []domain.User {
+	search := strings.ToLower(strings.TrimSpace(filter.Search))
+	users := make([]domain.User, 0, len(r.users))
+	for _, user := range r.users {
+		if (user.DeletedAt != nil) != filter.Deleted {
+			continue
+		}
+		if search != "" &&
+			!strings.Contains(strings.ToLower(user.Login), search) &&
+			!strings.Contains(strings.ToLower(user.Email), search) {
+			continue
+		}
+		users = append(users, user)
+	}
+	sort.Slice(users, func(i, j int) bool {
+		if users[i].CreatedAt.Equal(users[j].CreatedAt) {
+			return users[i].ID > users[j].ID
+		}
+		return users[i].CreatedAt.After(users[j].CreatedAt)
+	})
+	return users
 }
 
 func (r *adminUserWebRepository) UserByID(_ context.Context, id string) (domain.User, error) {
