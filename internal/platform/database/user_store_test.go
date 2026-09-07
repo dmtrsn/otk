@@ -33,3 +33,16 @@ func TestUserListSearchAndPaginationSQLContract(t *testing.T) {
 		t.Fatal("search predicate must not interpolate the search value into SQL")
 	}
 }
+
+func TestAuditListPaginationSQLContract(t *testing.T) {
+	for _, required := range []string{
+		"ORDER BY a.created_at %s, a.id %s", "LIMIT $1", "OFFSET $2",
+	} {
+		if !strings.Contains(auditListOrderAndPagination, required) {
+			t.Errorf("audit pagination clause does not contain %q: %s", required, auditListOrderAndPagination)
+		}
+	}
+	if strings.Contains(auditListOrderAndPagination, "$3") {
+		t.Fatal("audit pagination must use only limit and offset parameters")
+	}
+}

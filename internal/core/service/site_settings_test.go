@@ -308,6 +308,14 @@ func (*siteSettingsAuditFake) ListAudit(context.Context, int) ([]domain.AuditEnt
 	return nil, nil
 }
 
+func (*siteSettingsAuditFake) CountAudit(context.Context) (int, error) {
+	return 0, nil
+}
+
+func (*siteSettingsAuditFake) ListAuditPage(context.Context, bool, int, int) ([]domain.AuditEntry, error) {
+	return nil, nil
+}
+
 func (*siteSettingsAuditFake) ListAuditByActor(context.Context, string, int, string, bool) ([]domain.AuditEntry, error) {
 	return nil, nil
 }

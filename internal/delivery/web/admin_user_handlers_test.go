@@ -384,6 +384,105 @@ func TestAdminUsersInvalidPagesAreHandledSafely(t *testing.T) {
 	}
 }
 
+func TestAdminAuditDefaultsToNewestFirstWithDeterministicTies(t *testing.T) {
+	server, _, audit := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	timestamp := time.Date(2026, time.September, 5, 12, 0, 0, 0, time.UTC)
+	audit.entries = []domain.AuditEntry{
+		{ID: 7, Action: "update", Entity: "page", EntityID: "older", CreatedAt: timestamp.Add(-time.Minute)},
+		{ID: 8, Action: "update", Entity: "page", EntityID: "tied-lower", CreatedAt: timestamp},
+		{ID: 9, Action: "update", Entity: "page", EntityID: "tied-higher", CreatedAt: timestamp},
+	}
+
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, adminUserListRequest("/admin/audit", &actor))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+	}
+	if audit.lastAscending || audit.lastLimit != 50 || audit.lastOffset != 0 {
+		t.Fatalf("query ascending/limit/offset = %t/%d/%d, want false/50/0", audit.lastAscending, audit.lastLimit, audit.lastOffset)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, `<option value="newest" selected>`) {
+		t.Fatalf("default sort is not selected: %s", body)
+	}
+	if strings.Index(body, "tied-higher") > strings.Index(body, "tied-lower") ||
+		strings.Index(body, "tied-lower") > strings.Index(body, "older") {
+		t.Fatalf("newest deterministic order is incorrect: %s", body)
+	}
+}
+
+func TestAdminAuditOldestFirstAndPaginationPreserveSort(t *testing.T) {
+	server, _, audit := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	baseTime := time.Date(2026, time.September, 5, 12, 0, 0, 0, time.UTC)
+	for index := 1; index <= 105; index++ {
+		audit.entries = append(audit.entries, domain.AuditEntry{
+			ID: int64(index), Action: "update", Entity: "page",
+			EntityID: fmt.Sprintf("entry-%03d", index), CreatedAt: baseTime,
+		})
+	}
+
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, adminUserListRequest("/admin/audit?sort=oldest&page=2", &actor))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+	}
+	if !audit.lastAscending || audit.lastLimit != 50 || audit.lastOffset != 50 {
+		t.Fatalf("query ascending/limit/offset = %t/%d/%d, want true/50/50", audit.lastAscending, audit.lastLimit, audit.lastOffset)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		`<option value="oldest" selected>`, "страница 2 из 3", "entry-051", "entry-100",
+		`href="/admin/audit?page=1&amp;sort=oldest" rel="prev"`,
+		`href="/admin/audit?page=3&amp;sort=oldest" rel="next"`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Fatalf("pagination does not contain %q: %s", expected, body)
+		}
+	}
+	if strings.Contains(body, "entry-001") || strings.Contains(body, "entry-101") {
+		t.Fatalf("second page contains records outside its range: %s", body)
+	}
+}
+
+func TestAdminAuditMalformedParametersAndPermissionsAreHandledSafely(t *testing.T) {
+	server, _, audit := newAdminUserWebServer(t)
+	admin := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	for index := 1; index <= 51; index++ {
+		audit.entries = append(audit.entries, domain.AuditEntry{ID: int64(index), Action: "update", Entity: "page", CreatedAt: time.Unix(int64(index), 0)})
+	}
+	for _, test := range []struct {
+		path       string
+		wantOffset int
+	}{
+		{path: "/admin/audit?sort=unexpected&page=malformed", wantOffset: 0},
+		{path: "/admin/audit?sort=oldest&page=0", wantOffset: 0},
+		{path: "/admin/audit?sort=oldest&page=999", wantOffset: 50},
+	} {
+		t.Run(test.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			server.Handler().ServeHTTP(response, adminUserListRequest(test.path, &admin))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d; body = %s", response.Code, response.Body.String())
+			}
+			if audit.lastLimit != 50 || audit.lastOffset != test.wantOffset {
+				t.Fatalf("limit/offset = %d/%d, want 50/%d", audit.lastLimit, audit.lastOffset, test.wantOffset)
+			}
+			if strings.Contains(test.path, "unexpected") && audit.lastAscending {
+				t.Fatalf("unknown sort did not fall back to newest-first")
+			}
+		})
+	}
+
+	editor := domain.User{ID: "editor-1", Login: "editor", Role: domain.RoleEditor, Active: true}
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, adminUserListRequest("/admin/audit", &editor))
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("editor status = %d, want %d; body = %s", response.Code, http.StatusForbidden, response.Body.String())
+	}
+}
+
 func TestAdminUsersSectionsRemainAdminOnly(t *testing.T) {
 	server, _, _ := newAdminUserWebServer(t)
 	editor := domain.User{ID: "editor-1", Login: "editor", Role: domain.RoleEditor, Active: true}
@@ -568,12 +667,44 @@ type adminUserWebContentRepository struct{ ports.ContentRepository }
 
 type adminUserWebAudit struct {
 	ports.AuditRepository
-	entries []domain.AuditEntry
+	entries       []domain.AuditEntry
+	lastAscending bool
+	lastLimit     int
+	lastOffset    int
 }
 
 func (a *adminUserWebAudit) AppendAudit(_ context.Context, entry domain.AuditEntry) error {
 	a.entries = append(a.entries, entry)
 	return nil
+}
+
+func (a *adminUserWebAudit) CountAudit(context.Context) (int, error) {
+	return len(a.entries), nil
+}
+
+func (a *adminUserWebAudit) ListAuditPage(_ context.Context, ascending bool, limit, offset int) ([]domain.AuditEntry, error) {
+	a.lastAscending, a.lastLimit, a.lastOffset = ascending, limit, offset
+	entries := append([]domain.AuditEntry(nil), a.entries...)
+	sort.Slice(entries, func(i, j int) bool {
+		if entries[i].CreatedAt.Equal(entries[j].CreatedAt) {
+			if ascending {
+				return entries[i].ID < entries[j].ID
+			}
+			return entries[i].ID > entries[j].ID
+		}
+		if ascending {
+			return entries[i].CreatedAt.Before(entries[j].CreatedAt)
+		}
+		return entries[i].CreatedAt.After(entries[j].CreatedAt)
+	})
+	if offset >= len(entries) {
+		return nil, nil
+	}
+	end := offset + limit
+	if end > len(entries) {
+		end = len(entries)
+	}
+	return entries[offset:end], nil
 }
 
 func (*adminUserWebAudit) AuditSummaryByActor(context.Context, string) (domain.UserAuditSummary, error) {

@@ -116,10 +116,7 @@ func (a *Admin) Section(ctx context.Context, actor domain.User, section, feedbac
 	case "users":
 		return a.Users(ctx, actor, domain.UserListFilter{}, 1)
 	case "audit":
-		if !actor.Role.IsAdmin() {
-			return domain.AdminOverview{}, domain.ErrForbidden
-		}
-		result.AuditEntries, err = a.audit.ListAudit(ctx, 100)
+		return a.Audit(ctx, actor, "", 1)
 	default:
 		return domain.AdminOverview{}, domain.ErrNotFound
 	}
@@ -130,6 +127,79 @@ func (a *Admin) Section(ctx context.Context, actor domain.User, section, feedbac
 }
 
 const adminUserPageSize = 20
+
+const adminAuditPageSize = 50
+
+func (a *Admin) Audit(ctx context.Context, actor domain.User, requestedOrder string, page int) (domain.AdminOverview, error) {
+	if !actor.Role.IsAdmin() {
+		return domain.AdminOverview{}, domain.ErrForbidden
+	}
+
+	order := normalizeAuditOrder(requestedOrder)
+	total, err := a.audit.CountAudit(ctx)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+	currentPage, totalPages := normalizePage(page, total, adminAuditPageSize)
+	entries, err := a.audit.ListAuditPage(ctx, order == "oldest", adminAuditPageSize, (currentPage-1)*adminAuditPageSize)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+	firstPage, lastPage := paginationWindow(currentPage, totalPages)
+	result := domain.AdminOverview{
+		AuditEntries: entries, AuditOrder: order, AuditPage: currentPage,
+		AuditTotalPages: totalPages, AuditTotal: total,
+		AuditFirstPage: firstPage, AuditLastPage: lastPage,
+	}
+	if currentPage > 1 {
+		result.AuditPrevious = currentPage - 1
+	}
+	if currentPage < totalPages {
+		result.AuditNext = currentPage + 1
+	}
+	return result, nil
+}
+
+func normalizeAuditOrder(value string) string {
+	switch strings.TrimSpace(value) {
+	case "oldest":
+		return "oldest"
+	case "newest":
+		return "newest"
+	default:
+		return "newest"
+	}
+}
+
+func normalizePage(page, total, pageSize int) (int, int) {
+	totalPages := (total + pageSize - 1) / pageSize
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	if page < 1 {
+		page = 1
+	}
+	if page > totalPages {
+		page = totalPages
+	}
+	return page, totalPages
+}
+
+func paginationWindow(page, totalPages int) (int, int) {
+	firstPage, lastPage := page-2, page+2
+	if firstPage < 1 {
+		lastPage += 1 - firstPage
+		firstPage = 1
+	}
+	if lastPage > totalPages {
+		firstPage -= lastPage - totalPages
+		lastPage = totalPages
+	}
+	if firstPage < 1 {
+		firstPage = 1
+	}
+	return firstPage, lastPage
+}
 
 func (a *Admin) Users(
 	ctx context.Context,
@@ -146,34 +216,14 @@ func (a *Admin) Users(
 	if err != nil {
 		return domain.AdminOverview{}, err
 	}
-	totalPages := (total + adminUserPageSize - 1) / adminUserPageSize
-	if totalPages < 1 {
-		totalPages = 1
-	}
-	if page < 1 {
-		page = 1
-	}
-	if page > totalPages {
-		page = totalPages
-	}
+	page, totalPages := normalizePage(page, total, adminUserPageSize)
 
 	users, err := a.users.ListUsersPage(ctx, filter, adminUserPageSize, (page-1)*adminUserPageSize)
 	if err != nil {
 		return domain.AdminOverview{}, err
 	}
 
-	firstPage, lastPage := page-2, page+2
-	if firstPage < 1 {
-		lastPage += 1 - firstPage
-		firstPage = 1
-	}
-	if lastPage > totalPages {
-		firstPage -= lastPage - totalPages
-		lastPage = totalPages
-	}
-	if firstPage < 1 {
-		firstPage = 1
-	}
+	firstPage, lastPage := paginationWindow(page, totalPages)
 
 	result := domain.AdminOverview{
 		Users: users, UserSearch: filter.Search, UserDeleted: filter.Deleted,

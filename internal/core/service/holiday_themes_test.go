@@ -415,6 +415,14 @@ func (*holidayThemeAuditFake) ListAudit(context.Context, int) ([]domain.AuditEnt
 	return nil, nil
 }
 
+func (*holidayThemeAuditFake) CountAudit(context.Context) (int, error) {
+	return 0, nil
+}
+
+func (*holidayThemeAuditFake) ListAuditPage(context.Context, bool, int, int) ([]domain.AuditEntry, error) {
+	return nil, nil
+}
+
 func (*holidayThemeAuditFake) ListAuditByActor(context.Context, string, int, string, bool) ([]domain.AuditEntry, error) {
 	return nil, nil
 }

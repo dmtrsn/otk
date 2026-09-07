@@ -29,6 +29,9 @@ const userListSearchPredicate = `($1 = ''
 const userListOrderAndPagination = `ORDER BY created_at DESC, id DESC
 		LIMIT $2 OFFSET $3`
 
+const auditListOrderAndPagination = `ORDER BY a.created_at %s, a.id %s
+		LIMIT $1 OFFSET $2`
+
 func NewStore(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
 }
@@ -282,10 +285,43 @@ func (s *Store) ListAudit(ctx context.Context, limit int) ([]domain.AuditEntry, 
 		       COALESCE(host(a.ip), ''), a.created_at
 		FROM audit_log a
 		LEFT JOIN users u ON u.id = a.actor_id
-		ORDER BY a.created_at DESC
+		ORDER BY a.created_at DESC, a.id DESC
 		LIMIT $1`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("чтение аудита: %w", err)
+	}
+	defer rows.Close()
+	return scanAuditRows(rows)
+}
+
+func (s *Store) CountAudit(ctx context.Context) (int, error) {
+	var total int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM audit_log`).Scan(&total); err != nil {
+		return 0, fmt.Errorf("подсчёт аудита: %w", err)
+	}
+	return total, nil
+}
+
+func (s *Store) ListAuditPage(ctx context.Context, ascending bool, limit, offset int) ([]domain.AuditEntry, error) {
+	if limit <= 0 || limit > 1000 {
+		limit = 50
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	order := "DESC"
+	if ascending {
+		order = "ASC"
+	}
+	rows, err := s.pool.Query(ctx, `
+		SELECT a.id, COALESCE(a.actor_id::text, ''), COALESCE(u.login, ''),
+		       a.action, a.entity, a.entity_id, a.metadata,
+		       COALESCE(host(a.ip), ''), a.created_at
+		FROM audit_log a
+		LEFT JOIN users u ON u.id = a.actor_id
+		`+fmt.Sprintf(auditListOrderAndPagination, order, order), limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("чтение страницы аудита: %w", err)
 	}
 	defer rows.Close()
 	return scanAuditRows(rows)

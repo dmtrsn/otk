@@ -361,12 +361,32 @@
 
       {{if and (eq .AdminSection "audit") .User.Role.IsAdmin}}
       <section class="admin-panel">
-        <div class="panel-heading"><div><h2>Журнал действий</h2><p>Последние административные и пользовательские события.</p></div></div>
+        <div class="panel-heading"><div><h2>Журнал действий</h2><p>Административные и пользовательские события.</p></div></div>
+        <form class="audit-sort" method="get" action="/admin/audit">
+          <label for="audit-sort">Порядок по дате</label>
+          <select id="audit-sort" name="sort">
+            <option value="newest" {{if eq .Admin.AuditOrder "newest"}}selected{{end}}>Сначала новые</option>
+            <option value="oldest" {{if eq .Admin.AuditOrder "oldest"}}selected{{end}}>Сначала старые</option>
+          </select>
+          <button class="button button-small button-ghost" type="submit">Применить</button>
+        </form>
+        <p class="user-list-summary">{{if .Admin.AuditTotal}}Всего: {{.Admin.AuditTotal}} · страница {{.Admin.AuditPage}} из {{.Admin.AuditTotalPages}}.{{else}}Событий пока нет.{{end}}</p>
         <div class="audit-list">
           {{range .Admin.AuditEntries}}
           <div><span class="audit-dot"></span><p><strong>{{auditActionLabel .Action}}</strong> · {{auditEntityLabel .Entity}}{{if .EntityID}} <code>{{.EntityID}}</code>{{end}}{{if .ActorLogin}} · {{.ActorLogin}}{{end}}{{if auditMeta .Metadata}}<span class="audit-meta">{{auditMeta .Metadata}}</span>{{end}}<small>{{datetime .CreatedAt}}{{if .IP}} · {{.IP}}{{end}}</small></p></div>
           {{else}}{{template "empty" "Событий пока нет."}}{{end}}
         </div>
+        {{if gt .Admin.AuditTotalPages 1}}
+        <nav class="pagination" aria-label="Страницы журнала действий">
+          {{if .Admin.AuditPrevious}}<a class="pagination-direction" href="{{query "/admin/audit" "sort" .Admin.AuditOrder "page" .Admin.AuditPrevious}}" rel="prev">Назад</a>{{end}}
+          {{if gt .Admin.AuditFirstPage 1}}<a href="{{query "/admin/audit" "sort" .Admin.AuditOrder "page" 1}}">1</a>{{if gt .Admin.AuditFirstPage 2}}<span aria-hidden="true">…</span>{{end}}{{end}}
+          {{range seq .Admin.AuditFirstPage .Admin.AuditLastPage}}
+          <a class="{{if eq . $.Admin.AuditPage}}active{{end}}" href="{{query "/admin/audit" "sort" $.Admin.AuditOrder "page" .}}" {{if eq . $.Admin.AuditPage}}aria-current="page"{{end}}>{{.}}</a>
+          {{end}}
+          {{if lt .Admin.AuditLastPage .Admin.AuditTotalPages}}<span aria-hidden="true">…</span><a href="{{query "/admin/audit" "sort" .Admin.AuditOrder "page" .Admin.AuditTotalPages}}">{{.Admin.AuditTotalPages}}</a>{{end}}
+          {{if .Admin.AuditNext}}<a class="pagination-direction" href="{{query "/admin/audit" "sort" .Admin.AuditOrder "page" .Admin.AuditNext}}" rel="next">Вперёд</a>{{end}}
+        </nav>
+        {{end}}
       </section>
       {{end}}
     </div>

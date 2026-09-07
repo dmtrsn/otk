@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation.
-- Current phase: administrator Users search, pagination, and deleted-user separation complete. Authentication and soft-deletion architecture remain unchanged in meaning; no later implementation phase has been started.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation; administrator Audit / Action Log sorting and pagination.
+- Current phase: administrator Audit / Action Log sorting and pagination complete. Audit recording, retention, actor attribution, authentication, and soft-deletion architecture remain unchanged in meaning; no later implementation phase has been started.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -267,6 +267,15 @@
 - Coverage verifies active/deleted isolation, read-only deleted UI and sensitive-field omission, login and email search, case-insensitivity and whitespace trimming, search combined with both deletion states, 20-row maximum pages, second-page offsets, query/view retention in pagination links, malformed/non-positive/out-of-range page handling, and editor denial. The pre-existing deleted-login and stale-session authentication tests continue to pass.
 - Checks passed: focused `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web`; `make check` (`gofmt`, `go vet ./...`, `go test ./...`); `make build`; and `git diff --check`. The first sandboxed build hit the known Snap `cap_dac_override` limitation; the approved host-toolchain rerun passed.
 
+### Administrator Audit / Action Log improvement — 2026-09-07
+
+- `/admin/audit` remains administrator-only at both the existing `requireAdmin` route boundary and `service.Admin`. The feature is read-only: no audit action, historical entry, retention rule, actor relationship, or access control was changed.
+- The query parameter `sort` accepts only `newest` (the default) and `oldest`. Unknown or malformed values fall back to newest-first; malformed/non-positive pages resolve to page 1 and out-of-range pages clamp to the final available page.
+- Audit rows are now counted with a separate `COUNT(*)` query and fetched in database-backed 50-row pages. The page query retains its single `LEFT JOIN users` actor lookup, so actor logins do not cause N+1 queries. Pagination links provide previous/next, a compact page-number window, and preserve the selected sort direction.
+- Both orders are deterministic in PostgreSQL: newest-first uses `created_at DESC, id DESC`; oldest-first uses `created_at ASC, id ASC`. Migration `018_audit_log_pagination.sql` replaces the initial timestamp-only `audit_created_idx` with `audit_created_id_idx (created_at DESC, id DESC)`. PostgreSQL can reverse-scan that composite B-tree for the oldest-first query, so it serves both orders without retaining a redundant timestamp-only index.
+- Coverage verifies default newest-first ordering, oldest-first ordering, ID tie handling, 50-row and second-page queries, sort retention across pagination, malformed sort/page fallback, out-of-range pages, and administrator-only access. Database SQL contract coverage verifies the bounded `LIMIT`/`OFFSET` and `(created_at, id)` ordering clause.
+- Checks passed: focused `go test ./internal/core/service ./internal/platform/database ./internal/delivery/web`; `make check` (`gofmt`, `go vet ./...`, `go test ./...`); `make build`; and `git diff --check`. Go checks ran through the approved host toolchain because the sandboxed Snap executable cannot start without `cap_dac_override`.
+
 ### Final acceptance checklist
 
 - ✅ Card descriptions use the shared news/page rich-text editor, are sanitized before persistence and again on public read, and are rendered only through the sanitized rich-content path.
@@ -312,6 +321,7 @@
 - `015_managed_navigation.sql` creates relational Navigation Items with restrictive Page/parent references and target/hierarchy constraints, then prepares Phase 2 by copying the currently configured legacy Page navigation without duplicating Page content or slugs.
 - `016_public_managed_navigation.sql` reuses existing Navigation/Page records by stable Page slug, makes `Пассажирам` target the `home` Page at `/`, establishes its four required direct children, consolidates `Новости`, preserves unrelated useful Navigation Items, and creates no Pages. The legacy Page navigation columns remain non-destructively retained but are no longer queried for the public header.
 - `017_managed_catalog_references.sql` creates the City and Tariff Period directories, migrates every legacy string value into a reference before dropping the old text columns, adds the six missing default municipalities without duplicating existing equivalents, applies restrictive foreign keys, and removes the retired Card accent column.
+- `018_audit_log_pagination.sql` replaces the timestamp-only audit index with one composite `(created_at DESC, id DESC)` index. It preserves all audit rows and supports deterministic forward and reverse pagination scans.
 
 ## Known existing partial implementations
 

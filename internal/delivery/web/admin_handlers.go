@@ -108,7 +108,17 @@ func (s *Server) adminUserDetail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) adminAudit(w http.ResponseWriter, r *http.Request) {
-	s.renderAdminSection(w, r, "audit")
+	actor := *userFromContext(r.Context())
+	overview, err := s.admin.Audit(r.Context(), actor, r.URL.Query().Get("sort"), atoiDefault(r.URL.Query().Get("page"), 1))
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
+	data := s.baseData(r, "Журнал действий — ОТК", "Административные и пользовательские события.", "admin")
+	data.Admin, data.AdminSection = overview, "audit"
+	if err := s.render.Render(w, http.StatusOK, "admin-dashboard", data); err != nil {
+		s.renderError(w, r, err)
+	}
 }
 
 func (s *Server) adminHolidayThemes(w http.ResponseWriter, r *http.Request) {

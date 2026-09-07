@@ -434,29 +434,37 @@ type AccountOverview struct {
 }
 
 type AdminOverview struct {
-	Pages          []Page
-	News           []NewsItem
-	FAQs           []FAQ
-	Documents      []Document
-	Offices        []Office
-	CardProducts   []CardProduct
-	Tariffs        []Tariff
-	Users          []User
-	UserSearch     string
-	UserView       string
-	UserDeleted    bool
-	UserPage       int
-	UserTotalPages int
-	UserTotal      int
-	UserFirstPage  int
-	UserLastPage   int
-	UserPrevious   int
-	UserNext       int
-	Feedback       []Feedback
-	FeedbackView   string
-	FeedbackCounts FeedbackCounts
-	AuditEntries   []AuditEntry
-	Uploads        []Upload
+	Pages           []Page
+	News            []NewsItem
+	FAQs            []FAQ
+	Documents       []Document
+	Offices         []Office
+	CardProducts    []CardProduct
+	Tariffs         []Tariff
+	Users           []User
+	UserSearch      string
+	UserView        string
+	UserDeleted     bool
+	UserPage        int
+	UserTotalPages  int
+	UserTotal       int
+	UserFirstPage   int
+	UserLastPage    int
+	UserPrevious    int
+	UserNext        int
+	Feedback        []Feedback
+	FeedbackView    string
+	FeedbackCounts  FeedbackCounts
+	AuditEntries    []AuditEntry
+	AuditOrder      string
+	AuditPage       int
+	AuditTotalPages int
+	AuditTotal      int
+	AuditFirstPage  int
+	AuditLastPage   int
+	AuditPrevious   int
+	AuditNext       int
+	Uploads         []Upload
 }
 
 type HolidayThemeKey string

@@ -120,6 +120,8 @@ type PaymentRepository interface {
 type AuditRepository interface {
 	AppendAudit(context.Context, domain.AuditEntry) error
 	ListAudit(context.Context, int) ([]domain.AuditEntry, error)
+	CountAudit(context.Context) (int, error)
+	ListAuditPage(context.Context, bool, int, int) ([]domain.AuditEntry, error)
 	ListAuditByActor(context.Context, string, int, string, bool) ([]domain.AuditEntry, error)
 	ListAuditActionsByActor(context.Context, string) ([]string, error)
 	AuditSummaryByActor(context.Context, string) (domain.UserAuditSummary, error)
