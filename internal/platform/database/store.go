@@ -29,8 +29,11 @@ const userListSearchPredicate = `($1 = ''
 const userListOrderAndPagination = `ORDER BY created_at DESC, id DESC
 		LIMIT $2 OFFSET $3`
 
+const auditListFilterPredicate = `WHERE ($1::timestamptz IS NULL OR a.created_at >= $1)
+	  AND ($2::timestamptz IS NULL OR a.created_at < $2)`
+
 const auditListOrderAndPagination = `ORDER BY a.created_at %s, a.id %s
-		LIMIT $1 OFFSET $2`
+		LIMIT $3 OFFSET $4`
 
 func NewStore(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
@@ -294,15 +297,16 @@ func (s *Store) ListAudit(ctx context.Context, limit int) ([]domain.AuditEntry, 
 	return scanAuditRows(rows)
 }
 
-func (s *Store) CountAudit(ctx context.Context) (int, error) {
+func (s *Store) CountAudit(ctx context.Context, filter domain.AuditListFilter) (int, error) {
 	var total int
-	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM audit_log`).Scan(&total); err != nil {
+	from, to := auditFilterBounds(filter)
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM audit_log a `+auditListFilterPredicate, from, to).Scan(&total); err != nil {
 		return 0, fmt.Errorf("подсчёт аудита: %w", err)
 	}
 	return total, nil
 }
 
-func (s *Store) ListAuditPage(ctx context.Context, ascending bool, limit, offset int) ([]domain.AuditEntry, error) {
+func (s *Store) ListAuditPage(ctx context.Context, filter domain.AuditListFilter, limit, offset int) ([]domain.AuditEntry, error) {
 	if limit <= 0 || limit > 1000 {
 		limit = 50
 	}
@@ -310,21 +314,34 @@ func (s *Store) ListAuditPage(ctx context.Context, ascending bool, limit, offset
 		offset = 0
 	}
 	order := "DESC"
-	if ascending {
+	if filter.Ascending {
 		order = "ASC"
 	}
+	from, to := auditFilterBounds(filter)
 	rows, err := s.pool.Query(ctx, `
 		SELECT a.id, COALESCE(a.actor_id::text, ''), COALESCE(u.login, ''),
 		       a.action, a.entity, a.entity_id, a.metadata,
 		       COALESCE(host(a.ip), ''), a.created_at
 		FROM audit_log a
 		LEFT JOIN users u ON u.id = a.actor_id
-		`+fmt.Sprintf(auditListOrderAndPagination, order, order), limit, offset)
+		`+auditListFilterPredicate+`
+		`+fmt.Sprintf(auditListOrderAndPagination, order, order), from, to, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("чтение страницы аудита: %w", err)
 	}
 	defer rows.Close()
 	return scanAuditRows(rows)
+}
+
+func auditFilterBounds(filter domain.AuditListFilter) (any, any) {
+	var from, to any
+	if !filter.From.IsZero() {
+		from = filter.From
+	}
+	if !filter.To.IsZero() {
+		to = filter.To
+	}
+	return from, to
 }
 
 func (s *Store) ListAuditByActor(ctx context.Context, actorID string, limit int, action string, ascending bool) ([]domain.AuditEntry, error) {

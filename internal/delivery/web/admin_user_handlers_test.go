@@ -483,6 +483,107 @@ func TestAdminAuditMalformedParametersAndPermissionsAreHandledSafely(t *testing.
 	}
 }
 
+func TestAdminAuditDateRangesAreInclusiveAndDatabaseBacked(t *testing.T) {
+	server, _, audit := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	localDate := func(day int, hour, minute int) time.Time {
+		return time.Date(2026, time.September, day, hour, minute, 0, 0, time.Local)
+	}
+	audit.entries = []domain.AuditEntry{
+		{ID: 1, Action: "update", Entity: "page", EntityID: "before-range", CreatedAt: time.Date(2026, time.August, 31, 23, 59, 0, 0, time.Local)},
+		{ID: 2, Action: "update", Entity: "page", EntityID: "range-start", CreatedAt: localDate(1, 0, 0)},
+		{ID: 3, Action: "update", Entity: "page", EntityID: "range-end", CreatedAt: localDate(7, 23, 59)},
+		{ID: 4, Action: "update", Entity: "page", EntityID: "after-range", CreatedAt: localDate(8, 0, 0)},
+	}
+
+	for _, test := range []struct {
+		name          string
+		path          string
+		wantPresent   []string
+		wantAbsent    []string
+		wantAscending bool
+	}{
+		{"no boundaries newest", "/admin/audit", []string{"before-range", "range-start", "range-end", "after-range"}, nil, false},
+		{"no boundaries oldest", "/admin/audit?sort=oldest", []string{"before-range", "range-start", "range-end", "after-range"}, nil, true},
+		{"from newest", "/admin/audit?from=2026-09-01", []string{"range-start", "range-end", "after-range"}, []string{"before-range"}, false},
+		{"from oldest", "/admin/audit?from=2026-09-01&sort=oldest", []string{"range-start", "range-end", "after-range"}, []string{"before-range"}, true},
+		{"to newest", "/admin/audit?to=2026-09-07", []string{"before-range", "range-start", "range-end"}, []string{"after-range"}, false},
+		{"to oldest", "/admin/audit?to=2026-09-07&sort=oldest", []string{"before-range", "range-start", "range-end"}, []string{"after-range"}, true},
+		{"full range newest", "/admin/audit?from=2026-09-01&to=2026-09-07", []string{"range-start", "range-end"}, []string{"before-range", "after-range"}, false},
+		{"full range oldest", "/admin/audit?from=2026-09-01&to=2026-09-07&sort=oldest", []string{"range-start", "range-end"}, []string{"before-range", "after-range"}, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			server.Handler().ServeHTTP(response, adminUserListRequest(test.path, &actor))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want %d; body = %s", response.Code, http.StatusOK, response.Body.String())
+			}
+			if audit.lastAscending != test.wantAscending || audit.lastLimit != 50 || audit.lastOffset != 0 {
+				t.Fatalf("query = ascending %t, limit %d, offset %d", audit.lastAscending, audit.lastLimit, audit.lastOffset)
+			}
+			body := response.Body.String()
+			for _, value := range test.wantPresent {
+				if !strings.Contains(body, value) {
+					t.Errorf("response does not contain %q: %s", value, body)
+				}
+			}
+			for _, value := range test.wantAbsent {
+				if strings.Contains(body, value) {
+					t.Errorf("response unexpectedly contains %q: %s", value, body)
+				}
+			}
+		})
+	}
+
+	if !audit.lastFilter.To.Equal(localDate(8, 0, 0)) {
+		t.Fatalf("exclusive upper boundary = %s, want start of 2026-09-08", audit.lastFilter.To)
+	}
+}
+
+func TestAdminAuditDateValidationAndPaginationRetainFilters(t *testing.T) {
+	server, _, audit := newAdminUserWebServer(t)
+	actor := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	for index := 1; index <= 51; index++ {
+		audit.entries = append(audit.entries, domain.AuditEntry{
+			ID: int64(index), Action: "update", Entity: "page", EntityID: fmt.Sprintf("range-%03d", index),
+			CreatedAt: time.Date(2026, time.September, 4, 12, 0, 0, 0, time.Local),
+		})
+	}
+
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, adminUserListRequest("/admin/audit?from=2026-09-01&to=2026-09-07&sort=oldest&page=2", &actor))
+	if response.Code != http.StatusOK {
+		t.Fatalf("filtered pagination status = %d; body = %s", response.Code, response.Body.String())
+	}
+	for _, expected := range []string{
+		`value="2026-09-01"`, `value="2026-09-07"`,
+		`href="/admin/audit?from=2026-09-01&amp;page=1&amp;sort=oldest&amp;to=2026-09-07" rel="prev"`,
+	} {
+		if !strings.Contains(response.Body.String(), expected) {
+			t.Errorf("filtered audit page does not contain %q: %s", expected, response.Body.String())
+		}
+	}
+	if audit.lastOffset != 50 || audit.lastLimit != 50 {
+		t.Fatalf("filtered limit/offset = %d/%d, want 50/50", audit.lastLimit, audit.lastOffset)
+	}
+
+	for _, test := range []struct {
+		path string
+		text string
+	}{
+		{"/admin/audit?from=invalid&sort=oldest", "Укажите корректную дату."},
+		{"/admin/audit?from=2026-09-08&to=2026-09-07", "Дата окончания не может быть раньше даты начала."},
+	} {
+		t.Run(test.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			server.Handler().ServeHTTP(response, adminUserListRequest(test.path, &actor))
+			if response.Code != http.StatusUnprocessableEntity || !strings.Contains(response.Body.String(), test.text) {
+				t.Fatalf("status/body = %d/%s, want validation %q", response.Code, response.Body.String(), test.text)
+			}
+		})
+	}
+}
+
 func TestAdminUsersSectionsRemainAdminOnly(t *testing.T) {
 	server, _, _ := newAdminUserWebServer(t)
 	editor := domain.User{ID: "editor-1", Login: "editor", Role: domain.RoleEditor, Active: true}
@@ -669,6 +770,7 @@ type adminUserWebAudit struct {
 	ports.AuditRepository
 	entries       []domain.AuditEntry
 	lastAscending bool
+	lastFilter    domain.AuditListFilter
 	lastLimit     int
 	lastOffset    int
 }
@@ -678,21 +780,21 @@ func (a *adminUserWebAudit) AppendAudit(_ context.Context, entry domain.AuditEnt
 	return nil
 }
 
-func (a *adminUserWebAudit) CountAudit(context.Context) (int, error) {
-	return len(a.entries), nil
+func (a *adminUserWebAudit) CountAudit(_ context.Context, filter domain.AuditListFilter) (int, error) {
+	return len(filterAuditEntries(a.entries, filter)), nil
 }
 
-func (a *adminUserWebAudit) ListAuditPage(_ context.Context, ascending bool, limit, offset int) ([]domain.AuditEntry, error) {
-	a.lastAscending, a.lastLimit, a.lastOffset = ascending, limit, offset
-	entries := append([]domain.AuditEntry(nil), a.entries...)
+func (a *adminUserWebAudit) ListAuditPage(_ context.Context, filter domain.AuditListFilter, limit, offset int) ([]domain.AuditEntry, error) {
+	a.lastAscending, a.lastFilter, a.lastLimit, a.lastOffset = filter.Ascending, filter, limit, offset
+	entries := filterAuditEntries(a.entries, filter)
 	sort.Slice(entries, func(i, j int) bool {
 		if entries[i].CreatedAt.Equal(entries[j].CreatedAt) {
-			if ascending {
+			if filter.Ascending {
 				return entries[i].ID < entries[j].ID
 			}
 			return entries[i].ID > entries[j].ID
 		}
-		if ascending {
+		if filter.Ascending {
 			return entries[i].CreatedAt.Before(entries[j].CreatedAt)
 		}
 		return entries[i].CreatedAt.After(entries[j].CreatedAt)
@@ -705,6 +807,20 @@ func (a *adminUserWebAudit) ListAuditPage(_ context.Context, ascending bool, lim
 		end = len(entries)
 	}
 	return entries[offset:end], nil
+}
+
+func filterAuditEntries(entries []domain.AuditEntry, filter domain.AuditListFilter) []domain.AuditEntry {
+	filtered := make([]domain.AuditEntry, 0, len(entries))
+	for _, entry := range entries {
+		if !filter.From.IsZero() && entry.CreatedAt.Before(filter.From) {
+			continue
+		}
+		if !filter.To.IsZero() && !entry.CreatedAt.Before(filter.To) {
+			continue
+		}
+		filtered = append(filtered, entry)
+	}
+	return filtered
 }
 
 func (*adminUserWebAudit) AuditSummaryByActor(context.Context, string) (domain.UserAuditSummary, error) {

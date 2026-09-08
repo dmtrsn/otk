@@ -109,16 +109,48 @@ func (s *Server) adminUserDetail(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) adminAudit(w http.ResponseWriter, r *http.Request) {
 	actor := *userFromContext(r.Context())
-	overview, err := s.admin.Audit(r.Context(), actor, r.URL.Query().Get("sort"), atoiDefault(r.URL.Query().Get("page"), 1))
+	query := r.URL.Query()
+	filter := service.AuditFilter{
+		From: query.Get("from"), To: query.Get("to"), Order: query.Get("sort"),
+		Page: atoiDefault(query.Get("page"), 1),
+	}
+	overview, err := s.admin.Audit(r.Context(), actor, filter)
 	if err != nil {
+		var validation domain.ValidationErrors
+		if errors.As(err, &validation) {
+			s.renderAdminAudit(w, r, http.StatusUnprocessableEntity, domain.AdminOverview{
+				AuditOrder: auditOrderForView(filter.Order),
+				AuditFrom:  strings.TrimSpace(filter.From),
+				AuditTo:    strings.TrimSpace(filter.To),
+			}, validation.ByField())
+			return
+		}
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderAdminAudit(w, r, http.StatusOK, overview, nil)
+}
+
+func (s *Server) renderAdminAudit(
+	w http.ResponseWriter,
+	r *http.Request,
+	status int,
+	overview domain.AdminOverview,
+	fields map[string]string,
+) {
 	data := s.baseData(r, "Журнал действий — ОТК", "Административные и пользовательские события.", "admin")
 	data.Admin, data.AdminSection = overview, "audit"
-	if err := s.render.Render(w, http.StatusOK, "admin-dashboard", data); err != nil {
+	data.Errors = fields
+	if err := s.render.Render(w, status, "admin-dashboard", data); err != nil {
 		s.renderError(w, r, err)
 	}
+}
+
+func auditOrderForView(value string) string {
+	if strings.TrimSpace(value) == "oldest" {
+		return "oldest"
+	}
+	return "newest"
 }
 
 func (s *Server) adminHolidayThemes(w http.ResponseWriter, r *http.Request) {

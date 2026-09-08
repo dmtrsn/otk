@@ -36,13 +36,20 @@ func TestUserListSearchAndPaginationSQLContract(t *testing.T) {
 
 func TestAuditListPaginationSQLContract(t *testing.T) {
 	for _, required := range []string{
-		"ORDER BY a.created_at %s, a.id %s", "LIMIT $1", "OFFSET $2",
+		"ORDER BY a.created_at %s, a.id %s", "LIMIT $3", "OFFSET $4",
 	} {
 		if !strings.Contains(auditListOrderAndPagination, required) {
 			t.Errorf("audit pagination clause does not contain %q: %s", required, auditListOrderAndPagination)
 		}
 	}
-	if strings.Contains(auditListOrderAndPagination, "$3") {
-		t.Fatal("audit pagination must use only limit and offset parameters")
+	for _, required := range []string{
+		"a.created_at >= $1", "a.created_at < $2", "$1::timestamptz IS NULL", "$2::timestamptz IS NULL",
+	} {
+		if !strings.Contains(auditListFilterPredicate, required) {
+			t.Errorf("audit date filter does not contain %q: %s", required, auditListFilterPredicate)
+		}
+	}
+	if strings.Contains(auditListFilterPredicate, "%s") {
+		t.Fatal("audit date filter must not interpolate request values into SQL")
 	}
 }

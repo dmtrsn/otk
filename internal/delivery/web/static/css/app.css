@@ -3911,7 +3911,13 @@ td small {
 	font-weight: 650;
 }
 
-.audit-sort select {
+.audit-filter > label {
+	display: grid;
+	gap: .35rem;
+}
+
+.audit-sort select,
+.audit-filter input {
 	min-height: 2.2rem;
 	padding: .4rem .6rem;
 	border: 1px solid var(--line);
@@ -3920,6 +3926,13 @@ td small {
 	font: inherit;
 	font-size: .78rem;
 	color: var(--ink);
+}
+
+.audit-filter-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	align-items: end;
 }
 
 .user-search-controls {

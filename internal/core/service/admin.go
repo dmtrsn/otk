@@ -39,6 +39,13 @@ type UserDetailFilter struct {
 	TxPage      int
 }
 
+type AuditFilter struct {
+	From  string
+	To    string
+	Order string
+	Page  int
+}
+
 func NewAdmin(
 	content ports.ContentRepository,
 	users ports.UserRepository,
@@ -116,7 +123,7 @@ func (a *Admin) Section(ctx context.Context, actor domain.User, section, feedbac
 	case "users":
 		return a.Users(ctx, actor, domain.UserListFilter{}, 1)
 	case "audit":
-		return a.Audit(ctx, actor, "", 1)
+		return a.Audit(ctx, actor, AuditFilter{Page: 1})
 	default:
 		return domain.AdminOverview{}, domain.ErrNotFound
 	}
@@ -130,24 +137,28 @@ const adminUserPageSize = 20
 
 const adminAuditPageSize = 50
 
-func (a *Admin) Audit(ctx context.Context, actor domain.User, requestedOrder string, page int) (domain.AdminOverview, error) {
+func (a *Admin) Audit(ctx context.Context, actor domain.User, input AuditFilter) (domain.AdminOverview, error) {
 	if !actor.Role.IsAdmin() {
 		return domain.AdminOverview{}, domain.ErrForbidden
 	}
 
-	order := normalizeAuditOrder(requestedOrder)
-	total, err := a.audit.CountAudit(ctx)
+	filter, order, from, to, err := normalizeAuditFilter(input)
 	if err != nil {
 		return domain.AdminOverview{}, err
 	}
-	currentPage, totalPages := normalizePage(page, total, adminAuditPageSize)
-	entries, err := a.audit.ListAuditPage(ctx, order == "oldest", adminAuditPageSize, (currentPage-1)*adminAuditPageSize)
+	total, err := a.audit.CountAudit(ctx, filter)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+	currentPage, totalPages := normalizePage(input.Page, total, adminAuditPageSize)
+	entries, err := a.audit.ListAuditPage(ctx, filter, adminAuditPageSize, (currentPage-1)*adminAuditPageSize)
 	if err != nil {
 		return domain.AdminOverview{}, err
 	}
 	firstPage, lastPage := paginationWindow(currentPage, totalPages)
 	result := domain.AdminOverview{
 		AuditEntries: entries, AuditOrder: order, AuditPage: currentPage,
+		AuditFrom: from, AuditTo: to,
 		AuditTotalPages: totalPages, AuditTotal: total,
 		AuditFirstPage: firstPage, AuditLastPage: lastPage,
 	}
@@ -158,6 +169,38 @@ func (a *Admin) Audit(ctx context.Context, actor domain.User, requestedOrder str
 		result.AuditNext = currentPage + 1
 	}
 	return result, nil
+}
+
+func normalizeAuditFilter(input AuditFilter) (domain.AuditListFilter, string, string, string, error) {
+	fromText := strings.TrimSpace(input.From)
+	toText := strings.TrimSpace(input.To)
+	order := normalizeAuditOrder(input.Order)
+	filter := domain.AuditListFilter{Ascending: order == "oldest"}
+	var validation domain.ValidationErrors
+
+	if fromText != "" {
+		from, err := time.ParseInLocation("2006-01-02", fromText, time.Local)
+		if err != nil {
+			validation = append(validation, domain.FieldError{Field: "from", Message: "Укажите корректную дату."})
+		} else {
+			filter.From = from
+		}
+	}
+	if toText != "" {
+		to, err := time.ParseInLocation("2006-01-02", toText, time.Local)
+		if err != nil {
+			validation = append(validation, domain.FieldError{Field: "to", Message: "Укажите корректную дату."})
+		} else {
+			filter.To = to.AddDate(0, 0, 1)
+		}
+	}
+	if len(validation) == 0 && !filter.From.IsZero() && !filter.To.IsZero() && !filter.From.Before(filter.To) {
+		validation = append(validation, domain.FieldError{Field: "to", Message: "Дата окончания не может быть раньше даты начала."})
+	}
+	if len(validation) > 0 {
+		return domain.AuditListFilter{}, order, fromText, toText, validation
+	}
+	return filter, order, fromText, toText, nil
 }
 
 func normalizeAuditOrder(value string) string {

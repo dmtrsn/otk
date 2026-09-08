@@ -302,6 +302,15 @@ type AuditEntry struct {
 	CreatedAt  time.Time
 }
 
+// AuditListFilter contains the database-ready boundaries for the global audit
+// log. From is inclusive and To is exclusive, which makes a selected calendar
+// end date include its entire local day.
+type AuditListFilter struct {
+	From      time.Time
+	To        time.Time
+	Ascending bool
+}
+
 type UserAuditSummary struct {
 	TotalActions int
 	LoginCount   int
@@ -457,6 +466,8 @@ type AdminOverview struct {
 	FeedbackCounts  FeedbackCounts
 	AuditEntries    []AuditEntry
 	AuditOrder      string
+	AuditFrom       string
+	AuditTo         string
 	AuditPage       int
 	AuditTotalPages int
 	AuditTotal      int
