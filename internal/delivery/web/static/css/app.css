@@ -4310,7 +4310,6 @@ td small {
   min-height: 108px;
   padding: 1rem;
   place-items: center;
-  background: linear-gradient(135deg, #fff 0 50%, #eef4f7 50% 100%);
   border-radius: 8px;
 }
 

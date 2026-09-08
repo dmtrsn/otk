@@ -28,6 +28,7 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 	if response.Code != http.StatusOK {
 		t.Fatalf("GET status = %d, want %d; body = %s", response.Code, http.StatusOK, response.Body.String())
 	}
+	body := response.Body.String()
 	for _, expected := range []string{
 		"Настройки сайта", `name="logo_url" value="/uploads/brand.svg"`,
 		`src="/uploads/brand.svg"`, `data-logo-preview`, `href="/admin/files"`,
@@ -39,9 +40,48 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 		`Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.`,
 		`Самара, ул. Крупской, д. 1`,
 	} {
-		if !strings.Contains(response.Body.String(), expected) {
+		if !strings.Contains(body, expected) {
 			t.Errorf("GET body does not contain %q", expected)
 		}
+	}
+	if strings.Contains(body, "autofocus") {
+		t.Fatal("Site Settings must not autofocus a form control")
+	}
+}
+
+func TestConfiguredPNGLogoRendersWithoutForcedPreviewBackground(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	repository.settings = domain.SiteSettings{LogoURL: "/uploads/site-logo.png"}
+	request := httptest.NewRequest(http.MethodGet, "/", nil)
+	data := server.baseData(request, "ОТК", "Описание", "")
+	response := httptest.NewRecorder()
+	if err := server.render.Render(response, http.StatusOK, "error", data); err != nil {
+		t.Fatalf("render public page: %v", err)
+	}
+	body := response.Body.String()
+	logo := `class="brand-mark brand-mark-configured" src="/uploads/site-logo.png"`
+	if count := strings.Count(body, logo); count != 2 {
+		t.Fatalf("configured PNG logo occurrences = %d, want header and footer; body = %s", count, body)
+	}
+	if !strings.Contains(body, `<link rel="icon" href="/uploads/site-logo.png" type="image/png">`) {
+		t.Fatal("configured PNG favicon is not rendered with its PNG MIME type")
+	}
+
+	stylesheet, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := string(stylesheet)
+	start := strings.Index(css, ".site-logo-surface {")
+	if start < 0 {
+		t.Fatal("site-logo preview surface CSS is missing")
+	}
+	end := strings.Index(css[start:], "}")
+	if end < 0 {
+		t.Fatal("site-logo preview surface CSS rule is unterminated")
+	}
+	if strings.Contains(css[start:start+end], "background") {
+		t.Fatal("site-logo preview surface must not force a background behind transparent logos")
 	}
 }
 

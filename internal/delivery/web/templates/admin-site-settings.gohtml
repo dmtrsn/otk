@@ -32,7 +32,7 @@
         </div>
 
         <label for="site-logo-url">Адрес изображения
-          <input id="site-logo-url" name="logo_url" value="{{.EditSiteSettings.LogoURL}}" maxlength="2000" inputmode="url" placeholder="/uploads/2026/09/logo.png" data-logo-url data-logo-fallback="/static/img/logo.svg" autofocus>
+          <input id="site-logo-url" name="logo_url" value="{{.EditSiteSettings.LogoURL}}" maxlength="2000" inputmode="url" placeholder="/uploads/2026/09/logo.png" data-logo-url data-logo-fallback="/static/img/logo.svg">
           <small>Внутренний путь или HTTPS-адрес файла SVG, PNG, JPG, WebP, GIF или ICO.</small>
           {{template "form-error" (index .Errors "logo_url")}}
         </label>

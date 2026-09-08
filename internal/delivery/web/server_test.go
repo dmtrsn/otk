@@ -1,8 +1,14 @@
 package web
 
 import (
+	"bytes"
+	"image"
+	"image/color"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -36,4 +42,42 @@ func TestProxyHeaders(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestServeUploadStreamsTransparentPNGWithoutConversion(t *testing.T) {
+	root := t.TempDir()
+	directory := filepath.Join(root, "2026", "09")
+	if err := os.MkdirAll(directory, 0750); err != nil {
+		t.Fatal(err)
+	}
+	original := transparentPNGForTest(t)
+	if err := os.WriteFile(filepath.Join(directory, "site-logo.png"), original, 0640); err != nil {
+		t.Fatal(err)
+	}
+
+	server := &Server{config: ServerConfig{UploadDir: root}}
+	response := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, "/uploads/2026/09/site-logo.png", nil)
+	server.serveUpload(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if contentType := response.Header().Get("Content-Type"); contentType != "image/png" {
+		t.Fatalf("Content-Type = %q, want image/png", contentType)
+	}
+	if !bytes.Equal(response.Body.Bytes(), original) {
+		t.Fatal("served PNG differs from the stored source")
+	}
+}
+
+func transparentPNGForTest(t *testing.T) []byte {
+	t.Helper()
+	image := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+	image.SetNRGBA(0, 0, color.NRGBA{R: 12, G: 34, B: 56, A: 128})
+	var encoded bytes.Buffer
+	if err := png.Encode(&encoded, image); err != nil {
+		t.Fatal(err)
+	}
+	return encoded.Bytes()
 }
