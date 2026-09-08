@@ -3391,7 +3391,8 @@ td small {
   transition: color .18s, background .18s, border-color .18s, transform .18s;
 }
 
-.icon-button[data-copy]:hover {
+.icon-button[data-copy]:hover,
+.icon-button[data-copy]:focus-visible {
   color: var(--blue-700);
   background: var(--blue-50);
   border-color: #9fc9e2;
@@ -5104,6 +5105,10 @@ td small {
   flex: 1;
   background: #fff;
   border-color: transparent;
+}
+
+.slug-input input:focus {
+  border-color: var(--blue-700);
 }
 
 .danger-zone {

@@ -338,6 +338,8 @@ func TestManagedHeaderDropdownSemanticsAndActiveState(t *testing.T) {
 		".nav-group-toggle.submenu-toggle svg {\n  color: var(--muted);",
 		".has-submenu.submenu-open > .nav-group-toggle",
 		"box-shadow: 0 0 0 2px rgba(11, 106, 169, .16);",
+		".slug-input input:focus {\n  border-color: var(--blue-700);",
+		".icon-button[data-copy]:focus-visible",
 		"grid-column: 1 / -1",
 	} {
 		if !strings.Contains(string(css), expected) {

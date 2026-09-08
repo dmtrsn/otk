@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation; administrator Audit / Action Log date filtering, sorting, and pagination; focused Site Settings autofocus and transparent-logo handling.
-- Current phase: focused Site Settings autofocus and transparent-logo handling complete. Audit recording, retention, actor attribution, authentication, soft-deletion, and the established typed Site Settings architecture remain unchanged in meaning; no later implementation phase has been started.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation; administrator Audit / Action Log date filtering, sorting, and pagination; focused Site Settings autofocus and transparent-logo handling; focused final acceptance review of the post-acceptance administrator improvements.
+- Current phase: focused final acceptance review complete. Audit recording, retention, actor attribution, authentication, soft-deletion, and the established typed Site Settings architecture remain unchanged in meaning; no later implementation phase has been started.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -285,6 +285,33 @@
 - PNG fix: removed the forced preview-surface background. Transparent PNGs now show the real surrounding surface, while the existing byte-preserving upload, path/type validation, configured PNG favicon MIME selection, SVG/other supported formats, and built-in fallback handling remain unchanged.
 - Coverage added: Site Settings rendering contains no `autofocus`; configured PNG logos render in both header and footer and as `image/png` favicon; the preview CSS has no forced background; storage retains the exact transparent PNG bytes, `.png` path, and `image/png` MIME type; upload serving returns the exact PNG bytes with `image/png`.
 - Checks passed: focused `go test ./internal/platform/storage ./internal/delivery/web ./internal/core/service`; `node --check internal/delivery/web/static/js/app.js`; `make check`; `make build`; and `git diff --check`.
+
+### Focused final administrator improvements acceptance review — 2026-09-08
+
+- ✅ passed — Shared `.editor-aside` behavior keeps publication/settings and destructive actions together while pages, news, catalog entities, navigation, Site Settings, and holiday-theme forms scroll.
+- ✅ passed — The sticky action column starts below the sticky desktop header, stays in its own grid column, and becomes static when the editor layout collapses at the mobile breakpoint.
+- ✅ passed — The grey slug/address prefix remains a non-focusable static element and does not receive a focus-within border or ring.
+- ✅ passed — The editable prefixed input now retains the shared high-contrast blue focus border and restrained focus ring; the late slug-input rule no longer cancels the border through the CSS cascade.
+- ✅ passed — Clickable navigation groups and semantic `Без ссылки` group buttons use the same label colors and interaction states while remaining anchors and buttons respectively.
+- ✅ passed — Card Products no longer persist, render, or expose the retired administrator-controlled `accent` / `Цвет` value.
+- ✅ passed — Card Products, Tariffs, and Offices all use the one `cities` directory and persist `city_id`; no per-entity City directory or free-text administrator field remains for these entities.
+- ✅ passed — Tariffs use the administrator-managed `tariff_periods` directory and persist `period_id`.
+- ⚠️ environment-dependent — Migration `017_managed_catalog_references.sql` collects and trims every legacy Card Product, Tariff, and Office City and every Tariff period before backfilling non-null references and dropping the legacy columns. Contract tests pass, but no local PostgreSQL is configured and Docker daemon access is denied, so the migration could not be exercised against a live copy of production data in this review.
+- ✅ passed — City and Tariff Period foreign keys use `ON DELETE RESTRICT`; repository/service error mapping gives administrators a validation message instead of leaving a dangling reference.
+- ✅ passed — File-row copy buttons have a neutral normal state plus explicit hover, keyboard-focus, active/press, and copied-success feedback.
+- ✅ passed — Users exposes separate normal and `Удалённые` views; the database predicates are mutually exclusive and deleted rows remain read-only.
+- ✅ passed — User search covers the model's real identity fields, login and email, with trimmed case-insensitive parameterized SQL in both views.
+- ✅ passed — User list counts and 20-row pages are database-backed, deterministically ordered by `created_at DESC, id DESC`, and preserve search/view parameters in page links.
+- ✅ passed — Deleted users remain rejected by login lookup, login service checks, session creation, and session authentication; deletion also revokes stored sessions.
+- ✅ passed — The global Audit / Action Log supports deterministic newest-first and oldest-first order; newest-first is the safe default for missing or invalid input.
+- ✅ passed — Global audit counts and 50-row pages are database-backed, preserve date/sort parameters in pagination, and use parameterized half-open date bounds.
+- ✅ passed — Composite index `audit_created_id_idx (created_at DESC, id DESC)` matches filtering/order and supports reverse scans for oldest-first history.
+- ✅ passed — Site Settings contains no native autofocus and shared JavaScript does not focus the logo-address field during page load; the remaining focus call follows an explicit Clear action.
+- ✅ passed — PNG uploads are validated and streamed byte-for-byte without decode, JPEG conversion, or alpha flattening, and configured-logo CSS adds no white image background.
+- ✅ passed — Header, footer, favicon, current-logo view, and preview use the shared validated branding path for SVG, PNG, JPEG, WebP, GIF, and ICO, with the built-in SVG fallback retained.
+- Scoped corrections in this review: restored the prefixed editable input's focus border after its later base rule had overridden it, and added the file-copy control's missing control-specific `:focus-visible` state. No unrelated templates, services, queries, or migrations were refactored.
+- Checks passed: focused `go test ./internal/delivery/web ./internal/core/service ./internal/platform/database ./internal/platform/storage`; `make check`; `make build`; `node --check internal/delivery/web/static/js/app.js`; and `git diff --check`. The race-enabled `make test` was blocked by the Snap confinement capability limitation inside the sandbox and passed when rerun through the approved host execution path.
+- No ❌ focused administrator-improvement acceptance items remain.
 
 ### Final acceptance checklist
 
