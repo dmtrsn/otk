@@ -40,6 +40,15 @@ func (c *Content) Home(ctx context.Context) (domain.HomeContent, error) {
 	if err != nil {
 		return domain.HomeContent{}, err
 	}
+	return c.HomeWithPage(ctx, page)
+}
+
+// HomeWithPage builds the homepage around a Page that the caller has already
+// loaded through the appropriate visibility boundary. Public requests pass the
+// published home Page, while the authenticated preview route supplies the
+// saved Page being edited. The surrounding homepage content remains the same
+// public projection in both cases.
+func (c *Content) HomeWithPage(ctx context.Context, page domain.Page) (domain.HomeContent, error) {
 	news, _, err := c.repository.ListNews(ctx, 4, 0, "", false)
 	if err != nil {
 		return domain.HomeContent{}, err
@@ -159,6 +168,18 @@ func (c *Content) AdminPage(ctx context.Context, actor domain.User, id string) (
 	return c.repository.PageByID(ctx, id)
 }
 
+// PreviewPage returns the saved Page for an editor-only preview. It does not
+// write or change publication state, and sanitizes rich HTML again before the
+// value reaches the existing safeHTML public renderer.
+func (c *Content) PreviewPage(ctx context.Context, actor domain.User, id string) (domain.Page, error) {
+	page, err := c.AdminPage(ctx, actor, id)
+	if err != nil {
+		return domain.Page{}, err
+	}
+	page.BodyHTML = c.sanitizer.Sanitize(page.BodyHTML)
+	return page, nil
+}
+
 func (c *Content) SavePage(
 	ctx context.Context,
 	actor domain.User,
@@ -253,6 +274,21 @@ func (c *Content) AdminNewsItem(
 		return domain.NewsItem{}, domain.ErrForbidden
 	}
 	return c.repository.NewsByID(ctx, id)
+}
+
+// PreviewNewsItem returns the saved NewsItem for an editor-only preview. Like
+// PreviewPage, this is read-only and re-applies the rich HTML trust boundary.
+func (c *Content) PreviewNewsItem(
+	ctx context.Context,
+	actor domain.User,
+	id string,
+) (domain.NewsItem, error) {
+	item, err := c.AdminNewsItem(ctx, actor, id)
+	if err != nil {
+		return domain.NewsItem{}, err
+	}
+	item.BodyHTML = c.sanitizer.Sanitize(item.BodyHTML)
+	return item, nil
 }
 
 func (c *Content) SaveNews(

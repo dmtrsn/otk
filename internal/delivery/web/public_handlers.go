@@ -23,6 +23,10 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderHome(w, r, content)
+}
+
+func (s *Server) renderHome(w http.ResponseWriter, r *http.Request, content domain.HomeContent) {
 	data := s.baseData(r, content.Page.MetaTitle, content.Page.MetaDesc, "home")
 	data.Home = content
 	if err := s.render.Render(w, http.StatusOK, "home", data); err != nil {
@@ -37,7 +41,11 @@ func (s *Server) staticPage(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, r, err)
 		return
 	}
-	data := s.baseData(r, firstNonEmpty(page.MetaTitle, page.Title+" — ОТК"), page.MetaDesc, slug)
+	s.renderStaticPage(w, r, page)
+}
+
+func (s *Server) renderStaticPage(w http.ResponseWriter, r *http.Request, page domain.Page) {
+	data := s.baseData(r, firstNonEmpty(page.MetaTitle, page.Title+" — ОТК"), page.MetaDesc, page.Slug)
 	data.Page = page
 	if err := s.render.Render(w, http.StatusOK, "content", data); err != nil {
 		s.renderError(w, r, err)
@@ -73,6 +81,10 @@ func (s *Server) newsDetail(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderNewsDetail(w, r, item)
+}
+
+func (s *Server) renderNewsDetail(w http.ResponseWriter, r *http.Request, item domain.NewsItem) {
 	data := s.baseData(r, item.Title+" — ОТК", item.Excerpt, "news")
 	data.NewsItem = item
 	if err := s.render.Render(w, http.StatusOK, "news-detail", data); err != nil {
@@ -81,13 +93,17 @@ func (s *Server) newsDetail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) cards(w http.ResponseWriter, r *http.Request) {
-	city := strings.TrimSpace(r.URL.Query().Get("city"))
-	cities, err := s.references.ActiveCities(r.Context())
+	page, err := s.content.Page(r.Context(), "cards", false)
 	if err != nil {
 		s.renderError(w, r, err)
 		return
 	}
-	page, err := s.content.Page(r.Context(), "cards", false)
+	s.renderCards(w, r, page)
+}
+
+func (s *Server) renderCards(w http.ResponseWriter, r *http.Request, page domain.Page) {
+	city := strings.TrimSpace(r.URL.Query().Get("city"))
+	cities, err := s.references.ActiveCities(r.Context())
 	if err != nil {
 		s.renderError(w, r, err)
 		return
@@ -106,6 +122,15 @@ func (s *Server) cards(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) tariffs(w http.ResponseWriter, r *http.Request) {
+	page, err := s.content.Page(r.Context(), "tariffs", false)
+	if err != nil {
+		s.renderError(w, r, err)
+		return
+	}
+	s.renderTariffs(w, r, page)
+}
+
+func (s *Server) renderTariffs(w http.ResponseWriter, r *http.Request, page domain.Page) {
 	city := strings.TrimSpace(r.URL.Query().Get("city"))
 	cities, err := s.references.ActiveCities(r.Context())
 	if err != nil {
@@ -114,11 +139,6 @@ func (s *Server) tariffs(w http.ResponseWriter, r *http.Request) {
 	}
 	if city == "" && len(cities) > 0 {
 		city = cities[0].Name
-	}
-	page, err := s.content.Page(r.Context(), "tariffs", false)
-	if err != nil {
-		s.renderError(w, r, err)
-		return
 	}
 	tariffs, err := s.content.Tariffs(r.Context(), city)
 	if err != nil {
@@ -139,6 +159,10 @@ func (s *Server) faq(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderFAQ(w, r, page)
+}
+
+func (s *Server) renderFAQ(w http.ResponseWriter, r *http.Request, page domain.Page) {
 	items, err := s.content.FAQs(r.Context())
 	if err != nil {
 		s.renderError(w, r, err)
@@ -157,6 +181,10 @@ func (s *Server) documents(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderDocuments(w, r, page)
+}
+
+func (s *Server) renderDocuments(w http.ResponseWriter, r *http.Request, page domain.Page) {
 	items, err := s.content.Documents(r.Context())
 	if err != nil {
 		s.renderError(w, r, err)
@@ -204,6 +232,17 @@ func (s *Server) renderContacts(
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderContactsWithPage(w, r, status, form, fields, page)
+}
+
+func (s *Server) renderContactsWithPage(
+	w http.ResponseWriter,
+	r *http.Request,
+	status int,
+	form map[string]string,
+	fields map[string]string,
+	page domain.Page,
+) {
 	offices, err := s.content.Offices(r.Context())
 	if err != nil {
 		s.renderError(w, r, err)
@@ -299,6 +338,17 @@ func (s *Server) renderFiscal(
 		s.renderError(w, r, err)
 		return
 	}
+	s.renderFiscalWithPage(w, r, status, form, fields, receipt, page)
+}
+
+func (s *Server) renderFiscalWithPage(
+	w http.ResponseWriter,
+	r *http.Request,
+	status int,
+	form, fields map[string]string,
+	receipt *domain.Receipt,
+	page domain.Page,
+) {
 	data := s.baseData(r, "Получить чек — ОТК", page.Lead, "fiscalization")
 	data.Page, data.Receipt = page, receipt
 	if form != nil {

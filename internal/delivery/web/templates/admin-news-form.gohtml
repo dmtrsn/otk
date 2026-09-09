@@ -4,7 +4,7 @@
       <a class="back-link" href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку новостей</a>
       <h1>{{if .IsNew}}Новая новость{{else}}Редактирование новости{{end}}</h1>
     </div>
-    {{if not .IsNew}}<a class="button button-outline button-small" href="/news/{{.EditNews.Slug}}" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
+    {{if not .IsNew}}<a class="button button-outline button-small" href="/admin/news/{{.EditNews.ID}}/preview" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
   </div>
 {{end}}
 

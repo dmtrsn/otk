@@ -58,6 +58,7 @@ const (
 	userContextKey      contextKey = "user"
 	csrfContextKey      contextKey = "csrf"
 	requestIDContextKey contextKey = "request-id"
+	previewCanonicalKey contextKey = "preview-canonical"
 )
 
 func NewServer(
@@ -132,6 +133,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/pages", s.requireEditor(http.HandlerFunc(s.adminPagesList)))
 	mux.Handle("GET /admin/pages/new", s.requireEditor(http.HandlerFunc(s.adminPageNew)))
 	mux.Handle("GET /admin/pages/{id}", s.requireEditor(http.HandlerFunc(s.adminPageEdit)))
+	mux.Handle("GET /admin/pages/{id}/preview", s.requireEditor(http.HandlerFunc(s.adminPagePreview)))
 	mux.Handle("POST /admin/pages/save", s.requireEditor(http.HandlerFunc(s.adminPageSave)))
 	mux.Handle("POST /admin/pages/{id}/delete", s.requireEditor(http.HandlerFunc(s.adminPageDelete)))
 	mux.Handle("GET /admin/navigation", s.requireAdmin(http.HandlerFunc(s.adminNavigationList)))
@@ -143,6 +145,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/news", s.requireEditor(http.HandlerFunc(s.adminNewsList)))
 	mux.Handle("GET /admin/news/new", s.requireEditor(http.HandlerFunc(s.adminNewsNew)))
 	mux.Handle("GET /admin/news/{id}", s.requireEditor(http.HandlerFunc(s.adminNewsEdit)))
+	mux.Handle("GET /admin/news/{id}/preview", s.requireEditor(http.HandlerFunc(s.adminNewsPreview)))
 	mux.Handle("POST /admin/news/save", s.requireEditor(http.HandlerFunc(s.adminNewsSave)))
 	mux.Handle("POST /admin/news/{id}/delete", s.requireEditor(http.HandlerFunc(s.adminNewsDelete)))
 	mux.Handle("GET /admin/catalog/{kind}", s.requireEditor(http.HandlerFunc(s.adminCatalogList)))
@@ -206,9 +209,13 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 			s.logger.Error("load public site settings", "error", settingsErr, "request_id", requestID(r))
 		}
 	}
+	canonicalPath := r.URL.Path
+	if previewPath, ok := r.Context().Value(previewCanonicalKey).(string); ok && previewPath != "" {
+		canonicalPath = previewPath
+	}
 	data := ViewData{
 		Title: title, Description: description,
-		Canonical: s.config.PublicURL + r.URL.Path,
+		Canonical: s.config.PublicURL + canonicalPath,
 		Active:    active, Year: time.Now().Year(),
 		RequestID: requestID(r), CSRF: csrfToken(r),
 		Notice: noticeText(r.URL.Query().Get("status")),

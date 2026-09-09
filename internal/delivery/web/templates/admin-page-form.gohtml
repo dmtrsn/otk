@@ -4,7 +4,7 @@
       <a class="back-link" href="/admin/pages"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку страниц</a>
       <h1>{{if .IsNew}}Новая страница{{else}}Редактирование страницы{{end}}</h1>
     </div>
-    {{if not .IsNew}}<a class="button button-outline button-small" href="/{{.EditPage.Slug}}" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
+    {{if and (not .IsNew) (ne .EditPage.Slug "news")}}<a class="button button-outline button-small" href="/admin/pages/{{.EditPage.ID}}/preview" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
   </div>
 {{end}}
 
