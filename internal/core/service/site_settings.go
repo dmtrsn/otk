@@ -3,27 +3,32 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/mail"
 	"net/url"
 	"path"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/sotk/site/internal/core/domain"
 	"github.com/sotk/site/internal/core/ports"
 )
 
 const (
-	DefaultSiteLogoURL       = "/static/img/logo.svg"
-	DefaultSiteFaviconURL    = "/static/img/favicon.svg"
-	DefaultBrandShortName    = "ОТК"
-	DefaultBrandFullName     = "Объединенная транспортная карта"
-	DefaultSupportPhone      = "8 929 707-61-38"
-	DefaultSupportEmail      = "info@s-otk.ru"
-	DefaultSupportText       = "Ежедневно 08:00–20:00"
-	DefaultFooterCompanyName = "ООО «Объединённая транспортная карта»"
-	DefaultFooterDescription = "Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области."
-	DefaultFooterAddress     = "Самара, ул. Крупской, д. 1"
+	DefaultSiteLogoURL             = "/static/img/logo.svg"
+	DefaultSiteFaviconURL          = "/static/img/favicon.svg"
+	DefaultBrandShortName          = "ОТК"
+	DefaultBrandFullName           = "Объединенная транспортная карта"
+	DefaultSupportPhone            = "8 929 707-61-38"
+	DefaultSupportEmail            = "info@s-otk.ru"
+	DefaultSupportText             = "Ежедневно 08:00–20:00"
+	DefaultFooterCompanyName       = "ООО «Объединённая транспортная карта»"
+	DefaultFooterDescription       = "Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области."
+	DefaultFooterAddress           = "Самара, ул. Крупской, д. 1"
+	DefaultHomeCardBackgroundColor = "#0B73B6"
+	DefaultHomeCardBackgroundStyle = "gradient"
+	DefaultHomeCardBackgroundMode  = "cover"
 )
 
 type SiteSettings struct {
@@ -80,13 +85,13 @@ func (s *SiteSettings) Branding(ctx context.Context) (domain.SiteBranding, error
 // Invalid or unavailable persisted data falls back to code-owned values.
 func (s *SiteSettings) Public(
 	ctx context.Context,
-) (domain.SiteBranding, domain.SiteContacts, domain.SiteFooter, error) {
+) (domain.SiteBranding, domain.SiteContacts, domain.SiteFooter, domain.HomeTransportCardSettings, error) {
 	settings, err := s.repository.SiteSettings(ctx)
 	if errors.Is(err, domain.ErrNotFound) {
-		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), nil
+		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), DefaultHomeTransportCard(), nil
 	}
 	if err != nil {
-		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), err
+		return DefaultSiteBranding(), DefaultSiteContacts(), DefaultSiteFooter(), DefaultHomeTransportCard(), err
 	}
 	settings = withDefaultSiteContent(settings)
 	branding, validation := siteBranding(settings)
@@ -103,16 +108,23 @@ func (s *SiteSettings) Public(
 	if len(footerValidation) != 0 {
 		footer = DefaultSiteFooter()
 	}
-	if len(validation) != 0 {
-		return branding, contacts, footer, validation
+	homeCard, homeCardValidation := normalizeHomeTransportCard(settings.HomeTransportCard)
+	homeCard.UpdatedAt = settings.UpdatedAt
+	validation = append(validation, homeCardValidation...)
+	if len(homeCardValidation) != 0 {
+		homeCard = DefaultHomeTransportCard()
+		homeCard.UpdatedAt = settings.UpdatedAt
 	}
-	return branding, contacts, footer, nil
+	if len(validation) != 0 {
+		return branding, contacts, footer, homeCard, validation
+	}
+	return branding, contacts, footer, homeCard, nil
 }
 
 // SupportRecipient supplies the configured support mailbox to the feedback
 // service while retaining a safe address during settings lookup failures.
 func (s *SiteSettings) SupportRecipient(ctx context.Context) string {
-	_, contacts, _, _ := s.Public(ctx)
+	_, contacts, _, _, _ := s.Public(ctx)
 	return contacts.SupportEmail
 }
 
@@ -135,11 +147,14 @@ func (s *SiteSettings) Save(
 	settings.FooterDescription = strings.TrimSpace(settings.FooterDescription)
 	settings.FooterAddress = strings.TrimSpace(settings.FooterAddress)
 	settings = withDefaultSiteContent(settings)
+	homeCard, homeCardValidation := normalizeHomeTransportCard(settings.HomeTransportCard)
+	settings.HomeTransportCard = homeCard
 	_, brandingValidation := siteBranding(settings)
 	_, contactValidation := siteContacts(settings)
 	_, footerValidation := siteFooter(settings)
 	validation := append(brandingValidation, contactValidation...)
 	validation = append(validation, footerValidation...)
+	validation = append(validation, homeCardValidation...)
 	if len(validation) > 0 {
 		return settings, validation
 	}
@@ -154,7 +169,7 @@ func (s *SiteSettings) Save(
 	}
 	_ = s.audit.AppendAudit(ctx, domain.AuditEntry{
 		ActorID: actor.ID, Action: "update", Entity: "site_settings", EntityID: "singleton",
-		Metadata: map[string]string{"logo": logoState, "brand_names": "updated", "support_contacts": "updated", "footer_content": "updated"},
+		Metadata: map[string]string{"logo": logoState, "brand_names": "updated", "support_contacts": "updated", "footer_content": "updated", "home_transport_card": "updated"},
 		IP:       ip, CreatedAt: s.clock.Now(),
 	})
 	return saved, nil
@@ -185,6 +200,32 @@ func DefaultSiteFooter() domain.SiteFooter {
 	}
 }
 
+// DefaultHomeTransportCard reproduces the homepage's established decorative
+// card. It never contains or substitutes data from an authenticated account.
+func DefaultHomeTransportCard() domain.HomeTransportCardSettings {
+	return domain.HomeTransportCardSettings{
+		Configured:          true,
+		BackgroundColor:     DefaultHomeCardBackgroundColor,
+		BackgroundStyle:     DefaultHomeCardBackgroundStyle,
+		BackgroundImageMode: DefaultHomeCardBackgroundMode,
+		Brand: domain.HomeTransportCardLabel{
+			Enabled: true, Text: "ОТК", Color: "#FFFFFF",
+		},
+		Title: domain.HomeTransportCardLabel{
+			Enabled: true, Text: "Транспортная карта", Color: "#BDD5E5",
+		},
+		Number: domain.HomeTransportCardLabel{
+			Enabled: true, Text: "•••• •••• 4382", Color: "#FFFFFF",
+		},
+		Region: domain.HomeTransportCardLabel{
+			Enabled: true, Text: "Самарская область", Color: "#BDD5E5",
+		},
+		Ticket: domain.HomeTransportCardLabel{
+			Enabled: true, Text: "Единый билет", Color: "#BDD5E5",
+		},
+	}
+}
+
 func defaultSiteSettings() domain.SiteSettings {
 	return domain.SiteSettings{
 		BrandShortName:    DefaultBrandShortName,
@@ -195,6 +236,7 @@ func defaultSiteSettings() domain.SiteSettings {
 		FooterCompanyName: DefaultFooterCompanyName,
 		FooterDescription: DefaultFooterDescription,
 		FooterAddress:     DefaultFooterAddress,
+		HomeTransportCard: DefaultHomeTransportCard(),
 	}
 }
 
@@ -224,7 +266,86 @@ func withDefaultSiteContent(settings domain.SiteSettings) domain.SiteSettings {
 	if strings.TrimSpace(settings.FooterAddress) == "" {
 		settings.FooterAddress = defaults.FooterAddress
 	}
+	if !settings.HomeTransportCard.Configured {
+		settings.HomeTransportCard = defaults.HomeTransportCard
+	}
 	return settings
+}
+
+func normalizeHomeTransportCard(card domain.HomeTransportCardSettings) (domain.HomeTransportCardSettings, domain.ValidationErrors) {
+	card.Configured = true
+	card.BackgroundColor = strings.ToUpper(strings.TrimSpace(card.BackgroundColor))
+	card.BackgroundStyle = strings.ToLower(strings.TrimSpace(card.BackgroundStyle))
+	card.BackgroundImageURL = strings.TrimSpace(card.BackgroundImageURL)
+	card.BackgroundImageMode = strings.ToLower(strings.TrimSpace(card.BackgroundImageMode))
+	card.IconURL = strings.TrimSpace(card.IconURL)
+	var validation domain.ValidationErrors
+	if !holidayThemeHexColor.MatchString(card.BackgroundColor) {
+		validation = append(validation, domain.FieldError{
+			Field: "home_card_background_color", Message: "Введите цвет в формате #RRGGBB",
+		})
+	}
+	if card.BackgroundStyle != "gradient" && card.BackgroundStyle != "solid" {
+		validation = append(validation, domain.FieldError{
+			Field: "home_card_background_style", Message: "Выберите фирменный градиент или сплошной цвет",
+		})
+	}
+	if card.BackgroundImageMode != "cover" && card.BackgroundImageMode != "contain" {
+		validation = append(validation, domain.FieldError{
+			Field: "home_card_background_image_mode", Message: "Выберите режим «Заполнить» или «Вместить»",
+		})
+	}
+	for _, image := range []struct {
+		field string
+		value string
+	}{
+		{"home_card_background_image_url", card.BackgroundImageURL},
+		{"home_card_icon_url", card.IconURL},
+	} {
+		if image.value != "" && (len(image.value) > 2000 || !safeCatalogURL(image.value) || rasterImageMIMEType(image.value) == "") {
+			validation = append(validation, domain.FieldError{
+				Field: image.field, Message: "Укажите внутренний путь или HTTPS-адрес изображения PNG, JPG, WebP или GIF",
+			})
+		}
+	}
+	labels := []struct {
+		prefix  string
+		label   *domain.HomeTransportCardLabel
+		maximum int
+	}{
+		{"home_card_brand", &card.Brand, 60},
+		{"home_card_title", &card.Title, 80},
+		{"home_card_number", &card.Number, 60},
+		{"home_card_region", &card.Region, 80},
+		{"home_card_ticket", &card.Ticket, 80},
+	}
+	for _, item := range labels {
+		item.label.Text = strings.TrimSpace(item.label.Text)
+		item.label.Color = strings.ToUpper(strings.TrimSpace(item.label.Color))
+		if item.label.Text == "" || !utf8.ValidString(item.label.Text) ||
+			len([]rune(item.label.Text)) > item.maximum || containsDisallowedControl(item.label.Text, false) {
+			validation = append(validation, domain.FieldError{
+				Field: item.prefix + "_text", Message: fmt.Sprintf("Введите обычный текст до %d символов", item.maximum),
+			})
+		}
+		if !holidayThemeHexColor.MatchString(item.label.Color) {
+			validation = append(validation, domain.FieldError{
+				Field: item.prefix + "_color", Message: "Введите цвет в формате #RRGGBB",
+			})
+		}
+	}
+	return card, validation
+}
+
+// ValidateHomeTransportCardPreview applies the same normalization used for a
+// persisted mutation without writing anything. The admin stylesheet preview
+// uses it so user-supplied CSS values never bypass service validation.
+func ValidateHomeTransportCardPreview(card domain.HomeTransportCardSettings) (domain.HomeTransportCardSettings, error) {
+	card, validation := normalizeHomeTransportCard(card)
+	if len(validation) != 0 {
+		return card, validation
+	}
+	return card, nil
 }
 
 func siteContacts(settings domain.SiteSettings) (domain.SiteContacts, domain.ValidationErrors) {
@@ -377,6 +498,25 @@ func logoMIMEType(value string) string {
 		return "image/gif"
 	case ".ico":
 		return "image/x-icon"
+	default:
+		return ""
+	}
+}
+
+func rasterImageMIMEType(value string) string {
+	parsed, err := url.Parse(value)
+	if err != nil {
+		return ""
+	}
+	switch strings.ToLower(path.Ext(parsed.Path)) {
+	case ".png":
+		return "image/png"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".webp":
+		return "image/webp"
+	case ".gif":
+		return "image/gif"
 	default:
 		return ""
 	}

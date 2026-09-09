@@ -39,6 +39,9 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 		`name="footer_company_name" value="ООО «Объединённая транспортная карта»"`,
 		`Единый оператор бесконтактной оплаты проезда в Самаре и Самарской области.`,
 		`Самара, ул. Крупской, д. 1`,
+		`Главная`, `Транспортная карта`, `name="home_card_background_color" value="#0B73B6"`,
+		`name="home_card_brand_enabled" checked`, `name="home_card_number_text" value="•••• •••• 4382"`,
+		`data-home-card-preview-card`, `data-home-card-icon-url`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("GET body does not contain %q", expected)
@@ -46,6 +49,173 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 	}
 	if strings.Contains(body, "autofocus") {
 		t.Fatal("Site Settings must not autofocus a form control")
+	}
+}
+
+func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguration(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	card := service.DefaultHomeTransportCard()
+	card.BackgroundColor = "#123456"
+	card.BackgroundStyle = "solid"
+	card.BackgroundImageURL = "/uploads/card-background.png"
+	card.BackgroundImageMode = "contain"
+	card.IconURL = "/uploads/transparent-icon.png"
+	card.Brand.Text, card.Brand.Color = "ГородКарта", "#ABCDEF"
+	card.Title.Enabled = false
+	card.Title.Text = "Скрытый заголовок"
+	card.Number.Text, card.Number.Color = "ДЕМО 2026", "#FEDCBA"
+	card.Region.Text = "Тестовый регион"
+	card.Ticket.Text = "Тестовый билет"
+
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", homeCardForm(card), siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.saveCalls != 1 {
+		t.Fatalf("POST status = %d, calls = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	if repository.settings.HomeTransportCard.BackgroundColor != "#123456" ||
+		repository.settings.HomeTransportCard.BackgroundStyle != "solid" ||
+		repository.settings.HomeTransportCard.BackgroundImageURL != "/uploads/card-background.png" ||
+		repository.settings.HomeTransportCard.IconURL != "/uploads/transparent-icon.png" ||
+		repository.settings.HomeTransportCard.Title.Enabled {
+		t.Fatalf("saved home card = %#v", repository.settings.HomeTransportCard)
+	}
+
+	publicRequest := httptest.NewRequest(http.MethodGet, "/", nil)
+	data := server.baseData(publicRequest, "ОТК", "Описание", "home")
+	data.Home.Page = domain.Page{Lead: "Главная"}
+	response = httptest.NewRecorder()
+	if err := server.render.Render(response, http.StatusOK, "home", data); err != nil {
+		t.Fatalf("render home: %v", err)
+	}
+	body := response.Body.String()
+	for _, expected := range []string{
+		`src="/uploads/card-background.png"`, `transport-card-background-contain`,
+		`>ГородКарта</span>`, `>ДЕМО 2026</strong>`, `>Тестовый регион</span>`,
+		`>Тестовый билет</span>`, `class="bus-chip has-custom-image"`,
+		`src="/uploads/transparent-icon.png"`, `/home-transport-card.css?v=`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("public home does not contain %q", expected)
+		}
+	}
+	if strings.Contains(body, "Скрытый заголовок") {
+		t.Fatal("independently disabled title rendered on the public card")
+	}
+
+	cssRequest := httptest.NewRequest(http.MethodGet, "/home-transport-card.css", nil)
+	cssResponse := httptest.NewRecorder()
+	server.Handler().ServeHTTP(cssResponse, cssRequest)
+	if cssResponse.Code != http.StatusOK || !strings.Contains(cssResponse.Body.String(), "#123456") ||
+		!strings.Contains(cssResponse.Body.String(), "background: #123456;") ||
+		!strings.Contains(cssResponse.Body.String(), ".transport-card-number { color: #FEDCBA; }") {
+		t.Fatalf("public card stylesheet status = %d, body = %s", cssResponse.Code, cssResponse.Body.String())
+	}
+}
+
+func TestHomepageTransportCardDefaultStylesheetPreservesEstablishedGradient(t *testing.T) {
+	css := homeTransportCardStylesheet(service.DefaultHomeTransportCard())
+	for _, expected := range []string{
+		"linear-gradient(120deg, rgba(255, 255, 255, .16), transparent 50%)",
+		"linear-gradient(135deg, #0B73B6, #084975)",
+		".transport-card-brand { color: #FFFFFF; }",
+		".transport-card-title { color: #BDD5E5; }",
+	} {
+		if !strings.Contains(css, expected) {
+			t.Errorf("default stylesheet does not contain %q: %s", expected, css)
+		}
+	}
+}
+
+func TestHomepageTransportCardPreviewStylesheetRejectsUnsafeColor(t *testing.T) {
+	server, _ := newSiteSettingsWebServer(t)
+	query := url.Values{
+		"background": {"#123456"}, "fill": {"solid"}, "brand": {"#FFFFFF"},
+		"title": {"#FFFFFF"}, "number": {"red;background:url(javascript:1)"},
+		"region": {"#FFFFFF"}, "ticket": {"#FFFFFF"},
+	}
+	request := siteSettingsAdminRequest(http.MethodGet, "/admin/home-transport-card-preview.css?"+query.Encode(), nil, siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnprocessableEntity || response.Body.Len() != 0 {
+		t.Fatalf("unsafe preview status = %d, body = %q", response.Code, response.Body.String())
+	}
+}
+
+func TestHomepageTransportCardImageAndIconClearingUseBuiltInFallbacks(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	card := service.DefaultHomeTransportCard()
+	card.BackgroundImageURL = ""
+	card.IconURL = ""
+	repository.settings.HomeTransportCard = card
+
+	data := server.baseData(httptest.NewRequest(http.MethodGet, "/", nil), "ОТК", "", "home")
+	data.Home.Page = domain.Page{Lead: "Главная"}
+	response := httptest.NewRecorder()
+	if err := server.render.Render(response, http.StatusOK, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	if strings.Contains(body, `data-home-card-background-image`) || strings.Contains(body, `data-home-card-icon-image`) {
+		t.Fatalf("cleared images still rendered configured image elements: %s", body)
+	}
+	if !strings.Contains(body, `<use href="/static/img/icons.svg#bus"></use>`) || strings.Contains(body, `has-custom-image`) {
+		t.Fatal("cleared adjacent icon did not use the built-in bus fallback")
+	}
+}
+
+func TestHomepageVisualSettingsDoNotReplaceAuthenticatedCardData(t *testing.T) {
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	user := domain.User{ID: "user-1", Login: "passenger", Role: domain.RoleUser, Active: true}
+	card := service.DefaultHomeTransportCard()
+	card.Number.Text = "CMS DECORATIVE NUMBER"
+	data := ViewData{
+		Title: "Кабинет", User: &user, CSRF: "token", Form: map[string]string{}, Errors: map[string]string{},
+		Branding: service.DefaultSiteBranding(), Footer: service.DefaultSiteFooter(),
+		HomeTransportCardVisual: TransportCardVisualView{Card: card},
+		Account: domain.AccountOverview{Cards: []domain.TransportCard{{
+			ID: "card-1", UserID: user.ID, MaskedNumber: "•••• 9876", Name: "Рабочая карта", City: "Самара",
+		}}},
+	}
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, http.StatusOK, "account", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "•••• 9876") || strings.Contains(body, "CMS DECORATIVE NUMBER") {
+		t.Fatalf("authenticated card data was not kept independent: %s", body)
+	}
+}
+
+func TestConfiguredTransparentHomepageIconHasNoForcedWhiteSurface(t *testing.T) {
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	card := service.DefaultHomeTransportCard()
+	card.IconURL = "/uploads/transparent-icon.png"
+	data := ViewData{
+		Title: "ОТК", Branding: service.DefaultSiteBranding(), Footer: service.DefaultSiteFooter(),
+		Form: map[string]string{}, Errors: map[string]string{}, Home: domain.HomeContent{Page: domain.Page{Lead: "Главная"}},
+		HomeTransportCardVisual: TransportCardVisualView{Card: card},
+	}
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, http.StatusOK, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(response.Body.String(), `class="bus-chip has-custom-image"`) ||
+		!strings.Contains(response.Body.String(), `src="/uploads/transparent-icon.png"`) {
+		t.Fatal("transparent configured icon is not rendered as its original PNG")
+	}
+	stylesheet, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(stylesheet), ".bus-chip.has-custom-image {\n  background: transparent;") {
+		t.Fatal("configured transparent icon is forced onto the fallback white surface")
 	}
 }
 
@@ -324,6 +494,20 @@ func TestSiteSettingsAdminRequiresAdministratorAndCSRF(t *testing.T) {
 		t.Fatalf("editor GET status = %d, want %d", response.Code, http.StatusForbidden)
 	}
 
+	request = httptest.NewRequest(http.MethodGet, "/admin/home-transport-card-preview.css", nil)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || response.Header().Get("Location") != "/login?status=auth-required" {
+		t.Fatalf("anonymous preview CSS status = %d, location = %q", response.Code, response.Header().Get("Location"))
+	}
+
+	request = siteSettingsAdminRequest(http.MethodGet, "/admin/home-transport-card-preview.css", nil, editor)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("editor preview CSS status = %d, want %d", response.Code, http.StatusForbidden)
+	}
+
 	form := url.Values{"logo_url": {"/uploads/logo.png"}}
 	request = httptest.NewRequest(http.MethodPost, "/admin/site-settings", strings.NewReader(form.Encode()))
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -369,6 +553,40 @@ func siteSettingsAdminRequest(method, target string, form url.Values, actor *dom
 		request.AddCookie(&http.Cookie{Name: "otk_csrf", Value: "token"})
 	}
 	return request.WithContext(context.WithValue(request.Context(), userContextKey, actor))
+}
+
+func homeCardForm(card domain.HomeTransportCardSettings) url.Values {
+	form := url.Values{
+		"_csrf":                           {"token"},
+		"home_card_configuration_present": {"1"},
+		"home_card_background_color":      {card.BackgroundColor},
+		"home_card_background_style":      {card.BackgroundStyle},
+		"home_card_background_image_url":  {card.BackgroundImageURL},
+		"home_card_background_image_mode": {card.BackgroundImageMode},
+		"home_card_icon_url":              {card.IconURL},
+		"home_card_brand_text":            {card.Brand.Text},
+		"home_card_brand_color":           {card.Brand.Color},
+		"home_card_title_text":            {card.Title.Text},
+		"home_card_title_color":           {card.Title.Color},
+		"home_card_number_text":           {card.Number.Text},
+		"home_card_number_color":          {card.Number.Color},
+		"home_card_region_text":           {card.Region.Text},
+		"home_card_region_color":          {card.Region.Color},
+		"home_card_ticket_text":           {card.Ticket.Text},
+		"home_card_ticket_color":          {card.Ticket.Color},
+	}
+	for name, enabled := range map[string]bool{
+		"home_card_brand_enabled":  card.Brand.Enabled,
+		"home_card_title_enabled":  card.Title.Enabled,
+		"home_card_number_enabled": card.Number.Enabled,
+		"home_card_region_enabled": card.Region.Enabled,
+		"home_card_ticket_enabled": card.Ticket.Enabled,
+	} {
+		if enabled {
+			form.Set(name, "on")
+		}
+	}
+	return form
 }
 
 func siteSettingsWebAdmin() *domain.User {

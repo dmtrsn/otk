@@ -53,6 +53,88 @@
         </label>
       </section>
 
+      <section class="admin-panel editor-panel home-card-settings" data-home-card-settings>
+        <input type="hidden" name="home_card_configuration_present" value="1">
+        <div>
+          <span class="admin-section-kicker">Главная</span>
+          <h2>Транспортная карта</h2>
+          <p class="site-settings-note">Настраивает только декоративную карту на главной странице. Карты и номера пользователей в личном кабинете не изменяются.</p>
+        </div>
+
+        <div class="transport-card-admin-preview transport-card-stage" aria-label="Предпросмотр транспортной карты">
+          {{template "transport-card-visual" .HomeTransportCardVisual}}
+        </div>
+        <p class="site-settings-note" data-home-card-preview-status aria-live="polite">Предпросмотр обновляется по значениям формы. Сохранённые настройки остаются основными для сайта.</p>
+
+        <div class="home-card-settings-group">
+          <h3>Фон карты</h3>
+          <div class="holiday-color-field" data-color-pair>
+            <label for="home-card-background-color">Основной цвет и запасной фон</label>
+            <div><input type="color" value="{{.EditSiteSettings.HomeTransportCard.BackgroundColor}}" aria-label="Выбрать цвет фона карты" data-color-picker><input id="home-card-background-color" name="home_card_background_color" value="{{.EditSiteSettings.HomeTransportCard.BackgroundColor}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex data-home-card-style-color="background"></div>
+            {{template "form-error" (index .Errors "home_card_background_color")}}
+          </div>
+          <label for="home-card-background-style">Заливка цветом
+            <select id="home-card-background-style" name="home_card_background_style" required data-home-card-background-style>
+              <option value="gradient" {{if eq .EditSiteSettings.HomeTransportCard.BackgroundStyle "gradient"}}selected{{end}}>Фирменный градиент</option>
+              <option value="solid" {{if eq .EditSiteSettings.HomeTransportCard.BackgroundStyle "solid"}}selected{{end}}>Сплошной цвет</option>
+            </select>
+            <small>Сплошной цвет применяется без произвольных CSS-эффектов; градиент сохраняет текущее объёмное оформление.</small>
+            {{template "form-error" (index .Errors "home_card_background_style")}}
+          </label>
+          <label for="home-card-background-image">Адрес фонового изображения
+            <input id="home-card-background-image" name="home_card_background_image_url" value="{{.EditSiteSettings.HomeTransportCard.BackgroundImageURL}}" maxlength="2000" inputmode="url" placeholder="/uploads/2026/09/card-background.png" data-home-card-background-url>
+            <small>Внутренний путь или HTTPS-адрес PNG, JPG, WebP или GIF. Цвет остаётся базой под изображением и виден в режиме «Вместить» или при ошибке загрузки.</small>
+            {{template "form-error" (index .Errors "home_card_background_image_url")}}
+          </label>
+          <label for="home-card-background-mode">Размещение изображения
+            <select id="home-card-background-mode" name="home_card_background_image_mode" required data-home-card-background-mode>
+              <option value="cover" {{if eq .EditSiteSettings.HomeTransportCard.BackgroundImageMode "cover"}}selected{{end}}>Заполнить карту (cover)</option>
+              <option value="contain" {{if eq .EditSiteSettings.HomeTransportCard.BackgroundImageMode "contain"}}selected{{end}}>Вместить целиком (contain)</option>
+            </select>
+            {{template "form-error" (index .Errors "home_card_background_image_mode")}}
+          </label>
+          <div class="site-settings-actions">
+            <button class="button button-small button-ghost" type="button" data-home-card-background-clear>Очистить изображение</button>
+            <a class="button button-small button-outline" href="/admin/files" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>Выбрать в разделе «Файлы»</a>
+          </div>
+        </div>
+
+        <div class="home-card-settings-group">
+          <h3>Надписи на карте</h3>
+          <p class="site-settings-note">Каждая надпись включается независимо. Пустое место отключённой надписи убирается из композиции.</p>
+          <div class="home-card-label-grid">
+            {{range .EditHomeCardLabels}}
+            <fieldset class="home-card-label-panel" data-home-card-label-field="{{.Key}}">
+              <legend>{{.Heading}}</legend>
+              <label class="check-row"><input type="checkbox" name="{{.EnabledField}}" {{if .Value.Enabled}}checked{{end}} data-home-card-label-enabled><span><strong>Показывать</strong></span></label>
+              <label for="{{.TextField}}">Текст
+                <input id="{{.TextField}}" name="{{.TextField}}" value="{{.Value.Text}}" maxlength="{{.TextLimit}}" required data-home-card-label-text>
+                {{template "form-error" (index $.Errors .TextField)}}
+              </label>
+              <div class="holiday-color-field" data-color-pair>
+                <label for="{{.ColorField}}">Цвет текста</label>
+                <div><input type="color" value="{{.Value.Color}}" aria-label="Выбрать цвет: {{.Heading}}" data-color-picker><input id="{{.ColorField}}" name="{{.ColorField}}" value="{{.Value.Color}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex data-home-card-style-color="{{.Key}}"></div>
+                {{template "form-error" (index $.Errors .ColorField)}}
+              </div>
+            </fieldset>
+            {{end}}
+          </div>
+        </div>
+
+        <div class="home-card-settings-group">
+          <h3>Квадратная иллюстрация рядом с картой</h3>
+          <label for="home-card-icon-url">Адрес изображения
+            <input id="home-card-icon-url" name="home_card_icon_url" value="{{.EditSiteSettings.HomeTransportCard.IconURL}}" maxlength="2000" inputmode="url" placeholder="/uploads/2026/09/card-icon.png" data-home-card-icon-url>
+            <small>PNG, JPG, WebP или GIF. Прозрачность PNG сохраняется; пустое поле возвращает текущий встроенный значок автобуса.</small>
+            {{template "form-error" (index .Errors "home_card_icon_url")}}
+          </label>
+          <div class="site-settings-actions">
+            <button class="button button-small button-ghost" type="button" data-home-card-icon-clear>Очистить и использовать автобус</button>
+            <a class="button button-small button-outline" href="/admin/files" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>Выбрать в разделе «Файлы»</a>
+          </div>
+        </div>
+      </section>
+
       <section class="admin-panel editor-panel">
         <div>
           <h2>Контакты поддержки</h2>

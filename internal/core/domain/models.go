@@ -390,8 +390,35 @@ type SiteSettings struct {
 	FooterCompanyName string
 	FooterDescription string
 	FooterAddress     string
+	HomeTransportCard HomeTransportCardSettings
 	UpdatedBy         string
 	UpdatedAt         time.Time
+}
+
+// HomeTransportCardSettings is the typed visual configuration for the
+// decorative transport-card composition on the public homepage. It is
+// intentionally separate from a user's persisted TransportCard records.
+type HomeTransportCardSettings struct {
+	Configured          bool
+	BackgroundColor     string
+	BackgroundStyle     string
+	BackgroundImageURL  string
+	BackgroundImageMode string
+	IconURL             string
+	Brand               HomeTransportCardLabel
+	Title               HomeTransportCardLabel
+	Number              HomeTransportCardLabel
+	Region              HomeTransportCardLabel
+	Ticket              HomeTransportCardLabel
+	UpdatedAt           time.Time
+}
+
+// HomeTransportCardLabel keeps every fixed decorative inscription on the
+// homepage card on the same enabled/text/color contract.
+type HomeTransportCardLabel struct {
+	Enabled bool
+	Text    string
+	Color   string
 }
 
 // SiteBranding contains validated, render-ready global visual branding values.

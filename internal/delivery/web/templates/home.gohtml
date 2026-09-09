@@ -20,30 +20,8 @@
         <span>Платежи проходят на защищённой странице банка</span>
       </div>
     </div>
-    <div class="hero-visual" aria-label="Транспортная карта ОТК">
-      <div class="route-line route-line-one"></div>
-      <div class="route-line route-line-two"></div>
-      <div class="transport-card">
-        <div class="transport-card-top">
-          <span class="mini-logo">ОТК</span>
-          <svg aria-hidden="true"><use href="/static/img/icons.svg#contactless"></use></svg>
-        </div>
-        <div>
-          <small>Транспортная карта</small>
-          <strong>•••• &nbsp; •••• &nbsp; 4382</strong>
-        </div>
-        <div class="transport-card-bottom">
-          <span>Самарская область</span>
-          <span>Единый билет</span>
-        </div>
-      </div>
-      <div class="balance-chip">
-        <span class="chip-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#wallet"></use></svg></span>
-        <span><small>Баланс карты</small><strong>1 240 ₽</strong></span>
-      </div>
-      <div class="bus-chip">
-        <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
-      </div>
+    <div class="hero-visual transport-card-stage" aria-label="Декоративная транспортная карта ОТК">
+      {{template "transport-card-visual" .HomeTransportCardVisual}}
       {{template "holiday-home-decoration" .}}
     </div>
   </div>

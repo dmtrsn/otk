@@ -823,6 +823,34 @@ h3 {
   transform: rotate(-4deg);
 }
 
+.transport-card-background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.transport-card-background-cover {
+  object-fit: cover;
+}
+
+.transport-card-background-contain {
+  object-fit: contain;
+}
+
+.transport-card > :not(.transport-card-background) {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.transport-card [hidden] {
+  display: none !important;
+}
+
 .transport-card::after {
   position: absolute;
   right: -45px;
@@ -844,6 +872,7 @@ h3 {
 .transport-card-top svg {
   width: 2rem;
   height: 2rem;
+  margin-left: auto;
 }
 
 .mini-logo {
@@ -862,6 +891,48 @@ h3 {
   margin-top: .35rem;
   font-size: 1.35rem;
   letter-spacing: .08em;
+}
+
+.transport-card-middle {
+  min-width: 0;
+}
+
+.transport-card-brand,
+.transport-card-title,
+.transport-card-number,
+.transport-card-region,
+.transport-card-ticket {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.transport-card-brand,
+.transport-card-title,
+.transport-card-number,
+.transport-card-bottom > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.transport-card-brand {
+  max-width: calc(100% - 3rem);
+}
+
+.transport-card-middle > :first-child,
+.transport-card-title[hidden] + .transport-card-number {
+  margin-top: 0;
+}
+
+.transport-card-bottom > span {
+  max-width: 48%;
+  line-height: 1.35;
+}
+
+.transport-card-ticket {
+  margin-left: auto;
+  text-align: right;
 }
 
 .balance-chip {
@@ -923,6 +994,28 @@ h3 {
 .bus-chip svg {
   width: 2.1rem;
   height: 2.1rem;
+}
+
+.bus-chip.has-custom-image {
+  background: transparent;
+  box-shadow: none;
+}
+
+.bus-chip.has-custom-image svg {
+  visibility: hidden;
+}
+
+.bus-chip img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bus-chip img[hidden] {
+  display: none;
 }
 
 .route-line {
@@ -4327,6 +4420,64 @@ td small {
   gap: .65rem;
 }
 
+.admin-section-kicker {
+  display: block;
+  margin-bottom: .25rem;
+  color: var(--blue-700);
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.transport-card-admin-preview {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--blue-50), #fff);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.home-card-settings-group {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+
+.home-card-settings-group h3 {
+  margin: 0;
+  font-size: .95rem;
+}
+
+.home-card-label-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.home-card-label-panel {
+  display: grid;
+  min-width: 0;
+  gap: .85rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.home-card-label-panel legend {
+  padding: 0 .25rem;
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 720;
+}
+
+.home-card-label-panel .check-row {
+  align-items: center;
+}
+
 .code-editor {
   border-radius: 9px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -5812,6 +5963,10 @@ td small {
     position: static;
   }
 
+  .home-card-label-grid {
+    grid-template-columns: 1fr;
+  }
+
   .holiday-theme-selector-panel {
     align-items: stretch;
     flex-direction: column;
@@ -5917,6 +6072,10 @@ td small {
     height: 180px;
     padding: 1.2rem;
     border-radius: 18px;
+  }
+
+  .transport-card-admin-preview {
+    min-height: 285px;
   }
 
   .transport-card strong {

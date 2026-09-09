@@ -50,22 +50,40 @@ type OfficeView struct {
 	Selected   bool
 }
 
+type TransportCardVisualView struct {
+	Card    domain.HomeTransportCardSettings
+	Preview bool
+}
+
+type TransportCardLabelField struct {
+	Key          string
+	Heading      string
+	EnabledField string
+	TextField    string
+	ColorField   string
+	TextLimit    int
+	Value        domain.HomeTransportCardLabel
+}
+
 type ViewData struct {
-	Title       string
-	Description string
-	Canonical   string
-	Active      string
-	Year        int
-	RequestID   string
-	CSRF        string
-	Notice      string
-	User        *domain.User
-	Menu        []MenuItem
-	Form        map[string]string
-	Errors      map[string]string
-	Branding    domain.SiteBranding
-	Contacts    domain.SiteContacts
-	Footer      domain.SiteFooter
+	Title                             string
+	Description                       string
+	Canonical                         string
+	Active                            string
+	Year                              int
+	RequestID                         string
+	CSRF                              string
+	Notice                            string
+	User                              *domain.User
+	Menu                              []MenuItem
+	Form                              map[string]string
+	Errors                            map[string]string
+	Branding                          domain.SiteBranding
+	Contacts                          domain.SiteContacts
+	Footer                            domain.SiteFooter
+	HomeTransportCardVisual           TransportCardVisualView
+	TransportCardStylesheetURL        string
+	TransportCardPreviewStylesheetURL string
 
 	Page                   domain.Page
 	Home                   domain.HomeContent
@@ -107,6 +125,7 @@ type ViewData struct {
 	EditCity               domain.City
 	EditTariffPeriod       domain.TariffPeriod
 	EditSiteSettings       domain.SiteSettings
+	EditHomeCardLabels     []TransportCardLabelField
 	Payment                *domain.Payment
 
 	AuthMode      string
@@ -166,6 +185,7 @@ func NewRenderer() (*Renderer, error) {
 			assets,
 			"templates/layout.gohtml",
 			"templates/partials.gohtml",
+			"templates/transport-card-visual.gohtml",
 			"templates/holiday/hooks.gohtml",
 			"templates/"+page+".gohtml",
 		)

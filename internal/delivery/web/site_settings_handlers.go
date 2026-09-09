@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/sotk/site/internal/core/domain"
+	"github.com/sotk/site/internal/core/service"
 )
 
 func (s *Server) adminSiteSettings(w http.ResponseWriter, r *http.Request) {
@@ -26,6 +27,19 @@ func (s *Server) adminSiteSettingsSave(w http.ResponseWriter, r *http.Request) {
 		FooterCompanyName: r.FormValue("footer_company_name"),
 		FooterDescription: r.FormValue("footer_description"),
 		FooterAddress:     r.FormValue("footer_address"),
+		HomeTransportCard: domain.HomeTransportCardSettings{
+			Configured:          r.FormValue("home_card_configuration_present") == "1",
+			BackgroundColor:     r.FormValue("home_card_background_color"),
+			BackgroundStyle:     r.FormValue("home_card_background_style"),
+			BackgroundImageURL:  r.FormValue("home_card_background_image_url"),
+			BackgroundImageMode: r.FormValue("home_card_background_image_mode"),
+			IconURL:             r.FormValue("home_card_icon_url"),
+			Brand:               submittedHomeCardLabel(r, "home_card_brand"),
+			Title:               submittedHomeCardLabel(r, "home_card_title"),
+			Number:              submittedHomeCardLabel(r, "home_card_number"),
+			Region:              submittedHomeCardLabel(r, "home_card_region"),
+			Ticket:              submittedHomeCardLabel(r, "home_card_ticket"),
+		},
 	}, clientIP(r))
 	if err != nil {
 		var validation domain.ValidationErrors
@@ -56,13 +70,45 @@ func (s *Server) renderAdminSiteSettings(
 		}
 		settings = loaded
 	}
+	if !settings.HomeTransportCard.Configured {
+		settings.HomeTransportCard = service.DefaultHomeTransportCard()
+	}
 	data := s.baseData(r, "Настройки сайта — ОТК", "Глобальные настройки и фирменный стиль сайта.", "admin")
 	data.AdminSection = "site-settings"
 	data.EditSiteSettings = settings
+	data.HomeTransportCardVisual = TransportCardVisualView{Card: settings.HomeTransportCard, Preview: true}
+	data.TransportCardPreviewStylesheetURL = homeTransportCardPreviewStylesheetURL(settings.HomeTransportCard)
+	data.EditHomeCardLabels = homeTransportCardLabelFields(settings.HomeTransportCard)
 	if fields != nil {
 		data.Errors = fields
 	}
 	if err := s.render.Render(w, status, "admin-site-settings", data); err != nil {
 		s.renderError(w, r, err)
+	}
+}
+
+func submittedHomeCardLabel(r *http.Request, prefix string) domain.HomeTransportCardLabel {
+	return domain.HomeTransportCardLabel{
+		Enabled: r.Form.Has(prefix + "_enabled"),
+		Text:    r.FormValue(prefix + "_text"),
+		Color:   r.FormValue(prefix + "_color"),
+	}
+}
+
+func homeTransportCardLabelFields(card domain.HomeTransportCardSettings) []TransportCardLabelField {
+	return []TransportCardLabelField{
+		newHomeCardLabelField("brand", "ОТК", 60, card.Brand),
+		newHomeCardLabelField("title", "Транспортная карта", 80, card.Title),
+		newHomeCardLabelField("number", "Демонстрационный номер карты", 60, card.Number),
+		newHomeCardLabelField("region", "Самарская область", 80, card.Region),
+		newHomeCardLabelField("ticket", "Единый билет", 80, card.Ticket),
+	}
+}
+
+func newHomeCardLabelField(key, heading string, textLimit int, value domain.HomeTransportCardLabel) TransportCardLabelField {
+	prefix := "home_card_" + key
+	return TransportCardLabelField{
+		Key: key, Heading: heading, TextLimit: textLimit, Value: value,
+		EnabledField: prefix + "_enabled", TextField: prefix + "_text", ColorField: prefix + "_color",
 	}
 }

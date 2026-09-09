@@ -22,7 +22,8 @@ func TestSiteSettingsUsesDefaultsWhenConfigurationIsMissing(t *testing.T) {
 		adminValues.BrandShortName != DefaultBrandShortName || adminValues.BrandFullName != DefaultBrandFullName ||
 		adminValues.SupportEmail != DefaultSupportEmail || adminValues.SupportText != DefaultSupportText ||
 		adminValues.FooterCompanyName != DefaultFooterCompanyName ||
-		adminValues.FooterDescription != DefaultFooterDescription || adminValues.FooterAddress != DefaultFooterAddress {
+		adminValues.FooterDescription != DefaultFooterDescription || adminValues.FooterAddress != DefaultFooterAddress ||
+		adminValues.HomeTransportCard != DefaultHomeTransportCard() {
 		t.Fatalf("Settings() = %#v, want empty logo and site-content defaults", adminValues)
 	}
 
@@ -33,6 +34,128 @@ func TestSiteSettingsUsesDefaultsWhenConfigurationIsMissing(t *testing.T) {
 	if branding.LogoURL != DefaultSiteLogoURL || branding.FaviconURL != DefaultSiteFaviconURL || branding.LogoConfigured ||
 		branding.ShortName != DefaultBrandShortName || branding.FullName != DefaultBrandFullName {
 		t.Fatalf("Branding() = %#v, want built-in defaults", branding)
+	}
+}
+
+func TestSiteSettingsSavesHomepageTransportCardVisualConfiguration(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	audit := &siteSettingsAuditFake{}
+	settings := newSiteSettingsForTest(repository, audit)
+	card := DefaultHomeTransportCard()
+	card.BackgroundColor = " #123abc "
+	card.BackgroundStyle = " SOLID "
+	card.BackgroundImageURL = " /uploads/2026/09/card-background.PNG?version=2 "
+	card.BackgroundImageMode = " CONTAIN "
+	card.IconURL = "https://cdn.example.test/card-icon.webp"
+	card.Brand = domain.HomeTransportCardLabel{Enabled: false, Text: " ГородКарта ", Color: " #fedcba "}
+	card.Title = domain.HomeTransportCardLabel{Enabled: true, Text: " Карта пассажира ", Color: "#ABCDEF"}
+	card.Number = domain.HomeTransportCardLabel{Enabled: false, Text: " •••• 2026 ", Color: "#112233"}
+	card.Region = domain.HomeTransportCardLabel{Enabled: true, Text: " Самарская область ", Color: "#445566"}
+	card.Ticket = domain.HomeTransportCardLabel{Enabled: false, Text: " Проездной ", Color: "#778899"}
+
+	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{
+		HomeTransportCard: card,
+	}, "198.51.100.9")
+	if err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+	if saved.HomeTransportCard.BackgroundColor != "#123ABC" ||
+		saved.HomeTransportCard.BackgroundStyle != "solid" ||
+		saved.HomeTransportCard.BackgroundImageURL != "/uploads/2026/09/card-background.PNG?version=2" ||
+		saved.HomeTransportCard.BackgroundImageMode != "contain" ||
+		saved.HomeTransportCard.IconURL != "https://cdn.example.test/card-icon.webp" {
+		t.Fatalf("saved visual settings = %#v", saved.HomeTransportCard)
+	}
+	if saved.HomeTransportCard.Brand.Enabled || saved.HomeTransportCard.Brand.Text != "ГородКарта" ||
+		saved.HomeTransportCard.Brand.Color != "#FEDCBA" || !saved.HomeTransportCard.Title.Enabled ||
+		saved.HomeTransportCard.Title.Text != "Карта пассажира" || saved.HomeTransportCard.Title.Color != "#ABCDEF" ||
+		saved.HomeTransportCard.Number.Enabled || saved.HomeTransportCard.Number.Text != "•••• 2026" ||
+		saved.HomeTransportCard.Number.Color != "#112233" || !saved.HomeTransportCard.Region.Enabled ||
+		saved.HomeTransportCard.Region.Text != "Самарская область" || saved.HomeTransportCard.Region.Color != "#445566" ||
+		saved.HomeTransportCard.Ticket.Enabled || saved.HomeTransportCard.Ticket.Text != "Проездной" ||
+		saved.HomeTransportCard.Ticket.Color != "#778899" {
+		t.Fatalf("saved label settings = %#v", saved.HomeTransportCard)
+	}
+	_, _, _, publicCard, err := settings.Public(context.Background())
+	if err != nil || publicCard.BackgroundImageURL != saved.HomeTransportCard.BackgroundImageURL ||
+		publicCard.Number.Text != "•••• 2026" || publicCard.Ticket.Color != "#778899" {
+		t.Fatalf("Public() card = %#v, %v", publicCard, err)
+	}
+	if repository.saveCalls != 1 || len(audit.entries) != 1 ||
+		audit.entries[0].Metadata["home_transport_card"] != "updated" {
+		t.Fatalf("save calls = %d, audit = %#v", repository.saveCalls, audit.entries)
+	}
+}
+
+func TestSiteSettingsHomepageTransportCardVisibilityIsIndependent(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+	card := DefaultHomeTransportCard()
+	card.Title.Enabled = false
+	card.Ticket.Enabled = false
+
+	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{HomeTransportCard: card}, "")
+	if err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+	if saved.HomeTransportCard.Title.Enabled || saved.HomeTransportCard.Ticket.Enabled ||
+		!saved.HomeTransportCard.Brand.Enabled || !saved.HomeTransportCard.Number.Enabled ||
+		!saved.HomeTransportCard.Region.Enabled {
+		t.Fatalf("independent label visibility = %#v", saved.HomeTransportCard)
+	}
+}
+
+func TestSiteSettingsRejectsUnsafeHomepageImagesAndInvalidColors(t *testing.T) {
+	for _, test := range []struct {
+		name  string
+		field string
+		edit  func(*domain.HomeTransportCardSettings)
+	}{
+		{"unsafe background URL", "home_card_background_image_url", func(card *domain.HomeTransportCardSettings) { card.BackgroundImageURL = "javascript:alert(1).png" }},
+		{"insecure icon URL", "home_card_icon_url", func(card *domain.HomeTransportCardSettings) { card.IconURL = "http://example.test/icon.png" }},
+		{"unsupported background type", "home_card_background_image_url", func(card *domain.HomeTransportCardSettings) { card.BackgroundImageURL = "/uploads/card.svg" }},
+		{"invalid background color", "home_card_background_color", func(card *domain.HomeTransportCardSettings) { card.BackgroundColor = "red" }},
+		{"invalid background style", "home_card_background_style", func(card *domain.HomeTransportCardSettings) { card.BackgroundStyle = "url(css)" }},
+		{"invalid label color", "home_card_number_color", func(card *domain.HomeTransportCardSettings) { card.Number.Color = "rgb(1,2,3)" }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			repository := &siteSettingsRepositoryFake{}
+			settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+			card := DefaultHomeTransportCard()
+			test.edit(&card)
+			_, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{HomeTransportCard: card}, "")
+			if !catalogValidationContains(err, test.field) {
+				t.Fatalf("Save() error = %v, want %s validation", err, test.field)
+			}
+			if repository.saveCalls != 0 {
+				t.Fatalf("invalid settings reached repository %d times", repository.saveCalls)
+			}
+		})
+	}
+}
+
+func TestSiteSettingsClearingHomepageImagesRestoresBuiltInFallbacks(t *testing.T) {
+	repository := &siteSettingsRepositoryFake{}
+	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
+	card := DefaultHomeTransportCard()
+	card.BackgroundImageURL = "  "
+	card.IconURL = "\t"
+
+	saved, err := settings.Save(context.Background(), siteSettingsAdmin(), domain.SiteSettings{HomeTransportCard: card}, "")
+	if err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+	_, _, _, publicCard, err := settings.Public(context.Background())
+	if err != nil || saved.HomeTransportCard.BackgroundImageURL != "" || saved.HomeTransportCard.IconURL != "" ||
+		publicCard.BackgroundColor != DefaultHomeCardBackgroundColor {
+		t.Fatalf("cleared card = %#v, public = %#v, %v", saved.HomeTransportCard, publicCard, err)
+	}
+
+	repository.settings.HomeTransportCard.IconURL = "//unsafe.example/icon.png"
+	_, _, _, publicCard, err = settings.Public(context.Background())
+	if err == nil || publicCard.IconURL != "" || publicCard.BackgroundColor != DefaultHomeCardBackgroundColor ||
+		publicCard.Number.Text != DefaultHomeTransportCard().Number.Text {
+		t.Fatalf("invalid persisted icon fallback = %#v, %v", publicCard, err)
 	}
 }
 
@@ -77,7 +200,7 @@ func TestSiteSettingsSaveNormalizesValidLogoAndAudits(t *testing.T) {
 	if saved.LogoURL != "/uploads/2026/09/logo.PNG?version=2" || repository.saveCalls != 1 {
 		t.Fatalf("saved settings = %#v, calls = %d", saved, repository.saveCalls)
 	}
-	branding, contacts, footer, err := settings.Public(context.Background())
+	branding, contacts, footer, _, err := settings.Public(context.Background())
 	if err != nil {
 		t.Fatalf("Public() error = %v", err)
 	}
@@ -159,7 +282,7 @@ func TestSiteSettingsPublicFallsBackFromInvalidPersistedContacts(t *testing.T) {
 	}}
 	settings := newSiteSettingsForTest(repository, &siteSettingsAuditFake{})
 
-	branding, contacts, footer, err := settings.Public(context.Background())
+	branding, contacts, footer, _, err := settings.Public(context.Background())
 	if err == nil {
 		t.Fatal("Public() error = nil, want persisted contact validation error")
 	}
@@ -190,7 +313,7 @@ func TestSiteSettingsSavesFooterContentAndFallsBackFromInvalidPersistedValues(t 
 		saved.FooterAddress != "Самара, ул. Тестовая, д. 1" {
 		t.Fatalf("saved footer = %#v", saved)
 	}
-	_, _, footer, err := settings.Public(context.Background())
+	_, _, footer, _, err := settings.Public(context.Background())
 	if err != nil || footer.CompanyName != saved.FooterCompanyName || footer.Address != saved.FooterAddress {
 		t.Fatalf("Public() footer = %#v, %v", footer, err)
 	}
@@ -199,7 +322,7 @@ func TestSiteSettingsSavesFooterContentAndFallsBackFromInvalidPersistedValues(t 
 	}
 
 	repository.settings.FooterDescription = strings.Repeat("x", 601)
-	_, contacts, footer, err := settings.Public(context.Background())
+	_, contacts, footer, _, err := settings.Public(context.Background())
 	if err == nil || contacts != DefaultSiteContacts() || footer != DefaultSiteFooter() {
 		t.Fatalf("invalid persisted footer Public() = %#v, %#v, %v", contacts, footer, err)
 	}

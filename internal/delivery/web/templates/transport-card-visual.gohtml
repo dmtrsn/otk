@@ -1,0 +1,35 @@
+{{define "transport-card-visual"}}
+  <div class="route-line route-line-one"></div>
+  <div class="route-line route-line-two"></div>
+  <div class="transport-card" data-home-card-preview-card>
+    {{if or .Card.BackgroundImageURL .Preview}}<img class="transport-card-background transport-card-background-{{.Card.BackgroundImageMode}}" {{if .Card.BackgroundImageURL}}src="{{.Card.BackgroundImageURL}}"{{else}}hidden{{end}} alt="" aria-hidden="true" data-home-card-background-image>{{end}}
+    {{if or .Preview .Card.Brand.Enabled}}
+    <div class="transport-card-top" data-home-card-row="top">
+      <span class="mini-logo transport-card-brand" {{if not .Card.Brand.Enabled}}hidden{{end}} data-home-card-preview-label="brand">{{.Card.Brand.Text}}</span>
+      <svg aria-hidden="true"><use href="/static/img/icons.svg#contactless"></use></svg>
+    </div>
+    {{else}}
+    <div class="transport-card-top"><svg aria-hidden="true"><use href="/static/img/icons.svg#contactless"></use></svg></div>
+    {{end}}
+    {{if or .Preview .Card.Title.Enabled .Card.Number.Enabled}}
+    <div class="transport-card-middle" data-home-card-row="middle">
+      {{if or .Preview .Card.Title.Enabled}}<small class="transport-card-title" {{if not .Card.Title.Enabled}}hidden{{end}} data-home-card-preview-label="title">{{.Card.Title.Text}}</small>{{end}}
+      {{if or .Preview .Card.Number.Enabled}}<strong class="transport-card-number" {{if not .Card.Number.Enabled}}hidden{{end}} data-home-card-preview-label="number">{{.Card.Number.Text}}</strong>{{end}}
+    </div>
+    {{end}}
+    {{if or .Preview .Card.Region.Enabled .Card.Ticket.Enabled}}
+    <div class="transport-card-bottom" data-home-card-row="bottom">
+      {{if or .Preview .Card.Region.Enabled}}<span class="transport-card-region" {{if not .Card.Region.Enabled}}hidden{{end}} data-home-card-preview-label="region">{{.Card.Region.Text}}</span>{{end}}
+      {{if or .Preview .Card.Ticket.Enabled}}<span class="transport-card-ticket" {{if not .Card.Ticket.Enabled}}hidden{{end}} data-home-card-preview-label="ticket">{{.Card.Ticket.Text}}</span>{{end}}
+    </div>
+    {{end}}
+  </div>
+  <div class="balance-chip">
+    <span class="chip-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#wallet"></use></svg></span>
+    <span><small>Баланс карты</small><strong>1 240 ₽</strong></span>
+  </div>
+  <div class="bus-chip{{if .Card.IconURL}} has-custom-image{{end}}" data-home-card-icon>
+    <svg aria-hidden="true"><use href="/static/img/icons.svg#bus"></use></svg>
+    {{if or .Card.IconURL .Preview}}<img {{if .Card.IconURL}}src="{{.Card.IconURL}}"{{else}}hidden{{end}} alt="" aria-hidden="true" data-home-card-icon-image>{{end}}
+  </div>
+{{end}}

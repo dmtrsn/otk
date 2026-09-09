@@ -78,6 +78,7 @@
     const isHexColor = (value) => /^#[0-9a-f]{6}$/i.test(value.trim());
     picker.addEventListener("input", () => {
       hex.value = picker.value.toUpperCase();
+      hex.dispatchEvent(new Event("input", { bubbles: true }));
     });
     hex.addEventListener("input", () => {
       if (isHexColor(hex.value)) picker.value = hex.value;
@@ -150,6 +151,135 @@
       logoURLInput.focus();
     });
     syncLogoPreview();
+  }
+
+  document.querySelectorAll("img[data-home-card-background-image]").forEach((image) => {
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      const status = document.querySelector("[data-home-card-preview-status]");
+      if (status) status.textContent = "Фоновое изображение недоступно; показан выбранный основной цвет.";
+    });
+  });
+
+  document.querySelectorAll("img[data-home-card-icon-image]").forEach((image) => {
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      image.closest("[data-home-card-icon]")?.classList.remove("has-custom-image");
+      const status = document.querySelector("[data-home-card-preview-status]");
+      if (status) status.textContent = "Изображение значка недоступно; показан встроенный автобус.";
+    });
+  });
+
+  const homeCardSettings = document.querySelector("[data-home-card-settings]");
+  if (homeCardSettings) {
+    const previewCard = homeCardSettings.querySelector("[data-home-card-preview-card]");
+    const backgroundURL = homeCardSettings.querySelector("[data-home-card-background-url]");
+    const backgroundStyle = homeCardSettings.querySelector("[data-home-card-background-style]");
+    const backgroundMode = homeCardSettings.querySelector("[data-home-card-background-mode]");
+    const backgroundImage = homeCardSettings.querySelector("[data-home-card-background-image]");
+    const iconURL = homeCardSettings.querySelector("[data-home-card-icon-url]");
+    const icon = homeCardSettings.querySelector("[data-home-card-icon]");
+    const iconImage = homeCardSettings.querySelector("[data-home-card-icon-image]");
+    const previewStylesheet = document.querySelector("[data-home-card-preview-stylesheet]");
+    const previewStatus = homeCardSettings.querySelector("[data-home-card-preview-status]");
+    const allowedImageExtension = /\.(png|jpe?g|webp|gif)$/i;
+    const safeImageURL = (value) => {
+      if (!value) return true;
+      try {
+        const parsed = value.startsWith("/") && !value.startsWith("//")
+          ? new URL(value, window.location.origin)
+          : new URL(value);
+        return (parsed.origin === window.location.origin || parsed.protocol === "https:") &&
+          allowedImageExtension.test(parsed.pathname);
+      } catch {
+        return false;
+      }
+    };
+    const syncRows = () => {
+      ["middle", "bottom"].forEach((rowName) => {
+        const row = homeCardSettings.querySelector(`[data-home-card-row="${rowName}"]`);
+        if (!row) return;
+        row.hidden = !Array.from(row.querySelectorAll("[data-home-card-preview-label]"))
+          .some((label) => !label.hidden);
+      });
+    };
+    const syncLabels = () => {
+      homeCardSettings.querySelectorAll("[data-home-card-label-field]").forEach((field) => {
+        const key = field.dataset.homeCardLabelField;
+        const enabled = field.querySelector("[data-home-card-label-enabled]");
+        const textInput = field.querySelector("[data-home-card-label-text]");
+        const preview = homeCardSettings.querySelector(`[data-home-card-preview-label="${key}"]`);
+        if (!enabled || !textInput || !preview) return;
+        preview.hidden = !enabled.checked;
+        preview.textContent = textInput.value;
+      });
+      syncRows();
+    };
+    const syncBackground = () => {
+      if (!backgroundURL || !backgroundImage || !previewCard) return;
+      const value = backgroundURL.value.trim();
+      const valid = safeImageURL(value);
+      backgroundImage.hidden = !value || !valid;
+      if (value && valid) backgroundImage.src = value;
+      else backgroundImage.removeAttribute("src");
+      backgroundImage.classList.toggle("transport-card-background-cover", backgroundMode?.value !== "contain");
+      backgroundImage.classList.toggle("transport-card-background-contain", backgroundMode?.value === "contain");
+      if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат фонового изображения.";
+    };
+    const syncIcon = () => {
+      if (!iconURL || !icon || !iconImage) return;
+      const value = iconURL.value.trim();
+      const valid = safeImageURL(value);
+      iconImage.hidden = !value || !valid;
+      icon.classList.toggle("has-custom-image", Boolean(value && valid));
+      if (value && valid) iconImage.src = value;
+      else iconImage.removeAttribute("src");
+      if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат изображения значка.";
+    };
+    let stylesheetTimer;
+    const syncStylesheet = () => {
+      if (!previewStylesheet) return;
+      clearTimeout(stylesheetTimer);
+      stylesheetTimer = setTimeout(() => {
+        const colors = {};
+        let valid = true;
+        homeCardSettings.querySelectorAll("[data-home-card-style-color]").forEach((input) => {
+          const value = input.value.trim().toUpperCase();
+          if (!/^#[0-9A-F]{6}$/.test(value)) valid = false;
+          colors[input.dataset.homeCardStyleColor] = value;
+        });
+        if (!valid) {
+          if (previewStatus) previewStatus.textContent = "Исправьте цвет в формате #RRGGBB, чтобы обновить предпросмотр.";
+          return;
+        }
+        const query = new URLSearchParams(colors);
+        query.set("fill", backgroundStyle?.value || "gradient");
+        previewStylesheet.href = `/admin/home-transport-card-preview.css?${query}`;
+        if (previewStatus) previewStatus.textContent = "Предпросмотр обновлён по значениям формы. Сохраните настройки, чтобы применить их на сайте.";
+      }, 120);
+    };
+    homeCardSettings.querySelectorAll("[data-home-card-label-enabled], [data-home-card-label-text]").forEach((input) => {
+      input.addEventListener("input", syncLabels);
+      input.addEventListener("change", syncLabels);
+    });
+    homeCardSettings.querySelectorAll("[data-home-card-style-color]").forEach((input) => input.addEventListener("input", syncStylesheet));
+    backgroundStyle?.addEventListener("change", syncStylesheet);
+    backgroundURL?.addEventListener("input", syncBackground);
+    backgroundMode?.addEventListener("change", syncBackground);
+    iconURL?.addEventListener("input", syncIcon);
+    homeCardSettings.querySelector("[data-home-card-background-clear]")?.addEventListener("click", () => {
+      backgroundURL.value = "";
+      syncBackground();
+      backgroundURL.focus();
+    });
+    homeCardSettings.querySelector("[data-home-card-icon-clear]")?.addEventListener("click", () => {
+      iconURL.value = "";
+      syncIcon();
+      iconURL.focus();
+    });
+    syncLabels();
+    syncBackground();
+    syncIcon();
   }
 
   document.querySelectorAll("[data-submit-state]").forEach((form) => {

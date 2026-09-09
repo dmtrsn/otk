@@ -102,6 +102,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /robots.txt", s.robots)
 	mux.HandleFunc("GET /sitemap.xml", s.sitemap)
 	mux.HandleFunc("GET /holiday-theme.css", s.holidayThemeCSS)
+	mux.HandleFunc("GET /home-transport-card.css", s.homeTransportCardCSS)
 
 	mux.HandleFunc("GET /", s.home)
 	mux.HandleFunc("GET /news", s.newsList)
@@ -162,6 +163,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/audit", s.requireAdmin(http.HandlerFunc(s.adminAudit)))
 	mux.Handle("GET /admin/holiday-themes", s.requireAdmin(http.HandlerFunc(s.adminHolidayThemes)))
 	mux.Handle("GET /admin/site-settings", s.requireAdmin(http.HandlerFunc(s.adminSiteSettings)))
+	mux.Handle("GET /admin/home-transport-card-preview.css", s.requireAdmin(http.HandlerFunc(s.homeTransportCardPreviewCSS)))
 	mux.Handle("POST /admin/users", s.requireAdmin(http.HandlerFunc(s.adminUserCreate)))
 	mux.Handle("POST /admin/users/{id}/active", s.requireAdmin(http.HandlerFunc(s.adminUserActive)))
 	mux.Handle("POST /admin/users/{id}/delete", s.requireAdmin(http.HandlerFunc(s.adminUserDelete)))
@@ -196,9 +198,10 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 	branding := service.DefaultSiteBranding()
 	contacts := service.DefaultSiteContacts()
 	footer := service.DefaultSiteFooter()
+	homeTransportCard := service.DefaultHomeTransportCard()
 	if s.settings != nil {
-		loadedBranding, loadedContacts, loadedFooter, settingsErr := s.settings.Public(r.Context())
-		branding, contacts, footer = loadedBranding, loadedContacts, loadedFooter
+		loadedBranding, loadedContacts, loadedFooter, loadedHomeTransportCard, settingsErr := s.settings.Public(r.Context())
+		branding, contacts, footer, homeTransportCard = loadedBranding, loadedContacts, loadedFooter, loadedHomeTransportCard
 		if settingsErr != nil {
 			s.logger.Error("load public site settings", "error", settingsErr, "request_id", requestID(r))
 		}
@@ -212,6 +215,10 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		User:   userPointer(r), Menu: buildMenu(navigationItems, active, r.URL.Path),
 		Form: map[string]string{}, Errors: map[string]string{},
 		Branding: branding, Contacts: contacts, Footer: footer,
+		HomeTransportCardVisual: TransportCardVisualView{Card: homeTransportCard},
+	}
+	if active == "home" || r.URL.Path == "/admin/site-settings" {
+		data.TransportCardStylesheetURL = homeTransportCardStylesheetURL(homeTransportCard)
 	}
 	data.HolidayTheme = s.publicHolidayTheme(r)
 	return data
