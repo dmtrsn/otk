@@ -1,13 +1,14 @@
-{{define "content"}}
-<section class="admin-editor">
+{{define "admin-shell-heading"}}
   <div class="container editor-heading">
     <div>
       <a class="back-link" href="/admin/catalog/{{.CatalogMode}}"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку</a>
       <h1>{{if .IsNew}}Новый материал{{else}}Редактирование{{end}}: {{if eq .CatalogMode "faqs"}}частый вопрос{{else if eq .CatalogMode "documents"}}документ{{else if eq .CatalogMode "offices"}}офис{{else if eq .CatalogMode "cards"}}вид карты{{else}}тариф{{end}}</h1>
     </div>
   </div>
+{{end}}
 
-  <form class="container editor-layout" method="post" action="/admin/catalog/{{.CatalogMode}}/save">
+{{define "admin-shell-content"}}
+  <form class="editor-layout" method="post" action="/admin/catalog/{{.CatalogMode}}/save">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     {{if eq .CatalogMode "faqs"}}<input type="hidden" name="id" value="{{.EditFAQ.ID}}">{{end}}
     {{if eq .CatalogMode "documents"}}<input type="hidden" name="id" value="{{.EditDocument.ID}}">{{end}}
@@ -105,5 +106,6 @@
       {{end}}
     </aside>
   </form>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

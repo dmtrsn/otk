@@ -26,12 +26,7 @@
 </tr>
 {{end}}
 
-{{define "content"}}
-<section class="admin-shell">
-  {{template "admin-heading" .}}
-  <div class="container admin-layout">
-    {{template "admin-nav" .}}
-    <div class="admin-content">
+{{define "admin-shell-content"}}
       <section class="admin-panel">
         <div class="panel-heading"><div><h2>Навигация</h2><p>Пункты шапки сайта управляются здесь независимо от содержимого страниц.</p></div><a class="button button-small" href="/admin/navigation/new"><svg aria-hidden="true"><use href="/static/img/icons.svg#plus"></use></svg>Добавить пункт</a></div>
         {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
@@ -49,7 +44,6 @@
         </div>
         {{else}}{{template "empty" "Добавьте первый пункт навигации."}}{{end}}
       </section>
-    </div>
-  </div>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

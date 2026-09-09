@@ -391,6 +391,130 @@ func TestAdminNavigationIncludesSiteSettingsForAdministrators(t *testing.T) {
 	}
 }
 
+func TestNormalAdminPagesRenderTheSharedShellWithTheirActiveSection(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin := domain.User{ID: "admin-1", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	data := ViewData{
+		Title: "CMS", Year: 2026, CSRF: "token", User: &admin,
+		Branding: service.DefaultSiteBranding(), Footer: service.DefaultSiteFooter(),
+		Form: map[string]string{}, Errors: map[string]string{},
+	}
+	cases := []struct {
+		name, templateName, section, activeHref string
+		catalogMode, referenceKind              string
+	}{
+		{"dashboard", "admin-dashboard", "home", "/admin", "", ""},
+		{"pages", "admin-dashboard", "pages", "/admin/pages", "", ""},
+		{"page editor", "admin-page-form", "pages", "/admin/pages", "", ""},
+		{"news", "admin-dashboard", "news", "/admin/news", "", ""},
+		{"news editor", "admin-news-form", "news", "/admin/news", "", ""},
+		{"FAQ", "admin-dashboard", "faqs", "/admin/catalog/faqs", "", ""},
+		{"FAQ editor", "admin-catalog-form", "faqs", "/admin/catalog/faqs", "faqs", ""},
+		{"documents", "admin-dashboard", "documents", "/admin/catalog/documents", "", ""},
+		{"document editor", "admin-catalog-form", "documents", "/admin/catalog/documents", "documents", ""},
+		{"cards", "admin-catalog-form", "cards", "/admin/catalog/cards", "cards", ""},
+		{"tariffs", "admin-catalog-form", "tariffs", "/admin/catalog/tariffs", "tariffs", ""},
+		{"offices", "admin-catalog-form", "offices", "/admin/catalog/offices", "offices", ""},
+		{"files", "admin-dashboard", "files", "/admin/files", "", ""},
+		{"feedback", "admin-dashboard", "feedback", "/admin/feedback", "", ""},
+		{"users", "admin-dashboard", "users", "/admin/users", "", ""},
+		{"deleted users", "admin-dashboard", "users", "/admin/users", "", ""},
+		{"user detail", "admin-user-detail", "user-detail", "/admin/users", "", ""},
+		{"audit", "admin-dashboard", "audit", "/admin/audit", "", ""},
+		{"navigation", "admin-navigation", "navigation", "/admin/navigation", "", ""},
+		{"navigation editor", "admin-navigation-form", "navigation", "/admin/navigation", "", ""},
+		{"reference cities", "admin-references", "references", "/admin/references/cities", "", "cities"},
+		{"tariff periods", "admin-references", "references", "/admin/references/cities", "", "tariff-periods"},
+		{"site settings", "admin-site-settings", "site-settings", "/admin/site-settings", "", ""},
+		{"holiday themes", "admin-holiday-themes", "holiday-themes", "/admin/holiday-themes", "", ""},
+	}
+
+	for _, testCase := range cases {
+		testCase := testCase
+		t.Run(testCase.name, func(t *testing.T) {
+			pageData := data
+			pageData.AdminSection = testCase.section
+			pageData.CatalogMode = testCase.catalogMode
+			pageData.ReferenceKind = testCase.referenceKind
+			response := httptest.NewRecorder()
+			if err := renderer.Render(response, http.StatusOK, testCase.templateName, pageData); err != nil {
+				t.Fatal(err)
+			}
+			body := response.Body.String()
+			if strings.Count(body, `<section class="admin-shell">`) != 1 || strings.Count(body, `<nav class="admin-nav"`) != 1 {
+				t.Fatalf("%s does not render one shared admin shell and navigation: %s", testCase.name, body)
+			}
+			if !strings.Contains(body, `class="active" href="`+testCase.activeHref+`"`) {
+				t.Errorf("%s does not activate %s", testCase.name, testCase.activeHref)
+			}
+		})
+	}
+}
+
+func TestAdminShellKeepsNavigationRoleAwareAndOutOfLogin(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	editor := domain.User{ID: "editor-1", Login: "editor", Role: domain.RoleEditor, Active: true}
+	data := ViewData{
+		Title: "CMS", Year: 2026, CSRF: "token", User: &editor, AdminSection: "pages",
+		Branding: service.DefaultSiteBranding(), Footer: service.DefaultSiteFooter(),
+		Form: map[string]string{}, Errors: map[string]string{}, EditPage: domain.Page{Title: "Страница"},
+	}
+	response := httptest.NewRecorder()
+	if err := renderer.Render(response, http.StatusOK, "admin-page-form", data); err != nil {
+		t.Fatal(err)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, `class="active" href="/admin/pages"`) {
+		t.Fatal("editor page form does not keep the Pages navigation item active")
+	}
+	for _, forbidden := range []string{
+		`href="/admin/navigation"`, `href="/admin/references/cities"`, `href="/admin/users"`,
+		`href="/admin/audit"`, `href="/admin/site-settings"`, `href="/admin/holiday-themes"`,
+	} {
+		if strings.Contains(body, forbidden) {
+			t.Errorf("editor navigation exposes administrator-only route %s", forbidden)
+		}
+	}
+
+	login := httptest.NewRecorder()
+	loginData := ViewData{
+		Title: "Вход", Year: 2026, AuthMode: "login", Form: map[string]string{}, Errors: map[string]string{},
+		Branding: service.DefaultSiteBranding(), Footer: service.DefaultSiteFooter(),
+	}
+	if err := renderer.Render(login, http.StatusOK, "auth", loginData); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(login.Body.String(), `<nav class="admin-nav"`) {
+		t.Fatal("login page must not render administrator navigation")
+	}
+}
+
+func TestAdminShellNavigationHasStickyDesktopAndCompactMobileRules(t *testing.T) {
+	t.Parallel()
+	css, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(css)
+	for _, expected := range []string{
+		".admin-nav {\n  position: sticky;\n  top: 125px;\n  max-height: calc(100dvh - 145px);",
+		"overflow-y: auto;\n  overscroll-behavior: contain;",
+		".admin-nav {\n    position: static;\n    max-height: none;\n    display: flex;\n    overflow-x: auto;\n    overflow-y: hidden;",
+	} {
+		if !strings.Contains(source, expected) {
+			t.Errorf("admin navigation responsive rule does not contain %q", expected)
+		}
+	}
+}
+
 func TestCatalogAdminFormsUseManagedReferencesAndRemoveCardColor(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()

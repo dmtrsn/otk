@@ -1,11 +1,4 @@
-{{define "content"}}
-<section class="admin-shell">
-  {{template "admin-heading" .}}
-
-  <div class="container admin-layout">
-    {{template "admin-nav" .}}
-
-    <div class="admin-content">
+{{define "admin-shell-content"}}
       {{$base := printf "/admin/users/%s" .AdminUser.User.ID}}
       {{$u := .AdminUser}}
       <section class="admin-panel">
@@ -243,7 +236,6 @@
         </nav>
         {{end}}
       </section>
-    </div>
-  </div>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

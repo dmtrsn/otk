@@ -1,10 +1,4 @@
-{{define "content"}}
-<section class="admin-shell">
-  {{template "admin-heading" .}}
-  <div class="container admin-layout">
-    {{template "admin-nav" .}}
-
-    <div class="admin-content">
+{{define "admin-shell-content"}}
       <nav class="filter-pills" aria-label="Справочники">
         <a class="{{if eq .ReferenceKind "cities"}}active{{end}}" href="/admin/references/cities">Города</a>
         <a class="{{if eq .ReferenceKind "tariff-periods"}}active{{end}}" href="/admin/references/tariff-periods">Периоды тарифов</a>
@@ -75,7 +69,6 @@
           </table>
         </div>
       </section>
-    </div>
-  </div>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

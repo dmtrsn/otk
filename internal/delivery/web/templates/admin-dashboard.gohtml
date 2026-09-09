@@ -1,7 +1,4 @@
-{{define "content"}}
-<section class="admin-shell">
-  {{template "admin-heading" .}}
-
+{{define "admin-shell-before"}}
   {{if eq .AdminSection "home"}}
   <div class="container admin-stats">
     <a href="/admin/pages"><span><svg aria-hidden="true"><use href="/static/img/icons.svg#document"></use></svg></span><div><strong>{{len .Admin.Pages}}</strong><small>Страниц</small></div></a>
@@ -10,11 +7,9 @@
     {{if .User.Role.IsAdmin}}<a href="/admin/users"><span><svg aria-hidden="true"><use href="/static/img/icons.svg#users"></use></svg></span><div><strong>{{len .Admin.Users}}</strong><small>Пользователей</small></div></a>{{end}}
   </div>
   {{end}}
+{{end}}
 
-  <div class="container admin-layout">
-    {{template "admin-nav" .}}
-
-    <div class="admin-content">
+{{define "admin-shell-content"}}
       {{if eq .AdminSection "home"}}
       <section class="admin-panel">
         <div class="panel-heading"><div><h2>Обзор</h2><p>Выберите раздел в меню слева, чтобы управлять материалами сайта.</p></div></div>
@@ -398,10 +393,10 @@
         {{end}}
       </section>
       {{end}}
-    </div>
-  </div>
-</section>
+{{end}}
 
+{{define "content"}}
+{{template "admin-shell" .}}
 {{if and (eq .AdminSection "users") .User.Role.IsAdmin (not .Admin.UserDeleted)}}
 <dialog class="dialog" id="add-user" data-dialog>
   <div class="dialog-header"><div><span class="eyebrow">Доступ сотрудников</span><h2>Новый пользователь</h2></div><button type="button" data-dialog-close aria-label="Закрыть">×</button></div>

@@ -1,5 +1,4 @@
-{{define "content"}}
-<section class="admin-editor">
+{{define "admin-shell-heading"}}
   <div class="container editor-heading">
     <div>
       <a class="back-link" href="/admin/news"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К списку новостей</a>
@@ -7,7 +6,10 @@
     </div>
     {{if not .IsNew}}<a class="button button-outline button-small" href="/news/{{.EditNews.Slug}}" target="_blank"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Предпросмотр</a>{{end}}
   </div>
-  <form class="container editor-layout" method="post" action="/admin/news/save">
+{{end}}
+
+{{define "admin-shell-content"}}
+  <form class="editor-layout" method="post" action="/admin/news/save">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="id" value="{{.EditNews.ID}}">
     <div class="editor-main">
@@ -67,5 +69,6 @@
       {{end}}
     </aside>
   </form>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

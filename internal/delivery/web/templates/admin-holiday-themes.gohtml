@@ -1,5 +1,4 @@
-{{define "content"}}
-<section class="admin-editor holiday-themes-editor">
+{{define "admin-shell-heading"}}
   <div class="container editor-heading">
     <div>
       <a class="back-link" href="/admin"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К панели управления</a>
@@ -7,8 +6,10 @@
     </div>
     <a class="button button-outline button-small" href="/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть сайт</a>
   </div>
+{{end}}
 
-  <div class="container holiday-theme-selector-panel">
+{{define "admin-shell-content"}}
+  <div class="holiday-theme-selector-panel">
     <form class="holiday-theme-selector" method="get" action="/admin/holiday-themes">
       <label for="holiday-theme-select">Редактируемая тема</label>
       <select id="holiday-theme-select" name="theme" data-auto-submit>
@@ -23,7 +24,7 @@
     {{end}}
   </div>
 
-  <form class="container editor-layout holiday-theme-form" method="post" action="/admin/holiday-themes" data-submit-state>
+  <form class="editor-layout holiday-theme-form" method="post" action="/admin/holiday-themes" data-submit-state>
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="theme" value="{{.EditHolidayTheme.Definition.Key}}">
 
@@ -152,5 +153,6 @@
       </section>
     </aside>
   </form>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

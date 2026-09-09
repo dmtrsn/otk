@@ -3221,6 +3221,7 @@ td small {
 }
 
 .admin-shell {
+  min-height: 700px;
   padding: 2.5rem 0 5rem;
 }
 
@@ -3317,7 +3318,11 @@ td small {
 .admin-nav {
   position: sticky;
   top: 125px;
+  max-height: calc(100dvh - 145px);
   display: grid;
+  align-self: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: .55rem;
   background: #fff;
   border: 1px solid var(--line);
@@ -3390,6 +3395,7 @@ td small {
 
 .admin-content {
   display: grid;
+  min-width: 0;
   gap: 1.2rem;
 }
 
@@ -4211,12 +4217,6 @@ td small {
 .user-analytics-stats small {
   color: var(--muted);
   font-size: .66rem;
-}
-
-.admin-editor {
-  min-height: 700px;
-  padding: 2.5rem 0 5rem;
-  background: #f2f6f8;
 }
 
 .editor-heading {
@@ -5697,8 +5697,10 @@ td small {
 
   .admin-nav {
     position: static;
+    max-height: none;
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .admin-nav a {

@@ -215,6 +215,27 @@
 </div>
 {{end}}
 
+{{/*
+  All authenticated administration pages render through this shell. Individual
+  templates provide their contextual heading and page body, while navigation,
+  its authorization filtering, and the responsive layout live in one place.
+*/}}
+{{define "admin-shell"}}
+<section class="admin-shell">
+  {{template "admin-shell-heading" .}}
+  {{template "admin-shell-before" .}}
+  <div class="container admin-layout">
+    {{template "admin-nav" .}}
+    <div class="admin-content">
+      {{template "admin-shell-content" .}}
+    </div>
+  </div>
+</section>
+{{end}}
+
+{{define "admin-shell-heading"}}{{template "admin-heading" .}}{{end}}
+{{define "admin-shell-before"}}{{end}}
+
 {{define "admin-nav"}}
 <nav class="admin-nav" aria-label="Разделы панели">
   <a class="{{if eq .AdminSection "home"}}active{{end}}" href="/admin"><svg aria-hidden="true"><use href="/static/img/icons.svg#shield"></use></svg>Обзор</a>

@@ -1,5 +1,4 @@
-{{define "content"}}
-<section class="admin-editor site-settings-editor">
+{{define "admin-shell-heading"}}
   <div class="container editor-heading">
     <div>
       <a class="back-link" href="/admin"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К панели управления</a>
@@ -7,8 +6,10 @@
     </div>
     <a class="button button-outline button-small" href="/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#external"></use></svg>Открыть сайт</a>
   </div>
+{{end}}
 
-  <form class="container editor-layout site-settings-form" method="post" action="/admin/site-settings" data-submit-state>
+{{define "admin-shell-content"}}
+  <form class="editor-layout site-settings-form" method="post" action="/admin/site-settings" data-submit-state>
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <div class="editor-main">
       {{with index .Errors "_form"}}<div class="form-alert" role="alert">{{.}}</div>{{end}}
@@ -184,5 +185,6 @@
       </section>
     </aside>
   </form>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}

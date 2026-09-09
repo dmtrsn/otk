@@ -1,9 +1,11 @@
-{{define "content"}}
-<section class="admin-editor">
+{{define "admin-shell-heading"}}
   <div class="container editor-heading">
     <div><a class="back-link" href="/admin/navigation"><svg aria-hidden="true"><use href="/static/img/icons.svg#arrow"></use></svg>К навигации</a><h1>{{if .IsNew}}Новый пункт навигации{{else}}Редактирование пункта{{end}}</h1></div>
   </div>
-  <form class="container editor-layout" method="post" action="/admin/navigation/save" data-navigation-form>
+{{end}}
+
+{{define "admin-shell-content"}}
+  <form class="editor-layout" method="post" action="/admin/navigation/save" data-navigation-form>
     <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="id" value="{{.EditNavigation.ID}}">
     <div class="editor-main">
       {{with index .Errors "_form"}}<div class="form-alert">{{.}}</div>{{end}}
@@ -51,5 +53,6 @@
       </div>
     </aside>
   </form>
-</section>
 {{end}}
+
+{{define "content"}}{{template "admin-shell" .}}{{end}}
