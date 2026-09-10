@@ -1,30 +1,80 @@
-{{/* Women's Day uses a sparse floral frame and a bounded shared drift primitive. */}}
+{{/* Women's Day is an asymmetric, airy botanical composition with restrained falling petals. */}}
 {{define "holiday-header-decoration"}}
 <div class="womens-day-header-flowers" aria-hidden="true" data-holiday-decoration>
-  <svg viewBox="0 0 280 84" role="presentation" focusable="false">
-    <path class="womens-day-stem" d="M278 9c-48 3-43 34-88 39-42 5-58 23-91 30M222 39c-17-9-26-21-28-36"/>
-    <g class="womens-day-leaves"><path d="M246 25c-17-10-27-4-28 8 13 3 22 0 28-8Z"/><path d="M205 46c12-16 25-15 29-4-10 8-20 9-29 4Z"/><path d="M168 56c-15-10-26-3-25 9 12 2 20-1 25-9Z"/></g>
-    <g class="womens-day-bloom" transform="translate(194 8)"><circle cy="-8" r="6"/><circle cx="8" cy="-1" r="6"/><circle cx="5" cy="8" r="6"/><circle cx="-5" cy="8" r="6"/><circle cx="-8" cy="-1" r="6"/><circle class="womens-day-bloom-heart" r="3.5"/></g>
+  <svg viewBox="0 0 360 116" role="presentation" focusable="false">
+    <defs>
+      <linearGradient id="womens-header-petal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fffafc"/><stop offset="1" stop-color="#d9a5bd"/>
+      </linearGradient>
+    </defs>
+    <path class="womens-day-stem womens-day-stem-back" d="M365 16c-57-2-70 26-102 50-30 22-73 18-116 45M323 31c-14 23-13 43-5 66M274 59c-10-22-28-34-49-39"/>
+    <g class="womens-day-leaves">
+      <path d="M329 37c-4-21 8-31 24-27 0 16-8 25-24 27Z"/>
+      <path d="M310 58c-25-7-38 3-36 19 19 3 31-3 36-19Z"/>
+      <path d="M267 68c8-24 24-31 38-20-7 17-20 24-38 20Z"/>
+      <path d="M224 85c-20-13-36-7-39 8 16 8 29 5 39-8Z"/>
+      <path d="M188 96c7-17 19-23 31-15-5 13-15 18-31 15Z"/>
+    </g>
+    <g class="womens-day-flower womens-day-flower-primary" transform="translate(300 32) rotate(8)">
+      <ellipse cy="-15" rx="8" ry="17"/><ellipse cy="-15" rx="8" ry="17" transform="rotate(68)"/>
+      <ellipse cy="-15" rx="8" ry="17" transform="rotate(139)"/><ellipse cy="-15" rx="8" ry="17" transform="rotate(214)"/>
+      <ellipse cy="-15" rx="8" ry="17" transform="rotate(288)"/><circle class="womens-day-flower-center" r="7"/>
+      <circle class="womens-day-flower-pollen" cx="-2" cy="-1" r="1.3"/><circle class="womens-day-flower-pollen" cx="3" cy="2" r="1.1"/>
+    </g>
+    <g class="womens-day-flower womens-day-flower-lilac" transform="translate(226 30) rotate(-17) scale(.7)">
+      <ellipse cy="-15" rx="8" ry="17"/><ellipse cy="-15" rx="8" ry="17" transform="rotate(74)"/>
+      <ellipse cy="-15" rx="8" ry="17" transform="rotate(145)"/><ellipse cy="-15" rx="8" ry="17" transform="rotate(218)"/>
+      <ellipse cy="-15" rx="8" ry="17" transform="rotate(292)"/><circle class="womens-day-flower-center" r="7"/>
+    </g>
+    <g class="womens-day-buds"><ellipse cx="322" cy="96" rx="6" ry="10" transform="rotate(-22 322 96)"/><ellipse cx="151" cy="108" rx="5" ry="8" transform="rotate(56 151 108)"/></g>
   </svg>
 </div>
 {{end}}
 
 {{define "holiday-footer-decoration"}}
 <div class="womens-day-footer-flowers" aria-hidden="true" data-holiday-decoration>
-  <svg viewBox="0 0 1240 62" role="presentation" focusable="false">
-    <path class="womens-day-footer-stem" d="M12 42c191-30 381-7 608-20 227 13 417-10 608 20"/>
-    <g class="womens-day-footer-blooms"><circle cx="238" cy="25" r="5"/><circle cx="620" cy="22" r="6"/><circle cx="1002" cy="25" r="5"/></g>
+  <svg viewBox="0 0 470 132" role="presentation" focusable="false">
+    <path class="womens-day-footer-stem" d="M-10 117C73 93 80 39 159 24c70-13 122 16 205-11M65 91c17-39 47-59 90-64M132 40c-7 24-3 45 15 64M239 25c-8 18-5 37 7 56"/>
+    <g class="womens-day-footer-leaves">
+      <path d="M43 100C16 84 13 65 27 55c20 11 25 26 16 45Z"/><path d="M82 75c0-27 15-40 32-33-2 20-13 31-32 33Z"/>
+      <path d="M137 34c-25-9-39 0-39 16 19 5 32 0 39-16Z"/><path d="M168 27c13-21 30-24 43-11-11 15-25 19-43 11Z"/>
+      <path d="M252 28c-20-12-35-6-38 8 15 7 28 4 38-8Z"/><path d="M316 21c12-15 26-16 36-6-11 11-22 13-36 6Z"/>
+    </g>
+    <g class="womens-day-footer-flower" transform="translate(159 24) rotate(-8)">
+      <ellipse cy="-11" rx="6" ry="13"/><ellipse cy="-11" rx="6" ry="13" transform="rotate(72)"/><ellipse cy="-11" rx="6" ry="13" transform="rotate(145)"/><ellipse cy="-11" rx="6" ry="13" transform="rotate(218)"/><ellipse cy="-11" rx="6" ry="13" transform="rotate(290)"/><circle r="5"/>
+    </g>
+    <g class="womens-day-footer-buds"><ellipse cx="66" cy="90" rx="5" ry="9" transform="rotate(-38 66 90)"/><ellipse cx="246" cy="80" rx="5" ry="9" transform="rotate(15 246 80)"/><ellipse cx="365" cy="13" rx="4" ry="7" transform="rotate(67 365 13)"/></g>
   </svg>
 </div>
 {{end}}
 
 {{define "holiday-home-decoration"}}
 <div class="womens-day-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} holiday-decoration-medium{{end}}" aria-hidden="true" data-holiday-decoration>
-  {{if .HolidayTheme.Effects.Enabled}}<div class="holiday-drift-field womens-day-petal-field">{{range seq 1 8}}<i class="holiday-drifter womens-day-petal"></i>{{end}}</div>{{end}}
-  <svg class="womens-day-card-posy" viewBox="0 0 148 118" role="presentation" focusable="false">
-    <path class="womens-day-posy-stem" d="M13 110c40-27 51-54 58-96M20 110c34-14 63-34 87-69M28 111c39-4 74-1 108-20"/>
-    <g class="womens-day-posy-leaves"><path d="M42 80C17 80 8 66 17 53c18 3 27 13 25 27Z"/><path d="M65 61c5-22 20-29 34-19-6 16-17 22-34 19Z"/><path d="M101 79c11-19 26-21 37-10-10 13-22 17-37 10Z"/></g>
-    <g class="womens-day-posy-blooms"><circle cx="73" cy="14" r="12"/><circle cx="109" cy="41" r="10"/><circle cx="136" cy="90" r="8"/></g>
+  {{if .HolidayTheme.Effects.Enabled}}<div class="holiday-fall-field womens-day-petal-field">{{range seq 1 8}}<i class="holiday-falling-piece womens-day-petal"></i>{{end}}</div>{{end}}
+  <svg class="womens-day-hero-botanical" viewBox="0 0 560 390" role="presentation" focusable="false">
+    <defs>
+      <linearGradient id="womens-hero-petal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffafc"/><stop offset="1" stop-color="#d49ab5"/></linearGradient>
+      <radialGradient id="womens-hero-halo"><stop offset="0" stop-color="#f2dce8" stop-opacity=".72"/><stop offset="1" stop-color="#f2dce8" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse class="womens-day-botanical-halo" cx="91" cy="311" rx="112" ry="91"/>
+    <path class="womens-day-posy-stem womens-day-posy-stem-back" d="M-8 386c45-30 54-68 40-108M4 390c79-9 139-29 201-65M13 392c83-21 153-29 226-79M103 344c-22-22-19-45 7-66"/>
+    <g class="womens-day-posy-leaves">
+      <path d="M40 337C2 328-15 305-2 284c28 4 43 21 42 53Z"/><path d="M61 298c-9-39 9-61 34-57 4 30-7 49-34 57Z"/>
+      <path d="M99 264c16-35 40-43 60-24-16 24-35 33-60 24Z"/><path d="M121 304c-35-14-56-1-56 22 27 8 46 1 56-22Z"/>
+      <path d="M157 260c9-31 29-42 49-28-9 24-25 34-49 28Z"/><path d="M185 332c-29-20-52-14-59 7 22 14 42 12 59-7Z"/>
+    </g>
+    <g class="womens-day-hero-flower womens-day-hero-flower-primary" transform="translate(32 278) rotate(-12)">
+      <ellipse cy="-22" rx="12" ry="25"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(69)"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(140)"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(214)"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(287)"/><circle class="womens-day-flower-center" r="10"/>
+      <circle class="womens-day-flower-pollen" cx="-3" cy="-2" r="1.7"/><circle class="womens-day-flower-pollen" cx="3" cy="3" r="1.4"/>
+    </g>
+    <g class="womens-day-hero-flower womens-day-hero-flower-lilac" transform="translate(205 325) rotate(15) scale(.72)">
+      <ellipse cy="-22" rx="12" ry="25"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(75)"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(147)"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(219)"/><ellipse cy="-22" rx="12" ry="25" transform="rotate(294)"/><circle class="womens-day-flower-center" r="10"/>
+    </g>
+    <g class="womens-day-hero-buds"><ellipse cx="110" cy="278" rx="7" ry="13" transform="rotate(12 110 278)"/><ellipse cx="237" cy="313" rx="7" ry="12" transform="rotate(61 237 313)"/></g>
+    <g class="womens-day-hero-accent">
+      <path d="M477 39c19 15 29 38 29 67m0-34c-18-7-29-2-31 10 13 6 23 3 31-10Zm0 17c17-10 30-6 34 5-12 8-23 7-34-5Z"/>
+      <circle cx="477" cy="39" r="3"/><circle cx="506" cy="108" r="2.5"/>
+    </g>
   </svg>
 </div>
 {{end}}

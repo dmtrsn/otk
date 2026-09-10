@@ -21,8 +21,8 @@ func TestHolidayThemesSettingsUsesRegistryDefaults(t *testing.T) {
 	if settings.State.Enabled {
 		t.Fatal("Settings() returned enabled state without a persisted state row")
 	}
-	if len(settings.Themes) != 8 {
-		t.Fatalf("Settings() themes = %d, want 8", len(settings.Themes))
+	if len(settings.Themes) != 7 {
+		t.Fatalf("Settings() themes = %d, want 7", len(settings.Themes))
 	}
 	expectedKeys := []domain.HolidayThemeKey{
 		domain.HolidayThemeNewYear,
@@ -32,7 +32,6 @@ func TestHolidayThemesSettingsUsesRegistryDefaults(t *testing.T) {
 		domain.HolidayThemeVictoryDay,
 		domain.HolidayThemeRussiaDay,
 		domain.HolidayThemeKnowledgeDay,
-		domain.HolidayThemeNationalUnityDay,
 	}
 	for index, key := range expectedKeys {
 		if settings.Themes[index].Definition.Key != key {
@@ -42,8 +41,17 @@ func TestHolidayThemesSettingsUsesRegistryDefaults(t *testing.T) {
 	if settings.Themes[0].Theme.NewYear == nil || settings.Themes[0].Theme.NewYear.SnowDensity != 12 {
 		t.Fatalf("new year defaults = %#v, want snow density 12", settings.Themes[0].Theme.NewYear)
 	}
+	if settings.Themes[0].Theme.Palette.Primary != "#174F73" || settings.Themes[0].Theme.Palette.Accent != "#C99C46" {
+		t.Fatalf("new year palette = %#v, want refined winter defaults", settings.Themes[0].Theme.Palette)
+	}
 	if settings.Themes[1].Theme.Spring == nil || settings.Themes[1].Theme.Spring.PetalCount != 6 {
 		t.Fatalf("spring defaults = %#v, want petal count 6", settings.Themes[1].Theme.Spring)
+	}
+	if settings.Themes[3].Theme.Palette.Primary != "#466653" || settings.Themes[3].Theme.Palette.Accent != "#9C4F70" {
+		t.Fatalf("women's day palette = %#v, want refined spring defaults", settings.Themes[3].Theme.Palette)
+	}
+	if settings.Themes[4].Theme.Palette.Primary != "#7B292D" || settings.Themes[4].Theme.Palette.Accent != "#A77A35" {
+		t.Fatalf("victory day palette = %#v, want refined commemorative defaults", settings.Themes[4].Theme.Palette)
 	}
 
 	active, err := holidayThemes.Active(context.Background())
@@ -65,7 +73,6 @@ func TestAdditionalHolidayThemesUseDefaultAndCustomGreetings(t *testing.T) {
 		{domain.HolidayThemeVictoryDay, "С Днём Победы!"},
 		{domain.HolidayThemeRussiaDay, "С Днём России!"},
 		{domain.HolidayThemeKnowledgeDay, "С Днём знаний!"},
-		{domain.HolidayThemeNationalUnityDay, "С Днём народного единства!"},
 	}
 
 	for _, test := range tests {
@@ -100,8 +107,16 @@ func TestAdditionalHolidayThemesUseDefaultAndCustomGreetings(t *testing.T) {
 	}
 }
 
-func TestExistingHolidayThemesStillResolve(t *testing.T) {
-	for _, key := range []domain.HolidayThemeKey{domain.HolidayThemeNewYear, domain.HolidayThemeSpring} {
+func TestSupportedHolidayThemesStillResolve(t *testing.T) {
+	for _, key := range []domain.HolidayThemeKey{
+		domain.HolidayThemeNewYear,
+		domain.HolidayThemeSpring,
+		domain.HolidayThemeDefendersDay,
+		domain.HolidayThemeWomensDay,
+		domain.HolidayThemeVictoryDay,
+		domain.HolidayThemeRussiaDay,
+		domain.HolidayThemeKnowledgeDay,
+	} {
 		t.Run(string(key), func(t *testing.T) {
 			repository := &holidayThemeRepositoryFake{state: domain.HolidayThemeState{
 				Enabled: true, ActiveThemeKey: key,
@@ -128,7 +143,7 @@ func TestHolidayThemesRejectsNonAdminAndUnknownTheme(t *testing.T) {
 		t.Fatalf("Save() error = %v, want ErrForbidden", err)
 	}
 
-	update.ThemeKey = "unknown"
+	update.ThemeKey = domain.HolidayThemeKey("national-unity-day")
 	_, err := holidayThemes.Save(context.Background(), holidayThemeAdmin(), update, "")
 	assertHolidayThemeValidationField(t, err, "theme")
 }
@@ -325,13 +340,25 @@ func TestHolidayThemesActiveUsesDefaultsAndFailsClosed(t *testing.T) {
 		t.Fatalf("Active() UpdatedAt = %v, want state timestamp %v", theme.UpdatedAt, updatedAt)
 	}
 
-	repository.state.ActiveThemeKey = "retired-theme"
+	repository.state.ActiveThemeKey = domain.HolidayThemeKey("national-unity-day")
 	theme, err = holidayThemes.Active(context.Background())
 	if err != nil {
 		t.Fatalf("Active() with unknown key error = %v", err)
 	}
 	if theme.Key != "" {
 		t.Fatalf("Active() with unknown key = %#v, want disabled", theme)
+	}
+	settings, err := holidayThemes.Settings(context.Background(), holidayThemeAdmin())
+	if err != nil {
+		t.Fatalf("Settings() with retired key error = %v", err)
+	}
+	if settings.State.Enabled || settings.State.ActiveThemeKey != "" {
+		t.Fatalf("Settings() stale state = %#v, want neutral disabled state", settings.State)
+	}
+	for _, configured := range settings.Themes {
+		if configured.Definition.Key == domain.HolidayThemeKey("national-unity-day") {
+			t.Fatal("Settings() exposed the retired theme as selectable")
+		}
 	}
 
 	repository.state.ActiveThemeKey = domain.HolidayThemeNewYear
@@ -345,7 +372,7 @@ func TestHolidayThemesActiveUsesDefaultsAndFailsClosed(t *testing.T) {
 	_, err = holidayThemes.Active(context.Background())
 	assertHolidayThemeValidationField(t, err, "effect_config.snow_density")
 
-	settings, err := holidayThemes.Settings(context.Background(), holidayThemeAdmin())
+	settings, err = holidayThemes.Settings(context.Background(), holidayThemeAdmin())
 	if err != nil {
 		t.Fatalf("Settings() with invalid saved config error = %v", err)
 	}

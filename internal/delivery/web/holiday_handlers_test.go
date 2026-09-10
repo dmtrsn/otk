@@ -235,7 +235,6 @@ func TestHolidayThemeAdminSelectsEveryAdditionalTheme(t *testing.T) {
 		{domain.HolidayThemeVictoryDay, "День Победы", "С Днём Победы!"},
 		{domain.HolidayThemeRussiaDay, "День России", "С Днём России!"},
 		{domain.HolidayThemeKnowledgeDay, "День знаний", "С Днём знаний!"},
-		{domain.HolidayThemeNationalUnityDay, "День народного единства", "С Днём народного единства!"},
 	}
 
 	for _, test := range tests {
@@ -258,6 +257,31 @@ func TestHolidayThemeAdminSelectsEveryAdditionalTheme(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestHolidayThemeAdminRetiredSelectionFallsBackWithoutStaleOption(t *testing.T) {
+	server, repository := newHolidayThemeWebServer(t)
+	repository.state = domain.HolidayThemeState{
+		Enabled: true, ActiveThemeKey: domain.HolidayThemeKey("national-unity-day"),
+	}
+	repository.stateExists = true
+	handler := server.Handler()
+	admin := domain.User{ID: "00000000-0000-0000-0000-000000000001", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	request := httptest.NewRequest(http.MethodGet, "/admin/holiday-themes?theme=national-unity-day", nil)
+	request = request.WithContext(context.WithValue(request.Context(), userContextKey, &admin))
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", response.Code, http.StatusOK)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "Оформление выключено") {
+		t.Fatalf("retired selection did not present the neutral fallback: %s", body)
+	}
+	if strings.Contains(body, `value="national-unity-day"`) || strings.Contains(body, "День народного единства") {
+		t.Fatalf("retired theme remains selectable: %s", body)
 	}
 }
 

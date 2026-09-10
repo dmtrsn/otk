@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/sotk/site/internal/core/domain"
+	"github.com/sotk/site/internal/core/service"
 	"github.com/sotk/site/internal/delivery/web"
 )
 
@@ -57,9 +58,24 @@ func reviewData(theme string) web.ViewData {
 	data := web.ViewData{
 		Title: "ОТК", Description: "Проверка праздничной темы",
 		Canonical: "http://127.0.0.1:18086/" + theme, Year: 2026,
+		Branding: service.DefaultSiteBranding(),
+		Contacts: service.DefaultSiteContacts(),
+		Footer:   service.DefaultSiteFooter(),
 		Home: domain.HomeContent{Page: domain.Page{
 			Lead: "Транспортная карта для удобных поездок по Самарской области",
 		}},
+		HomeTransportCardVisual: web.TransportCardVisualView{Card: service.DefaultHomeTransportCard()},
+		Menu: []web.MenuItem{
+			{Item: domain.NavigationItem{ID: "cards", Label: "Карты", TargetType: domain.NavigationTargetCustomURL}, URL: "/cards"},
+			{Item: domain.NavigationItem{ID: "tariffs", Label: "Тарифы", TargetType: domain.NavigationTargetCustomURL}, URL: "/tariffs"},
+			{
+				Item: domain.NavigationItem{ID: "passengers", Label: "Пассажирам", TargetType: domain.NavigationTargetNone},
+				Children: []web.MenuItem{{
+					Item: domain.NavigationItem{ID: "documents", Label: "Документы", TargetType: domain.NavigationTargetCustomURL}, URL: "/documents",
+				}},
+			},
+			{Item: domain.NavigationItem{ID: "help", Label: "Помощь", TargetType: domain.NavigationTargetCustomURL}, URL: "/faq"},
+		},
 		Form: map[string]string{}, Errors: map[string]string{},
 	}
 	switch theme {
@@ -117,16 +133,16 @@ var additionalReviewThemes = map[string]additionalReviewTheme{
 		key: domain.HolidayThemeWomensDay, bodyClass: "holiday-theme-womens-day",
 		greeting: "С Международным женским днём!",
 		palette: domain.HolidayThemePalette{
-			Primary: "#7A3558", PrimaryDark: "#4E263F", Accent: "#B94F79", AccentSoft: "#F8DDE8",
-			HeroBackground: "#FFF6FA", FooterBackground: "#4E263F", Surface: "#FFFFFF", Text: "#2E2230",
+			Primary: "#466653", PrimaryDark: "#263E31", Accent: "#9C4F70", AccentSoft: "#F2E3ED",
+			HeroBackground: "#FBF8F1", FooterBackground: "#263E31", Surface: "#FFFFFF", Text: "#26302A",
 		},
 	},
 	"victory-day": {
 		key: domain.HolidayThemeVictoryDay, bodyClass: "holiday-theme-victory-day",
 		greeting: "С Днём Победы!",
 		palette: domain.HolidayThemePalette{
-			Primary: "#8A292B", PrimaryDark: "#4E1D1D", Accent: "#9A6A24", AccentSoft: "#F2E2C4",
-			HeroBackground: "#F8F1E6", FooterBackground: "#4E1D1D", Surface: "#FFFFFF", Text: "#2D2421",
+			Primary: "#7B292D", PrimaryDark: "#3B1D1F", Accent: "#A77A35", AccentSoft: "#EFE3CF",
+			HeroBackground: "#F7F2E8", FooterBackground: "#3B2523", Surface: "#FFFFFF", Text: "#292523",
 		},
 	},
 	"russia-day": {
@@ -145,21 +161,13 @@ var additionalReviewThemes = map[string]additionalReviewTheme{
 			HeroBackground: "#FFF8E8", FooterBackground: "#45290E", Surface: "#FFFFFF", Text: "#302516",
 		},
 	},
-	"national-unity-day": {
-		key: domain.HolidayThemeNationalUnityDay, bodyClass: "holiday-theme-national-unity-day",
-		greeting: "С Днём народного единства!",
-		palette: domain.HolidayThemePalette{
-			Primary: "#30476D", PrimaryDark: "#17263F", Accent: "#A8493F", AccentSoft: "#E9D9CB",
-			HeroBackground: "#F2EEE8", FooterBackground: "#17263F", Surface: "#FFFFFF", Text: "#25242A",
-		},
-	},
 }
 
 func newYearPalette() domain.HolidayThemePalette {
 	return domain.HolidayThemePalette{
-		Primary: "#0B3B60", PrimaryDark: "#06243C", Accent: "#C79A2B",
-		AccentSoft: "#F4E4B5", HeroBackground: "#EAF3F8",
-		FooterBackground: "#06243C", Surface: "#FFFFFF", Text: "#132235",
+		Primary: "#174F73", PrimaryDark: "#071F35", Accent: "#C99C46",
+		AccentSoft: "#EDE4C7", HeroBackground: "#E8F0F4",
+		FooterBackground: "#071F35", Surface: "#FFFFFF", Text: "#152536",
 	}
 }
 
@@ -185,7 +193,11 @@ func paletteCSS(p domain.HolidayThemePalette) string {
 }
 
 const metricsScript = `<pre id="review-metrics" hidden>pending</pre><script>
-requestAnimationFrame(() => {
+const reviewMenu = new URLSearchParams(location.search).get('menu');
+setTimeout(() => {
+  if (reviewMenu === 'mobile') document.querySelector('[data-menu-toggle]')?.click();
+  if (reviewMenu === 'submenu') document.querySelector('.submenu-toggle')?.click();
+  requestAnimationFrame(() => {
   const visibleControls = [...document.querySelectorAll('a,button,input,select,textarea')].filter((node) => {
     const rect = node.getBoundingClientRect();
     const style = getComputedStyle(node);
@@ -206,7 +218,8 @@ requestAnimationFrame(() => {
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     visibleControls: visibleControls.length, blockedControls: blocked.length
   });
-});
+  });
+}, 50);
 </script>`
 
 var _ = time.Now

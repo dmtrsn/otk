@@ -508,14 +508,13 @@ type AdminOverview struct {
 type HolidayThemeKey string
 
 const (
-	HolidayThemeNewYear          HolidayThemeKey = "new-year"
-	HolidayThemeSpring           HolidayThemeKey = "spring"
-	HolidayThemeDefendersDay     HolidayThemeKey = "defenders-day"
-	HolidayThemeWomensDay        HolidayThemeKey = "womens-day"
-	HolidayThemeVictoryDay       HolidayThemeKey = "victory-day"
-	HolidayThemeRussiaDay        HolidayThemeKey = "russia-day"
-	HolidayThemeKnowledgeDay     HolidayThemeKey = "knowledge-day"
-	HolidayThemeNationalUnityDay HolidayThemeKey = "national-unity-day"
+	HolidayThemeNewYear      HolidayThemeKey = "new-year"
+	HolidayThemeSpring       HolidayThemeKey = "spring"
+	HolidayThemeDefendersDay HolidayThemeKey = "defenders-day"
+	HolidayThemeWomensDay    HolidayThemeKey = "womens-day"
+	HolidayThemeVictoryDay   HolidayThemeKey = "victory-day"
+	HolidayThemeRussiaDay    HolidayThemeKey = "russia-day"
+	HolidayThemeKnowledgeDay HolidayThemeKey = "knowledge-day"
 )
 
 type HolidayThemeState struct {

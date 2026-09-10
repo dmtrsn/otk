@@ -64,10 +64,6 @@ var holidayThemeFrontendPlugins = map[domain.HolidayThemeKey]holidayThemeFronten
 		bodyClass:     "holiday-theme-knowledge-day",
 		templateFiles: []string{"templates/holiday/knowledge-day.gohtml"},
 	},
-	domain.HolidayThemeNationalUnityDay: {
-		bodyClass:     "holiday-theme-national-unity-day",
-		templateFiles: []string{"templates/holiday/national-unity-day.gohtml"},
-	},
 }
 
 func newHolidayThemeView(theme domain.ActiveHolidayTheme) HolidayThemeView {

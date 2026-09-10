@@ -1,10 +1,64 @@
 # Holiday Themes implementation status
 
+## Focused visual refinement phase (completed)
+
+- Retired `День народного единства` completely from the supported-theme
+  registry, administrator selector, default greeting/palette, frontend plugin,
+  preview harness, theme template, scoped/responsive/accessibility CSS, tests,
+  and administrator documentation. It had no dedicated database seed row or
+  external asset to remove.
+- Existing database rows are intentionally not deleted. If
+  `holiday_theme_state.active_theme_key` still contains the retired
+  `national-unity-day` value, public resolution fails closed to the normal
+  unthemed site. The admin settings view also normalizes that stale selection
+  to a neutral disabled state and offers only currently supported themes.
+- Reworked `Международный женский день` into an asymmetric spring composition:
+  layered vector flowers with varied petals, leaves, stems, buds and centers;
+  a substantial top-right botanical cluster; a quieter bottom-left footer
+  cluster; and a card-adjacent arrangement that remains behind the homepage
+  transport-card content. The refined default palette balances warm white,
+  botanical green, muted rose, lilac, and restrained warm centers.
+- Reworked `День Победы` into a restrained commemorative system using a
+  burgundy/cream/gold hierarchy, fine memorial rules and rays, a compact
+  orange/dark ribbon accent, seal-like star motifs, and sparse stylized
+  carnations. Optional movement is limited to a very slow opacity-only glow;
+  the default remains static.
+- Reworked `Новый год` around a warm winter-evening hierarchy: a shaped-bulb
+  evergreen garland with non-synchronized slow glow, detailed static
+  snowflakes, evergreen branches, berries, pinecone and warm light accents,
+  refined hat geometry, and varied foreground/middle/background snowfall.
+  The previous direct `.transport-card` theme override was removed so the
+  administrator-controlled background and label styling remain authoritative.
+- Added one reusable `holiday-fall-field` / `holiday-falling-piece` CSS
+  primitive. Women's Day petals and New Year snow use the same transform/opacity
+  animation with theme-scoped size, speed, opacity, drift, rotation, delay, and
+  depth variables. No JavaScript timers, canvas, or accumulating DOM were added;
+  the existing JavaScript remains limited to normal navigation/admin behavior.
+- Desktop keeps the full edge/hero/footer compositions. Laptop and tablet rules
+  reduce header and footer scale; mobile hides secondary floral/snow details,
+  lowers particle counts, and simplifies rather than uniformly shrinking each
+  scene. Decorative roots remain `aria-hidden`, pointer-inert, and below
+  controls. Reduced motion removes the falling fields and keeps the static
+  botanical, memorial, evergreen, snowflake, garland, and hat compositions.
+- Migration `020_refine_holiday_theme_defaults.sql` upgrades only palettes that
+  still exactly match the legacy New Year, Women's Day, or Victory Day defaults.
+  Any customized administrator palette and all greetings are preserved.
+- Regression coverage verifies the seven supported keys, the missing retired
+  selector option, stale-setting fallback, default/custom greetings, normal
+  no-theme fallback, reduced-motion/forced-colors guards, navigation structure,
+  and administrator-owned homepage card background, labels, and adjacent icon.
+- Final verification passed `make check`, `make build`, `git diff --check`, and
+  the JavaScript syntax check. Headless-Chrome review covered all three refined
+  themes at 1440, 1180, 980, 760, and 520 CSS pixels, with desktop/mobile
+  screenshots, reduced motion, the mobile menu, and a desktop submenu. It found
+  no horizontal overflow, blocked controls, card-readability regression, or
+  running reduced-motion animation.
+
 ## Additional holiday themes phase (completed)
 
 - The pre-existing themes remain `Новый год` (`new-year`) and `Весна`
-  (`spring`). Neither matched one of the six requested named holidays, so both
-  were preserved and six new registry entries were added without changing the
+  (`spring`). Both were preserved, and the currently supported named-holiday
+  registry entries were added without changing the
   persistence schema.
 - Added `День защитника Отечества` (`defenders-day`) with a dark-blue neutral
   palette, disciplined line geometry, restrained stars, and no combat imagery.
@@ -18,17 +72,14 @@
   white/blue/red wave strokes rather than a page-sized flag.
 - Added `День знаний` (`knowledge-day`) with a warm early-autumn palette,
   notebook lines, a pencil, an open-book accent, and bounded falling leaves.
-- Added `День народного единства` (`national-unity-day`) with a deeper civic
-  blue/autumn palette and interlocking geometric links, deliberately distinct
-  from the light wave-led Russia Day theme.
-- Every new theme uses the existing editable greeting and palette controls.
+- Every supported theme uses the existing editable greeting and palette controls.
   Code defaults provide the requested Russian greeting title when no saved row
   exists; the first administrator save uses the existing atomic upsert.
-- The new themes use only the existing shared `effects_enabled` and `intensity`
-  contract. Women's Day petals and Knowledge Day leaves reuse one CSS drift
+- The named themes use only the existing shared `effects_enabled` and
+  `intensity` contract. Knowledge Day retains the original bounded drift
   primitive; the civic themes reuse one slow opacity-only accent primitive.
   There is no holiday JavaScript, canvas loop, or second effect engine.
-- All new decoration remains in the existing header/footer/home render hooks,
+- All supported decoration remains in the existing header/footer/home render hooks,
   is `aria-hidden`, pointer-inert, bounded, and outside the transport-card and
   adjacent-icon templates. New scoped theme CSS never targets `.transport-card`,
   `.bus-chip`, or `.bus-chip-image`; administrator-configured card imagery,
@@ -36,10 +87,8 @@
 - Header/menu structure and branding markup are unchanged. Decorations stay
   below interactive header/menu content, simplify at existing breakpoints, and
   disappear in forced-colors mode.
-- Responsive headless-Chrome checks at 1440, 1180, 980, 760, 520, and exact 320
-  CSS pixels found no horizontal overflow and no blocked visible controls for
-  any new theme. Exact 320px reduced-motion checks found zero running
-  animations for all six themes.
+- The completed expansion was responsively reviewed at 1440, 1180, 980, 760,
+  520, and exact 320 CSS pixels, including reduced-motion behavior.
 - Focused service, handler, and renderer tests cover all new keys,
   default/custom greetings, administrator selection, public body identity,
   existing-theme resolution, invalid-key fallback, disable/retention behavior,
@@ -114,7 +163,7 @@
 - Headless Chrome matrix for disabled/New Year/Spring at 1440, 1180, 980, 760,
   520, and exact 320 CSS pixels — no horizontal overflow; mobile controls were
   not blocked by decorations.
-- Headless Chrome matrix for all six additional themes at 1440, 1180, 980, 760,
+- Headless Chrome matrix for the then-supported additional themes at 1440, 1180, 980, 760,
   520, and exact 320 CSS pixels — no horizontal overflow and no blocked visible
   controls; exact 320px reduced-motion checks reported zero running animations.
 - Chrome reduced-motion, forced-colors, mobile-menu, long-greeting, and no-JS
@@ -129,7 +178,7 @@
   available; repository packages compile, and service/handler fakes cover the
   repository boundary and error paths.
 - The development-only manual preview harness `cmd/holidayreview/main.go`
-  supports all eight themes. It remains separate from the production server.
+  supports all seven current themes. It remains separate from the production server.
 - The pre-existing responsive navigation is hidden by CSS below 980px and
   opened by `app.js`; therefore literal site-wide mobile operation without
   JavaScript remains a baseline limitation. Holiday identity, palette,

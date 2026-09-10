@@ -4577,11 +4577,11 @@ td small {
 
 /* Christmas / New Year visual composition */
 .holiday-theme-new-year .site-header {
-  box-shadow: 0 8px 28px rgba(6, 36, 60, .08);
+  box-shadow: 0 9px 34px rgba(7, 31, 53, .12);
 }
 
 .holiday-theme-new-year .header-top {
-  background: linear-gradient(90deg, var(--blue-900), var(--blue-800), var(--blue-900));
+  background: linear-gradient(100deg, #071f35, var(--blue-900) 52%, #102f46);
 }
 
 .holiday-theme-new-year .header-top,
@@ -4595,14 +4595,15 @@ td small {
   position: absolute;
   z-index: 1;
   right: 0;
-  bottom: -16px;
+  bottom: -28px;
   left: 0;
-  height: 44px;
+  height: 62px;
   overflow: hidden;
 }
 
 .new-year-header-garland svg,
 .new-year-footer-winterline svg {
+  display: block;
   width: min(calc(100% - 32px), 1240px);
   height: 100%;
   margin-inline: auto;
@@ -4610,63 +4611,90 @@ td small {
 }
 
 .new-year-garland-cord,
+.new-year-garland-cord-shadow,
 .new-year-garland-stem {
   fill: none;
-  stroke: #214c3e;
+  stroke: #193d34;
   stroke-linecap: round;
-  stroke-width: 3;
+  stroke-width: 2.5;
+}
+
+.new-year-garland-cord-shadow {
+  stroke: rgba(3, 20, 16, .22);
+  stroke-width: 5;
 }
 
 .new-year-garland-needles {
   fill: none;
-  stroke: #2f6853;
+  stroke: #376f59;
   stroke-linecap: round;
-  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
 }
 
-.new-year-garland-lights path {
+.new-year-garland-needles-light {
+  stroke: #64937b;
+  stroke-width: 1.3;
+  opacity: .76;
+}
+
+.new-year-light-leads {
   fill: none;
-  stroke: #4c5d50;
-  stroke-width: 1.5;
+  stroke: #394c43;
+  stroke-width: 1.4;
 }
 
 .new-year-light {
-  fill: var(--theme-accent);
-  stroke: rgba(255, 255, 255, .82);
-  stroke-width: 1.3;
-  filter: drop-shadow(0 0 4px var(--theme-accent));
-  opacity: .78;
+  opacity: .86;
 }
 
-.new-year-garland-berry,
-.new-year-footer-berries {
-  fill: #b6403f;
-  stroke: #f2bbb0;
+.new-year-light-aura {
+  fill: #f5c86a;
+  filter: url("#new-year-light-glow");
+  opacity: .42;
+}
+
+.new-year-light-cap {
+  fill: #40564b;
+}
+
+.new-year-light-bulb {
+  fill: #ffd98a;
+  stroke: #fff3ce;
   stroke-width: .8;
 }
 
+.new-year-light-two .new-year-light-aura,
+.new-year-light-three .new-year-light-aura {
+  fill: #fff5dc;
+}
+
+.new-year-light-two .new-year-light-bulb,
+.new-year-light-three .new-year-light-bulb {
+  fill: #fff6dd;
+}
+
+.new-year-garland-berries,
+.new-year-footer-berries,
+.new-year-hero-berries {
+  fill: #ad3c42;
+  stroke: #e5a4a3;
+  stroke-width: .7;
+}
+
 .new-year-lights-twinkle .new-year-light {
-  animation: new-year-light-twinkle 5.4s ease-in-out infinite;
+  animation: new-year-light-twinkle 8.4s ease-in-out infinite;
 }
 
-.new-year-lights-twinkle .new-year-light-two {
-  animation-delay: -1.4s;
-}
-
-.new-year-lights-twinkle .new-year-light-three {
-  animation-delay: -2.8s;
-}
-
-.new-year-lights-twinkle .new-year-light-four {
-  animation-delay: -4.1s;
-}
+.new-year-lights-twinkle .new-year-light-two { animation-delay: -2.1s; animation-duration: 9.2s; }
+.new-year-lights-twinkle .new-year-light-three { animation-delay: -4.8s; animation-duration: 7.8s; }
+.new-year-lights-twinkle .new-year-light-four { animation-delay: -6.5s; animation-duration: 9.8s; }
 
 .holiday-theme-new-year .holiday-greeting {
   background:
-    radial-gradient(circle at 11% 15%, rgba(255, 255, 255, .8) 0 2px, transparent 2.5px),
-    linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
-  background-size: 74px 48px, auto;
-  border-bottom-color: var(--theme-accent-soft);
+    radial-gradient(circle at 8% 18%, rgba(255, 255, 255, .9) 0 1.5px, transparent 2px) 0 0 / 84px 56px,
+    linear-gradient(96deg, var(--surface), #edf4f6 72%, var(--theme-accent-soft));
+  border-bottom-color: rgba(199, 154, 43, .28);
 }
 
 .holiday-theme-new-year .holiday-greeting-inner {
@@ -4675,90 +4703,175 @@ td small {
 
 .holiday-theme-new-year .hero {
   background:
-    radial-gradient(circle at 76% 32%, rgba(255, 255, 255, .72), transparent 22rem),
-    radial-gradient(circle at 88% 78%, var(--theme-accent-soft), transparent 18rem),
-    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
-}
-
-.holiday-theme-new-year .transport-card {
-  background:
-    linear-gradient(120deg, rgba(255, 255, 255, .17), transparent 50%),
-    linear-gradient(135deg, var(--blue-700), var(--blue-900));
-  box-shadow: 0 28px 60px rgba(6, 36, 60, .28);
+    radial-gradient(circle at 87% 18%, rgba(255, 221, 150, .34), transparent 12rem),
+    radial-gradient(circle at 77% 48%, rgba(255, 255, 255, .9), transparent 21rem),
+    linear-gradient(134deg, #f4f8f9 0%, var(--theme-hero-background-start) 46%, #dceaf0 100%);
 }
 
 .holiday-theme-new-year .route-line {
-  border-color: var(--theme-accent-soft);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
-  opacity: .72;
+  border-color: rgba(68, 113, 133, .24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34);
+  opacity: .76;
 }
 
 .new-year-hero-decoration {
   position: absolute;
+  z-index: 1;
   inset: 0;
 }
 
 .new-year-hero-snow {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 36% 24% 34% 28%;
+  z-index: 2;
+  inset: -4% 0 0;
+  border-radius: 32% 24% 35% 27%;
   opacity: .62;
 }
 
 .new-year-hero-decoration-medium .new-year-hero-snow {
-  opacity: .78;
+  opacity: .82;
 }
 
 .new-year-snowflake {
-  position: absolute;
-  top: 12%;
-  left: 8%;
-  display: block;
-  width: 4px;
-  height: 4px;
-  background: #fff;
-  border: 1px solid rgba(11, 59, 96, .14);
-  border-radius: 50%;
-  box-shadow: 0 0 5px rgba(255, 255, 255, .75);
-  animation: new-year-snow-drift-left 8.5s linear infinite;
+  --holiday-duration: 13.4s;
+  --holiday-drift-start: -12px;
+  --holiday-drift-end: 18px;
+  --holiday-travel: 455px;
+  --holiday-turn-start: -22deg;
+  --holiday-turn-end: 34deg;
+  --holiday-piece-opacity: .58;
+  top: -28px;
+  left: 5%;
+  width: 6px;
+  height: 6px;
+  background:
+    linear-gradient(rgba(255, 255, 255, .96), rgba(255, 255, 255, .96)) center / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .96)) center / 100% 1px no-repeat,
+    linear-gradient(45deg, transparent 45%, rgba(255, 255, 255, .8) 46% 54%, transparent 55%) center / 100% 100% no-repeat,
+    linear-gradient(-45deg, transparent 45%, rgba(255, 255, 255, .8) 46% 54%, transparent 55%) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .75));
 }
 
-.new-year-snowflake:nth-child(2) { top: 44%; left: 17%; animation-delay: -6.2s; animation-duration: 10.5s; }
-.new-year-snowflake:nth-child(3) { top: 78%; left: 25%; animation-delay: -2.4s; animation-duration: 9.2s; }
-.new-year-snowflake:nth-child(4) { top: 25%; left: 34%; animation-delay: -7.1s; animation-duration: 11.4s; }
-.new-year-snowflake:nth-child(5) { top: 61%; left: 42%; animation-delay: -4.5s; animation-duration: 8.8s; }
-.new-year-snowflake:nth-child(6) { top: 8%; left: 51%; animation-delay: -1.8s; animation-duration: 10.1s; }
-.new-year-snowflake:nth-child(7) { top: 86%; left: 58%; animation-delay: -8.3s; animation-duration: 12s; }
-.new-year-snowflake:nth-child(8) { top: 36%; left: 66%; animation-delay: -3.1s; animation-duration: 9.7s; }
-.new-year-snowflake:nth-child(9) { top: 70%; left: 74%; animation-delay: -6.8s; animation-duration: 11.1s; }
-.new-year-snowflake:nth-child(10) { top: 17%; left: 82%; animation-delay: -.9s; animation-duration: 8.9s; }
-.new-year-snowflake:nth-child(11) { top: 53%; left: 90%; animation-delay: -5.7s; animation-duration: 10.7s; }
-.new-year-snowflake:nth-child(12) { top: 91%; left: 96%; animation-delay: -9.2s; animation-duration: 12.2s; }
-.new-year-snowflake:nth-child(13) { top: 67%; left: 5%; animation-delay: -2.8s; animation-duration: 10.2s; }
-.new-year-snowflake:nth-child(14) { top: 21%; left: 13%; animation-delay: -7.8s; animation-duration: 11.7s; }
-.new-year-snowflake:nth-child(15) { top: 88%; left: 31%; animation-delay: -4.1s; animation-duration: 9.4s; }
-.new-year-snowflake:nth-child(16) { top: 5%; left: 39%; animation-delay: -6.5s; animation-duration: 10.9s; }
-.new-year-snowflake:nth-child(17) { top: 47%; left: 48%; animation-delay: -1.3s; animation-duration: 12.4s; }
-.new-year-snowflake:nth-child(18) { top: 74%; left: 55%; animation-delay: -8.7s; animation-duration: 9.9s; }
-.new-year-snowflake:nth-child(19) { top: 29%; left: 63%; animation-delay: -3.7s; animation-duration: 11.2s; }
-.new-year-snowflake:nth-child(20) { top: 94%; left: 70%; animation-delay: -5.2s; animation-duration: 8.7s; }
-.new-year-snowflake:nth-child(21) { top: 12%; left: 78%; animation-delay: -9.5s; animation-duration: 12.1s; }
-.new-year-snowflake:nth-child(22) { top: 59%; left: 85%; animation-delay: -2.1s; animation-duration: 10.4s; }
-.new-year-snowflake:nth-child(23) { top: 82%; left: 92%; animation-delay: -7.4s; animation-duration: 11.6s; }
-.new-year-snowflake:nth-child(24) { top: 39%; left: 98%; animation-delay: -4.8s; animation-duration: 9.1s; }
+.new-year-snowflake:nth-child(2) { left: 13%; animation-delay: -8.1s; --holiday-duration: 15.2s; }
+.new-year-snowflake:nth-child(3) { left: 21%; animation-delay: -3.4s; }
+.new-year-snowflake:nth-child(4) { left: 29%; animation-delay: -11.2s; --holiday-duration: 16.4s; }
+.new-year-snowflake:nth-child(5) { left: 37%; animation-delay: -5.7s; }
+.new-year-snowflake:nth-child(6) { left: 45%; animation-delay: -13.5s; --holiday-duration: 17.1s; }
+.new-year-snowflake:nth-child(7) { left: 53%; animation-delay: -1.9s; --holiday-duration: 14.7s; }
+.new-year-snowflake:nth-child(8) { left: 61%; animation-delay: -9.8s; --holiday-duration: 16s; }
+.new-year-snowflake:nth-child(9) { left: 69%; animation-delay: -4.6s; --holiday-duration: 15.5s; }
+.new-year-snowflake:nth-child(10) { left: 77%; animation-delay: -12.1s; }
+.new-year-snowflake:nth-child(11) { left: 85%; animation-delay: -6.9s; --holiday-duration: 16.8s; }
+.new-year-snowflake:nth-child(12) { left: 94%; animation-delay: -2.7s; --holiday-duration: 14.2s; }
+.new-year-snowflake:nth-child(13) { left: 9%; animation-delay: -12.7s; }
+.new-year-snowflake:nth-child(14) { left: 17%; animation-delay: -5.1s; --holiday-duration: 15.9s; }
+.new-year-snowflake:nth-child(15) { left: 25%; animation-delay: -9.4s; }
+.new-year-snowflake:nth-child(16) { left: 34%; animation-delay: -1.2s; --holiday-duration: 17.4s; }
+.new-year-snowflake:nth-child(17) { left: 42%; animation-delay: -14.5s; --holiday-duration: 16.6s; }
+.new-year-snowflake:nth-child(18) { left: 50%; animation-delay: -7.6s; }
+.new-year-snowflake:nth-child(19) { left: 58%; animation-delay: -3.8s; --holiday-duration: 15.1s; }
+.new-year-snowflake:nth-child(20) { left: 66%; animation-delay: -10.6s; }
+.new-year-snowflake:nth-child(21) { left: 74%; animation-delay: -2.2s; --holiday-duration: 17.8s; }
+.new-year-snowflake:nth-child(22) { left: 82%; animation-delay: -13.1s; --holiday-duration: 15.7s; }
+.new-year-snowflake:nth-child(23) { left: 90%; animation-delay: -8.7s; }
+.new-year-snowflake:nth-child(24) { left: 98%; animation-delay: -4.3s; --holiday-duration: 16.9s; }
 
 .new-year-snowflake:nth-child(3n) {
+  --holiday-drift-start: 11px;
+  --holiday-drift-end: -16px;
+  --holiday-piece-opacity: .34;
   width: 3px;
   height: 3px;
-  animation-name: new-year-snow-drift-right;
-  opacity: .72;
 }
 
-.new-year-snowflake:nth-child(4n) {
-  width: 5px;
-  height: 5px;
+.new-year-snowflake:nth-child(5n) {
+  --holiday-duration: 9.6s;
+  --holiday-piece-opacity: .82;
+  --holiday-travel: 470px;
+  width: 9px;
+  height: 9px;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .92));
+}
+
+.new-year-warm-glow {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 194, 93, .34), transparent 68%);
+}
+
+.new-year-warm-glow-one { top: -54px; right: -18px; width: 190px; height: 190px; }
+.new-year-warm-glow-two { bottom: -32px; left: 88px; width: 145px; height: 145px; opacity: .55; }
+
+.new-year-hero-winter-frame {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.new-year-static-snowflakes {
+  fill: none;
+  stroke: rgba(78, 127, 149, .45);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.35;
+}
+
+.new-year-card-snowline {
+  fill: none;
+  stroke: rgba(255, 255, 255, .94);
+  stroke-linecap: round;
+  stroke-width: 9;
+  filter: drop-shadow(0 3px 2px rgba(34, 76, 94, .12));
+}
+
+.new-year-hero-branch,
+.new-year-hero-needles,
+.new-year-hero-needles-light {
+  fill: none;
+  stroke: #245044;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.new-year-hero-needles {
+  stroke: url("#new-year-fir");
+  stroke-width: 3;
+}
+
+.new-year-hero-needles-light {
+  stroke: #67947c;
+  stroke-width: 1.5;
+}
+
+.new-year-hero-pinecone path:first-child {
+  fill: #82603c;
+  stroke: #563b26;
+  stroke-width: 1;
+}
+
+.new-year-hero-pinecone path:last-child {
+  fill: none;
+  stroke: #b18a56;
+  stroke-linecap: round;
+  stroke-width: 1.2;
+}
+
+.new-year-hero-light-aura {
+  fill: #f6c75f;
+  filter: url("#new-year-hero-glow");
+  opacity: .54;
+}
+
+.new-year-hero-light {
+  fill: #ffe2a0;
+  stroke: #fff5dc;
+  stroke-width: .7;
 }
 
 .new-year-route-sparkles {
@@ -4772,124 +4885,133 @@ td small {
   display: block;
   width: 7px;
   height: 7px;
-  background: #fff;
+  background: #fffdf7;
   border-radius: 1px;
-  box-shadow: 0 0 0 2px var(--theme-accent-soft), 0 0 12px rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 2px rgba(225, 190, 111, .38), 0 0 14px rgba(255, 221, 149, .8);
   transform: rotate(45deg);
 }
 
-.new-year-route-sparkles i:nth-child(1) { top: 19px; left: 27%; }
+.new-year-route-sparkles i:nth-child(1) { top: 18px; left: 27%; }
 .new-year-route-sparkles i:nth-child(2) { top: 38%; right: 2%; width: 5px; height: 5px; }
 .new-year-route-sparkles i:nth-child(3) { right: 22%; bottom: 25px; }
 .new-year-route-sparkles i:nth-child(4) { bottom: 15%; left: 5%; width: 4px; height: 4px; }
 
-.new-year-route-twinkle .new-year-route-sparkles i {
-  animation: new-year-route-sparkle 6.2s ease-in-out infinite;
+.new-year-route-twinkle .new-year-route-sparkles i,
+.new-year-route-twinkle .new-year-hero-light-aura {
+  animation: new-year-route-sparkle 7.6s ease-in-out infinite;
 }
 
-.new-year-route-twinkle .new-year-route-sparkles i:nth-child(2) { animation-delay: -1.6s; }
-.new-year-route-twinkle .new-year-route-sparkles i:nth-child(3) { animation-delay: -3.1s; }
-.new-year-route-twinkle .new-year-route-sparkles i:nth-child(4) { animation-delay: -4.7s; }
+.new-year-route-twinkle .new-year-route-sparkles i:nth-child(2) { animation-delay: -2.2s; }
+.new-year-route-twinkle .new-year-route-sparkles i:nth-child(3) { animation-delay: -4.4s; }
+.new-year-route-twinkle .new-year-route-sparkles i:nth-child(4) { animation-delay: -6.1s; }
 
 .new-year-bus-hat {
   position: absolute;
   z-index: 5;
-  top: -38px;
-  right: 20px;
-  width: 98px;
+  top: -41px;
+  right: 17px;
+  width: 104px;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 7px 8px rgba(6, 36, 60, .2));
+  filter: drop-shadow(0 9px 9px rgba(7, 31, 53, .22));
   transform: rotate(7deg);
   transform-origin: 58% 90%;
 }
 
-.new-year-hat-shadow {
-  fill: rgba(91, 24, 29, .26);
+.new-year-hat-shadow,
+.new-year-hat-pom-shadow {
+  fill: rgba(55, 21, 28, .23);
   stroke: none;
 }
 
 .new-year-hat-crown {
-  fill: #b6403f;
-  stroke: #8d2f35;
-  stroke-width: 1.2;
+  fill: url("#new-year-hat-red");
+  stroke: #792831;
+  stroke-width: 1.1;
 }
 
-.new-year-hat-highlight {
+.new-year-hat-fold {
+  fill: rgba(92, 24, 34, .24);
+}
+
+.new-year-hat-highlight,
+.new-year-hat-stitch {
   fill: none;
-  stroke: rgba(255, 255, 255, .24);
+  stroke: rgba(255, 255, 255, .28);
   stroke-linecap: round;
-  stroke-width: 2.3;
+  stroke-width: 2.2;
 }
 
 .new-year-hat-pom,
 .new-year-hat-brim {
   fill: #fffdf7;
-  stroke: #dce9ea;
+  stroke: #d9e5e5;
   stroke-width: 1.1;
 }
 
 .new-year-hat-brim-shadow {
-  fill: #e9f0ed;
-  stroke: none;
-  opacity: .64;
+  fill: #dfe9e7;
+  opacity: .68;
+}
+
+.new-year-hat-stitch {
+  stroke: #f3f0e6;
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
 }
 
 .holiday-theme-new-year .site-footer {
   position: relative;
   overflow: hidden;
-  padding-top: 5rem;
+  padding-top: 5.7rem;
+  background:
+    radial-gradient(circle at 50% 0, rgba(199, 154, 43, .12), transparent 23rem),
+    var(--theme-footer-background);
 }
 
 .new-year-footer-winterline {
   position: absolute;
+  z-index: 1;
   top: 0;
   right: 0;
   left: 0;
-  height: 66px;
-  opacity: .9;
+  height: 102px;
+  opacity: .94;
+}
+
+.new-year-footer-snowbank {
+  fill: rgba(255, 255, 255, .055);
 }
 
 .new-year-footer-line {
   fill: none;
-  stroke: var(--theme-accent);
+  stroke: rgba(245, 228, 181, .58);
   stroke-linecap: round;
   stroke-width: 1.2;
-  opacity: .62;
 }
 
 .new-year-footer-branch {
   fill: none;
-  stroke: #548875;
+  stroke: #4e806d;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.2;
+  stroke-width: 2.3;
 }
 
-.new-year-footer-stars {
-  fill: var(--theme-accent);
-  stroke: none;
-  opacity: .86;
+.new-year-footer-lights {
+  fill: #f6cd76;
+  filter: drop-shadow(0 0 4px rgba(246, 205, 118, .66));
 }
 
 @keyframes new-year-light-twinkle {
-  0%, 84%, 100% { opacity: .62; }
-  89% { opacity: 1; }
+  0%, 72%, 100% { opacity: .72; }
+  82% { opacity: 1; }
+  90% { opacity: .84; }
 }
 
 @keyframes new-year-route-sparkle {
-  0%, 76%, 100% { opacity: .48; transform: rotate(45deg) scale(.82); }
-  83% { opacity: 1; transform: rotate(45deg) scale(1.18); }
-}
-
-@keyframes new-year-snow-drift-left {
-  from { transform: translate3d(12px, -190px, 0); }
-  to { transform: translate3d(-12px, 190px, 0); }
-}
-
-@keyframes new-year-snow-drift-right {
-  from { transform: translate3d(-10px, -190px, 0); }
-  to { transform: translate3d(14px, 190px, 0); }
+  0%, 72%, 100% { opacity: .46; }
+  82% { opacity: 1; }
 }
 
 /* Spring botanical composition */
@@ -5236,10 +5358,7 @@ td small {
 .holiday-theme-russia-day .main-nav,
 .holiday-theme-knowledge-day .header-top,
 .holiday-theme-knowledge-day .header-main,
-.holiday-theme-knowledge-day .main-nav,
-.holiday-theme-national-unity-day .header-top,
-.holiday-theme-national-unity-day .header-main,
-.holiday-theme-national-unity-day .main-nav {
+.holiday-theme-knowledge-day .main-nav {
   position: relative;
   z-index: 2;
 }
@@ -5248,8 +5367,7 @@ td small {
 .holiday-theme-womens-day .site-footer,
 .holiday-theme-victory-day .site-footer,
 .holiday-theme-russia-day .site-footer,
-.holiday-theme-knowledge-day .site-footer,
-.holiday-theme-national-unity-day .site-footer {
+.holiday-theme-knowledge-day .site-footer {
   position: relative;
   overflow: hidden;
   padding-top: 5rem;
@@ -5264,9 +5382,7 @@ td small {
 .holiday-theme-russia-day .footer-grid,
 .holiday-theme-russia-day .footer-bottom,
 .holiday-theme-knowledge-day .footer-grid,
-.holiday-theme-knowledge-day .footer-bottom,
-.holiday-theme-national-unity-day .footer-grid,
-.holiday-theme-national-unity-day .footer-bottom {
+.holiday-theme-knowledge-day .footer-bottom {
   position: relative;
   z-index: 2;
 }
@@ -5275,8 +5391,7 @@ td small {
 .womens-day-hero-decoration,
 .victory-day-hero-decoration,
 .russia-day-hero-decoration,
-.knowledge-day-hero-decoration,
-.unity-day-hero-decoration {
+.knowledge-day-hero-decoration {
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -5284,12 +5399,24 @@ td small {
 
 .defenders-hero-geometry,
 .victory-day-hero-emblem,
-.russia-day-hero-waves,
-.unity-day-hero-links {
+.russia-day-hero-waves {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+/* Shared low-count vertical motion for soft particles such as petals and snow. */
+.holiday-fall-field {
+  position: absolute;
+  overflow: hidden;
+}
+
+.holiday-falling-piece {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  animation: holiday-layer-fall var(--holiday-duration, 12s) linear infinite;
 }
 
 .holiday-drift-field {
@@ -5320,7 +5447,6 @@ td small {
 .holiday-drifter:nth-child(7) { top: 84%; left: 52%; animation-delay: -8.1s; animation-duration: 9.1s; }
 .holiday-drifter:nth-child(8) { top: 66%; left: 18%; animation-delay: -5.3s; animation-duration: 11.5s; }
 
-.womens-day-hero-decoration:not(.holiday-decoration-medium) .holiday-drifter:nth-child(n+6),
 .knowledge-day-hero-decoration:not(.holiday-decoration-medium) .holiday-drifter:nth-child(n+6) {
   display: none;
 }
@@ -5329,15 +5455,27 @@ td small {
 .holiday-accent-motion .defenders-hero-star,
 .holiday-accent-motion .victory-day-star,
 .holiday-accent-motion .victory-day-hero-star,
-.holiday-accent-motion .russia-day-spark,
-.holiday-accent-motion .unity-day-link-center,
-.holiday-accent-motion .unity-day-hero-center {
+.holiday-accent-motion .victory-day-glow,
+.holiday-accent-motion .victory-day-rays,
+.holiday-accent-motion .russia-day-spark {
   animation: holiday-accent-breathe 9s ease-in-out infinite;
 }
 
 @keyframes holiday-ornament-drift {
   from { transform: translate3d(-5px, -7px, 0) rotate(-10deg); }
   to { transform: translate3d(12px, 17px, 0) rotate(18deg); }
+}
+
+@keyframes holiday-layer-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--holiday-drift-start, -8px), -38px, 0) rotate(var(--holiday-turn-start, -18deg));
+  }
+  12%, 82% { opacity: var(--holiday-piece-opacity, .58); }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--holiday-drift-end, 14px), var(--holiday-travel, 430px), 0) rotate(var(--holiday-turn-end, 36deg));
+  }
 }
 
 @keyframes holiday-accent-breathe {
@@ -5442,25 +5580,24 @@ td small {
 
 /* International Women's Day */
 .holiday-theme-womens-day .site-header {
-  box-shadow: 0 8px 28px rgba(78, 38, 63, .09);
+  box-shadow: 0 9px 32px rgba(48, 72, 58, .1);
 }
 
 .holiday-theme-womens-day .header-top {
-  background: linear-gradient(90deg, var(--blue-900), #7a3558);
+  background: linear-gradient(100deg, var(--blue-900), #445f50 62%, #68465c);
 }
 
 .womens-day-header-flowers {
   position: absolute;
   z-index: 1;
   right: 0;
-  bottom: -34px;
-  width: clamp(190px, 22vw, 280px);
-  height: 84px;
+  bottom: -47px;
+  width: clamp(250px, 28vw, 360px);
+  height: 116px;
   overflow: hidden;
 }
 
 .womens-day-header-flowers svg,
-.womens-day-card-posy,
 .womens-day-footer-flowers svg {
   display: block;
   width: 100%;
@@ -5472,95 +5609,192 @@ td small {
 .womens-day-posy-stem,
 .womens-day-footer-stem {
   fill: none;
-  stroke: var(--blue-700);
+  stroke: #4f765f;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.2;
+  stroke-width: 2.4;
+}
+
+.womens-day-stem-back,
+.womens-day-posy-stem-back {
+  stroke: #759883;
+  stroke-width: 1.7;
 }
 
 .womens-day-leaves,
-.womens-day-posy-leaves {
-  fill: #65906d;
-  stroke: #416b4c;
-  stroke-width: .7;
+.womens-day-posy-leaves,
+.womens-day-footer-leaves {
+  fill: #71977c;
+  stroke: #466b53;
+  stroke-width: .75;
 }
 
-.womens-day-bloom,
-.womens-day-posy-blooms,
-.womens-day-footer-blooms {
-  fill: var(--theme-accent-soft);
-  stroke: var(--theme-accent);
+.womens-day-flower,
+.womens-day-hero-flower {
+  fill: url("#womens-header-petal");
+  stroke: #a7607e;
+  stroke-width: .8;
+}
+
+.womens-day-hero-flower {
+  fill: url("#womens-hero-petal");
   stroke-width: 1;
 }
 
-.womens-day-bloom-heart {
-  fill: #d69a48;
-  stroke: var(--surface);
+.womens-day-flower-lilac,
+.womens-day-hero-flower-lilac {
+  fill: #d8cae2;
+  stroke: #89749b;
+}
+
+.womens-day-flower-center,
+.womens-day-footer-flower circle {
+  fill: #d5a14f;
+  stroke: #fff8e9;
+  stroke-width: 1.2;
+}
+
+.womens-day-flower-pollen {
+  fill: #fff3c5;
+  stroke: none;
+}
+
+.womens-day-buds,
+.womens-day-hero-buds,
+.womens-day-footer-buds {
+  fill: #c783a0;
+  stroke: #8d536c;
+  stroke-width: .8;
 }
 
 .holiday-theme-womens-day .holiday-greeting {
   background:
-    radial-gradient(ellipse at 90% 10%, var(--theme-accent-soft), transparent 12rem),
-    linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
+    radial-gradient(ellipse at 91% 4%, rgba(204, 181, 216, .34), transparent 13rem),
+    linear-gradient(94deg, var(--surface), var(--theme-hero-background-start));
+  border-bottom-color: rgba(126, 158, 137, .3);
+}
+
+.holiday-theme-womens-day .holiday-greeting-inner {
+  border-left-color: #a65f7c;
 }
 
 .holiday-theme-womens-day .hero {
   background:
-    radial-gradient(ellipse at 82% 28%, rgba(255, 255, 255, .92), transparent 20rem),
-    radial-gradient(ellipse at 96% 82%, var(--theme-accent-soft), transparent 15rem),
-    linear-gradient(132deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+    radial-gradient(ellipse at 84% 27%, rgba(255, 255, 255, .94), transparent 21rem),
+    radial-gradient(ellipse at 100% 87%, rgba(211, 192, 220, .36), transparent 16rem),
+    radial-gradient(ellipse at 7% 92%, rgba(144, 178, 151, .16), transparent 18rem),
+    linear-gradient(132deg, #fffdf9, var(--theme-hero-background-start));
 }
 
-.womens-day-card-posy {
+.womens-day-hero-botanical {
   position: absolute;
-  z-index: 3;
-  top: 242px;
-  left: 10px;
-  width: 148px;
-  height: 118px;
-  filter: drop-shadow(0 6px 8px rgba(78, 38, 63, .12));
-  transform: rotate(-7deg);
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 12px rgba(53, 78, 62, .09));
+}
+
+.womens-day-botanical-halo {
+  fill: url("#womens-hero-halo");
+}
+
+.womens-day-hero-accent {
+  fill: none;
+  stroke: #79927e;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.3;
+  opacity: .56;
+}
+
+.womens-day-petal-field {
+  z-index: 2;
+  inset: -4% 3% 0;
+  border-radius: 35% 26% 38% 28%;
+  opacity: .72;
 }
 
 .womens-day-petal {
+  --holiday-duration: 13.5s;
+  --holiday-drift-start: -8px;
+  --holiday-drift-end: 22px;
+  --holiday-travel: 430px;
+  --holiday-turn-start: -22deg;
+  --holiday-turn-end: 82deg;
+  --holiday-piece-opacity: .48;
+  top: -24px;
+  left: 13%;
   width: 9px;
-  height: 14px;
-  background: var(--theme-accent-soft);
-  border: 1px solid rgba(185, 79, 121, .5);
-  border-radius: 80% 18% 72% 24%;
+  height: 15px;
+  background: linear-gradient(145deg, #fff8fb, #d9a4bb);
+  border: 1px solid rgba(153, 78, 109, .34);
+  border-radius: 82% 22% 76% 28%;
+  box-shadow: 0 2px 4px rgba(100, 64, 79, .08);
+}
+
+.womens-day-petal:nth-child(2) { left: 27%; animation-delay: -9.2s; --holiday-duration: 15.1s; --holiday-drift-start: 13px; --holiday-drift-end: -17px; }
+.womens-day-petal:nth-child(3) { left: 42%; animation-delay: -4.1s; --holiday-duration: 12.8s; width: 7px; height: 12px; background: linear-gradient(145deg, #f5eff9, #cbb9d7); }
+.womens-day-petal:nth-child(4) { left: 58%; animation-delay: -11.7s; --holiday-duration: 16.2s; --holiday-drift-end: 31px; }
+.womens-day-petal:nth-child(5) { left: 73%; animation-delay: -6.4s; --holiday-duration: 14.4s; width: 8px; height: 13px; }
+.womens-day-petal:nth-child(6) { left: 87%; animation-delay: -2.2s; --holiday-duration: 15.6s; --holiday-drift-start: 15px; --holiday-drift-end: -20px; background: linear-gradient(145deg, #f6f0fa, #c9b7d6); }
+.womens-day-petal:nth-child(7) { left: 34%; animation-delay: -13.1s; --holiday-duration: 17s; width: 6px; height: 11px; }
+.womens-day-petal:nth-child(8) { left: 66%; animation-delay: -7.8s; --holiday-duration: 13.9s; width: 7px; height: 12px; }
+
+.womens-day-hero-decoration:not(.holiday-decoration-medium) .womens-day-petal:nth-child(n+6) {
+  display: none;
 }
 
 .womens-day-footer-flowers {
   position: absolute;
   z-index: 1;
-  top: 0;
-  right: 0;
+  top: -22px;
   left: 0;
-  height: 62px;
-  opacity: .8;
+  width: min(42vw, 470px);
+  height: 132px;
+  opacity: .76;
 }
 
 .womens-day-footer-stem {
-  stroke: #a7c6ad;
-  opacity: .72;
+  stroke: #8cb39a;
+  opacity: .75;
+}
+
+.womens-day-footer-leaves {
+  fill: #5f8d70;
+  stroke: #a9cbb4;
+  opacity: .78;
+}
+
+.womens-day-footer-flower {
+  fill: #d8a9bd;
+  stroke: #f6dce7;
+  stroke-width: .8;
+}
+
+.womens-day-footer-buds {
+  fill: #b77894;
+  stroke: #e9c2d2;
 }
 
 /* Victory Day */
 .holiday-theme-victory-day .site-header {
-  box-shadow: 0 8px 28px rgba(78, 29, 29, .1);
+  box-shadow: 0 9px 32px rgba(62, 29, 28, .12);
 }
 
 .holiday-theme-victory-day .header-top {
-  background: linear-gradient(90deg, #4e1d1d, var(--blue-700), #4e1d1d);
+  background: linear-gradient(100deg, #3b1d1f, var(--blue-900) 52%, #512326);
 }
 
 .victory-day-header-ribbon {
   position: absolute;
   z-index: 1;
   right: 0;
-  bottom: -20px;
+  bottom: -26px;
   left: 0;
-  height: 48px;
+  height: 62px;
   overflow: hidden;
 }
 
@@ -5572,56 +5806,170 @@ td small {
   margin-inline: auto;
 }
 
-.victory-day-ribbon,
-.victory-day-ribbon-shadow,
-.victory-day-footer-arc {
+.victory-day-header-rule,
+.victory-day-header-rule-soft,
+.victory-day-footer-rule,
+.victory-day-footer-rule-soft,
+.victory-day-gold-arc {
   fill: none;
-  stroke: var(--theme-accent);
+  stroke: #b38a48;
   stroke-linecap: round;
-  stroke-width: 4;
+  stroke-width: 1.4;
+  opacity: .68;
 }
 
-.victory-day-ribbon-shadow {
-  stroke: var(--blue-900);
-  stroke-width: 1.5;
-  opacity: .7;
+.victory-day-header-rule-soft,
+.victory-day-footer-rule-soft {
+  stroke: rgba(122, 42, 45, .28);
+  stroke-width: .8;
+}
+
+.victory-day-seal-ring {
+  fill: #f4ead7;
+  stroke: #b58a47;
+  stroke-width: 1.4;
+}
+
+.victory-day-seal-core {
+  fill: #7b292d;
+  stroke: #fff7e8;
+  stroke-width: .8;
 }
 
 .victory-day-star,
-.victory-day-footer-star,
 .victory-day-hero-star {
-  fill: var(--theme-accent);
-  stroke: #f9f0dc;
-  stroke-width: 1;
+  fill: #d0a354;
+  stroke: #fff2d7;
+  stroke-width: .8;
+}
+
+.victory-day-ribbon-orange,
+.victory-day-ribbon-dark,
+.victory-day-ribbon-edge {
+  fill: none;
+  stroke: url("#victory-ribbon-orange");
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+
+.victory-day-header-ribbon .victory-day-ribbon-orange {
+  stroke: #d78b35;
+}
+
+.victory-day-ribbon-dark {
+  stroke: #342b28;
+  stroke-width: 6;
+}
+
+.victory-day-ribbon-edge {
+  stroke: #bd7430;
+  stroke-width: 3;
 }
 
 .holiday-theme-victory-day .holiday-greeting {
-  background: linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
-  border-bottom-color: rgba(138, 41, 43, .2);
+  background:
+    linear-gradient(110deg, rgba(122, 42, 45, .035) 0 18%, transparent 18% 100%),
+    linear-gradient(92deg, var(--surface), var(--theme-hero-background-start));
+  border-bottom-color: rgba(122, 42, 45, .24);
+}
+
+.holiday-theme-victory-day .holiday-greeting-inner {
+  border-left-color: #a47a36;
 }
 
 .holiday-theme-victory-day .hero {
   background:
-    radial-gradient(circle at 82% 32%, rgba(255, 255, 255, .78), transparent 19rem),
-    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+    linear-gradient(118deg, transparent 72%, rgba(160, 116, 51, .045) 72% 72.4%, transparent 72.4%),
+    radial-gradient(circle at 84% 27%, rgba(255, 255, 255, .82), transparent 20rem),
+    radial-gradient(circle at 99% 98%, rgba(122, 42, 45, .09), transparent 17rem),
+    linear-gradient(135deg, #fbf7ef, var(--theme-hero-background-start));
 }
 
-.victory-day-laurel {
+.victory-day-glow {
+  fill: url("#victory-hero-glow");
+  opacity: .82;
+}
+
+.victory-day-rays {
   fill: none;
-  stroke: var(--theme-accent);
+  stroke: #b78943;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2;
+  stroke-width: 1.7;
   vector-effect: non-scaling-stroke;
-  opacity: .45;
+  opacity: .48;
+}
+
+.victory-day-ray-soft {
+  stroke-width: .9;
+  opacity: .62;
 }
 
 .victory-day-hero-star {
-  transform-origin: 469px 72px;
+  transform-origin: 469px 80px;
 }
 
-.holiday-decoration-medium .victory-day-laurel {
+.holiday-decoration-medium .victory-day-rays {
   opacity: .7;
+}
+
+.victory-day-gold-arc {
+  stroke-width: 1.4;
+  opacity: .58;
+}
+
+.victory-day-hero-ribbon .victory-day-ribbon-orange,
+.victory-day-hero-ribbon .victory-day-ribbon-dark {
+  stroke-width: 8;
+}
+
+.victory-day-hero-ribbon .victory-day-ribbon-edge {
+  stroke-width: 4;
+}
+
+.victory-day-carnation-stem {
+  fill: none;
+  stroke: #536c49;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.victory-day-carnation-leaf {
+  fill: #6f825c;
+  stroke: #44543a;
+  stroke-width: .7;
+}
+
+.victory-day-carnation-bloom {
+  fill: #9d3036;
+  stroke: #6e1f25;
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+
+.victory-day-carnation-bloom-back {
+  fill: #6f2328;
+  opacity: .82;
+}
+
+.victory-day-carnation-bloom-mid {
+  fill: #b33d42;
+}
+
+.victory-day-carnation-bloom-small {
+  fill: #8a292f;
+}
+
+.victory-day-carnation-cluster {
+  filter: drop-shadow(0 8px 8px rgba(74, 31, 30, .14));
+}
+
+.holiday-accent-motion .victory-day-star,
+.holiday-accent-motion .victory-day-hero-star,
+.holiday-accent-motion .victory-day-glow,
+.holiday-accent-motion .victory-day-rays {
+  animation-duration: 12.8s;
 }
 
 .victory-day-footer-memorial {
@@ -5630,12 +5978,35 @@ td small {
   top: 0;
   right: 0;
   left: 0;
-  height: 66px;
+  height: 104px;
 }
 
-.victory-day-footer-arc {
-  stroke-width: 1.5;
-  opacity: .7;
+.victory-day-footer-carnations {
+  filter: drop-shadow(0 5px 5px rgba(20, 10, 10, .18));
+}
+
+.victory-day-footer-star circle {
+  fill: rgba(180, 137, 67, .14);
+  stroke: #b48a45;
+  stroke-width: 1;
+}
+
+.victory-day-footer-star path {
+  fill: #c59a50;
+}
+
+.holiday-theme-womens-day .site-footer {
+  padding-top: 6.4rem;
+  background:
+    radial-gradient(circle at 4% 0, rgba(122, 160, 134, .16), transparent 18rem),
+    var(--theme-footer-background);
+}
+
+.holiday-theme-victory-day .site-footer {
+  padding-top: 6.2rem;
+  background:
+    linear-gradient(110deg, rgba(180, 137, 67, .065), transparent 38%),
+    var(--theme-footer-background);
 }
 
 /* Russia Day */
@@ -5846,99 +6217,6 @@ td small {
   stroke-linejoin: round;
   stroke-width: 1.6;
   opacity: .84;
-}
-
-/* National Unity Day */
-.holiday-theme-national-unity-day .site-header {
-  box-shadow: 0 8px 28px rgba(23, 38, 63, .1);
-}
-
-.holiday-theme-national-unity-day .header-top {
-  background: linear-gradient(90deg, #17263f, var(--blue-700), #17263f);
-}
-
-.unity-day-header-knot {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: -19px;
-  left: 0;
-  height: 48px;
-  overflow: hidden;
-}
-
-.unity-day-header-knot svg,
-.unity-day-footer-chain svg {
-  display: block;
-  width: min(calc(100% - 32px), 1240px);
-  height: 100%;
-  margin-inline: auto;
-}
-
-.unity-day-rule,
-.unity-day-footer-rule,
-.unity-day-hero-arc {
-  fill: none;
-  stroke: var(--blue-700);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  opacity: .5;
-}
-
-.unity-day-link,
-.unity-day-footer-link,
-.unity-day-footer-center,
-.unity-day-hero-link,
-.unity-day-hero-center {
-  fill: none;
-  stroke-linejoin: round;
-  stroke-width: 3;
-}
-
-.unity-day-link-blue,
-.unity-day-footer-link,
-.unity-day-hero-link {
-  stroke: var(--blue-700);
-}
-
-.unity-day-link-red {
-  stroke: var(--theme-accent);
-}
-
-.unity-day-link-center,
-.unity-day-footer-center,
-.unity-day-hero-center {
-  stroke: #b58c54;
-}
-
-.holiday-theme-national-unity-day .holiday-greeting {
-  background:
-    linear-gradient(120deg, rgba(48, 71, 109, .06), transparent 30%),
-    linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
-}
-
-.holiday-theme-national-unity-day .hero {
-  background:
-    linear-gradient(45deg, transparent 47%, rgba(48, 71, 109, .025) 47% 53%, transparent 53%) 0 0 / 64px 64px,
-    radial-gradient(circle at 83% 31%, rgba(255, 255, 255, .82), transparent 20rem),
-    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
-}
-
-.unity-day-hero-links {
-  opacity: .64;
-}
-
-.holiday-decoration-medium .unity-day-hero-links {
-  opacity: .9;
-}
-
-.unity-day-footer-chain {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 64px;
 }
 
 .sticky-panel {
@@ -6187,9 +6465,7 @@ td small {
   .victory-day-header-ribbon svg,
   .victory-day-footer-memorial svg,
   .russia-day-header-waves svg,
-  .russia-day-footer-waves svg,
-  .unity-day-header-knot svg,
-  .unity-day-footer-chain svg {
+  .russia-day-footer-waves svg {
     width: calc(100% - 24px);
   }
 
@@ -6235,8 +6511,8 @@ td small {
   }
 
   .new-year-header-garland {
-    bottom: -13px;
-    height: 38px;
+    bottom: -20px;
+    height: 48px;
   }
 
   .holiday-theme-new-year .main-nav {
@@ -6256,23 +6532,30 @@ td small {
   .holiday-theme-womens-day .main-nav,
   .holiday-theme-victory-day .main-nav,
   .holiday-theme-russia-day .main-nav,
-  .holiday-theme-knowledge-day .main-nav,
-  .holiday-theme-national-unity-day .main-nav {
+  .holiday-theme-knowledge-day .main-nav {
     z-index: 4;
   }
 
   .defenders-header-band,
-  .victory-day-header-ribbon,
-  .russia-day-header-waves,
-  .unity-day-header-knot {
+  .russia-day-header-waves {
     bottom: -15px;
     height: 40px;
   }
 
-  .womens-day-header-flowers,
+  .victory-day-header-ribbon {
+    bottom: -22px;
+    height: 52px;
+  }
+
   .knowledge-day-header-study {
     bottom: -30px;
     width: 220px;
+  }
+
+  .womens-day-header-flowers {
+    bottom: -38px;
+    width: 280px;
+    height: 94px;
   }
 
   .header-main {
@@ -6460,8 +6743,8 @@ td small {
   }
 
   .new-year-header-garland {
-    bottom: -10px;
-    height: 32px;
+    bottom: -17px;
+    height: 40px;
   }
 
   .new-year-garland-foliage {
@@ -6478,7 +6761,7 @@ td small {
   }
 
   .holiday-theme-new-year .site-footer {
-    padding-top: 4.5rem;
+    padding-top: 5.2rem;
   }
 
   .spring-header-sprig {
@@ -6509,21 +6792,28 @@ td small {
   }
 
   .defenders-header-band,
-  .victory-day-header-ribbon,
-  .russia-day-header-waves,
-  .unity-day-header-knot {
+  .russia-day-header-waves {
     bottom: -12px;
     height: 34px;
   }
 
-  .womens-day-header-flowers,
+  .victory-day-header-ribbon {
+    bottom: -18px;
+    height: 45px;
+  }
+
   .knowledge-day-header-study {
     bottom: -27px;
     width: 185px;
     height: 68px;
   }
 
-  .womens-day-card-posy,
+  .womens-day-header-flowers {
+    bottom: -31px;
+    width: 230px;
+    height: 80px;
+  }
+
   .knowledge-day-hero-book {
     top: 210px;
     left: 0;
@@ -6539,9 +6829,13 @@ td small {
   .holiday-theme-womens-day .site-footer,
   .holiday-theme-victory-day .site-footer,
   .holiday-theme-russia-day .site-footer,
-  .holiday-theme-knowledge-day .site-footer,
-  .holiday-theme-national-unity-day .site-footer {
+  .holiday-theme-knowledge-day .site-footer {
     padding-top: 4.5rem;
+  }
+
+  .holiday-theme-womens-day .site-footer,
+  .holiday-theme-victory-day .site-footer {
+    padding-top: 5.4rem;
   }
 
   .container,
@@ -6763,8 +7057,8 @@ td small {
 
 @media (max-width: 520px) {
   .new-year-header-garland {
-    bottom: -8px;
-    height: 27px;
+    bottom: -13px;
+    height: 33px;
   }
 
   .new-year-light-two,
@@ -6785,12 +7079,12 @@ td small {
   }
 
   .new-year-footer-branch-left,
-  .new-year-footer-stars path:first-child {
+  .new-year-static-snowflakes > g:nth-child(2) {
     display: none;
   }
 
   .holiday-theme-new-year .site-footer {
-    padding-top: 4rem;
+    padding-top: 4.7rem;
   }
 
   .spring-header-sprig {
@@ -6830,11 +7124,14 @@ td small {
   }
 
   .defenders-header-band,
-  .victory-day-header-ribbon,
-  .russia-day-header-waves,
-  .unity-day-header-knot {
+  .russia-day-header-waves {
     bottom: -9px;
     height: 29px;
+  }
+
+  .victory-day-header-ribbon {
+    bottom: -13px;
+    height: 35px;
   }
 
   .defenders-header-band svg,
@@ -6842,20 +7139,27 @@ td small {
   .victory-day-header-ribbon svg,
   .victory-day-footer-memorial svg,
   .russia-day-header-waves svg,
-  .russia-day-footer-waves svg,
-  .unity-day-header-knot svg,
-  .unity-day-footer-chain svg {
+  .russia-day-footer-waves svg {
     width: calc(100% - 12px);
   }
 
-  .womens-day-header-flowers,
   .knowledge-day-header-study {
     bottom: -21px;
     width: 145px;
     height: 56px;
   }
 
-  .womens-day-card-posy,
+  .womens-day-header-flowers {
+    bottom: -23px;
+    width: 170px;
+    height: 62px;
+  }
+
+  .womens-day-hero-accent,
+  .womens-day-petal:nth-child(n+5) {
+    display: none;
+  }
+
   .knowledge-day-hero-book {
     top: 166px;
     left: -3px;
@@ -6872,9 +7176,13 @@ td small {
   .holiday-theme-womens-day .site-footer,
   .holiday-theme-victory-day .site-footer,
   .holiday-theme-russia-day .site-footer,
-  .holiday-theme-knowledge-day .site-footer,
-  .holiday-theme-national-unity-day .site-footer {
+  .holiday-theme-knowledge-day .site-footer {
     padding-top: 4rem;
+  }
+
+  .holiday-theme-womens-day .site-footer,
+  .holiday-theme-victory-day .site-footer {
+    padding-top: 4.7rem;
   }
 
   h1 {
@@ -7081,17 +7389,18 @@ td small {
 
   .holiday-theme-defenders-day .defenders-star,
   .holiday-theme-defenders-day .defenders-hero-star,
-  .holiday-theme-womens-day .holiday-drifter,
+  .holiday-theme-womens-day .holiday-falling-piece,
   .holiday-theme-victory-day .victory-day-star,
   .holiday-theme-victory-day .victory-day-hero-star,
+  .holiday-theme-victory-day .victory-day-glow,
+  .holiday-theme-victory-day .victory-day-rays,
   .holiday-theme-russia-day .russia-day-spark,
-  .holiday-theme-knowledge-day .holiday-drifter,
-  .holiday-theme-national-unity-day .unity-day-link-center,
-  .holiday-theme-national-unity-day .unity-day-hero-center {
+  .holiday-theme-knowledge-day .holiday-drifter {
     animation: none !important;
   }
 
   .holiday-theme-new-year .new-year-light,
+  .holiday-theme-new-year .new-year-hero-light-aura,
   .holiday-theme-new-year .new-year-route-sparkles i,
   .holiday-theme-new-year .new-year-snowflake {
     animation: none !important;
@@ -7099,6 +7408,11 @@ td small {
 
   .holiday-theme-new-year .new-year-light {
     opacity: .82;
+  }
+
+  .holiday-theme-new-year .new-year-hero-snow,
+  .holiday-theme-womens-day .womens-day-petal-field {
+    display: none;
   }
 
   .holiday-theme-spring .spring-header-stem,
@@ -7153,8 +7467,7 @@ td small {
   .holiday-theme-womens-day [data-holiday-decoration],
   .holiday-theme-victory-day [data-holiday-decoration],
   .holiday-theme-russia-day [data-holiday-decoration],
-  .holiday-theme-knowledge-day [data-holiday-decoration],
-  .holiday-theme-national-unity-day [data-holiday-decoration] {
+  .holiday-theme-knowledge-day [data-holiday-decoration] {
     display: none;
   }
 
@@ -7164,8 +7477,7 @@ td small {
   .holiday-theme-womens-day .holiday-greeting-inner,
   .holiday-theme-victory-day .holiday-greeting-inner,
   .holiday-theme-russia-day .holiday-greeting-inner,
-  .holiday-theme-knowledge-day .holiday-greeting-inner,
-  .holiday-theme-national-unity-day .holiday-greeting-inner {
+  .holiday-theme-knowledge-day .holiday-greeting-inner {
     border-left-color: Highlight;
   }
 }

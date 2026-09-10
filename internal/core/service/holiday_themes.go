@@ -27,14 +27,14 @@ var holidayThemeDefinitions = []holidayThemeDefinition{
 			Name: "Новый год",
 		},
 		palette: domain.HolidayThemePalette{
-			Primary:          "#0B3B60",
-			PrimaryDark:      "#06243C",
-			Accent:           "#C79A2B",
-			AccentSoft:       "#F4E4B5",
-			HeroBackground:   "#EAF3F8",
-			FooterBackground: "#06243C",
+			Primary:          "#174F73",
+			PrimaryDark:      "#071F35",
+			Accent:           "#C99C46",
+			AccentSoft:       "#EDE4C7",
+			HeroBackground:   "#E8F0F4",
+			FooterBackground: "#071F35",
 			Surface:          "#FFFFFF",
-			Text:             "#132235",
+			Text:             "#152536",
 		},
 		effectConfig: effectConfig(map[string]any{
 			"effects_enabled": true,
@@ -91,14 +91,14 @@ var holidayThemeDefinitions = []holidayThemeDefinition{
 		},
 		greetingTitle: "С Международным женским днём!",
 		palette: domain.HolidayThemePalette{
-			Primary:          "#7A3558",
-			PrimaryDark:      "#4E263F",
-			Accent:           "#B94F79",
-			AccentSoft:       "#F8DDE8",
-			HeroBackground:   "#FFF6FA",
-			FooterBackground: "#4E263F",
+			Primary:          "#466653",
+			PrimaryDark:      "#263E31",
+			Accent:           "#9C4F70",
+			AccentSoft:       "#F2E3ED",
+			HeroBackground:   "#FBF8F1",
+			FooterBackground: "#263E31",
 			Surface:          "#FFFFFF",
-			Text:             "#2E2230",
+			Text:             "#26302A",
 		},
 		effectConfig: commonHolidayEffectConfig(true),
 	},
@@ -109,14 +109,14 @@ var holidayThemeDefinitions = []holidayThemeDefinition{
 		},
 		greetingTitle: "С Днём Победы!",
 		palette: domain.HolidayThemePalette{
-			Primary:          "#8A292B",
-			PrimaryDark:      "#4E1D1D",
-			Accent:           "#9A6A24",
-			AccentSoft:       "#F2E2C4",
-			HeroBackground:   "#F8F1E6",
-			FooterBackground: "#4E1D1D",
+			Primary:          "#7B292D",
+			PrimaryDark:      "#3B1D1F",
+			Accent:           "#A77A35",
+			AccentSoft:       "#EFE3CF",
+			HeroBackground:   "#F7F2E8",
+			FooterBackground: "#3B2523",
 			Surface:          "#FFFFFF",
-			Text:             "#2D2421",
+			Text:             "#292523",
 		},
 		effectConfig: commonHolidayEffectConfig(false),
 	},
@@ -153,24 +153,6 @@ var holidayThemeDefinitions = []holidayThemeDefinition{
 			FooterBackground: "#45290E",
 			Surface:          "#FFFFFF",
 			Text:             "#302516",
-		},
-		effectConfig: commonHolidayEffectConfig(true),
-	},
-	{
-		definition: domain.HolidayThemeDefinition{
-			Key:  domain.HolidayThemeNationalUnityDay,
-			Name: "День народного единства",
-		},
-		greetingTitle: "С Днём народного единства!",
-		palette: domain.HolidayThemePalette{
-			Primary:          "#30476D",
-			PrimaryDark:      "#17263F",
-			Accent:           "#A8493F",
-			AccentSoft:       "#E9D9CB",
-			HeroBackground:   "#F2EEE8",
-			FooterBackground: "#17263F",
-			Surface:          "#FFFFFF",
-			Text:             "#25242A",
 		},
 		effectConfig: commonHolidayEffectConfig(true),
 	},
@@ -226,6 +208,16 @@ func (s *HolidayThemes) Settings(
 	settings := domain.HolidayThemeSettings{
 		State:  state,
 		Themes: make([]domain.HolidayThemeConfiguration, 0, len(holidayThemeDefinitions)),
+	}
+	// A configuration selected by an older binary may name a theme that this
+	// version no longer supports. Keep the persisted row intact, but expose a
+	// neutral disabled state in the recovery UI instead of an invalid active
+	// selection.
+	if state.ActiveThemeKey != "" {
+		if _, supported := holidayThemeDefinitionByKey(state.ActiveThemeKey); !supported {
+			settings.State.Enabled = false
+			settings.State.ActiveThemeKey = ""
+		}
 	}
 	for _, definition := range holidayThemeDefinitions {
 		config, ok := saved[definition.definition.Key]
@@ -642,8 +634,7 @@ func normalizeHolidayEffects(
 		domain.HolidayThemeWomensDay,
 		domain.HolidayThemeVictoryDay,
 		domain.HolidayThemeRussiaDay,
-		domain.HolidayThemeKnowledgeDay,
-		domain.HolidayThemeNationalUnityDay:
+		domain.HolidayThemeKnowledgeDay:
 		if len(validation) > 0 {
 			return domain.HolidayThemeEffects{}, nil, nil, validation
 		}
