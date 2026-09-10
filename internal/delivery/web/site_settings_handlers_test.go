@@ -164,6 +164,39 @@ func TestHomepageTransportCardImageAndIconClearingUseBuiltInFallbacks(t *testing
 	}
 }
 
+func TestHomepageTransportCardImagesStayWithinRoundedBoundsAndRecoverAlreadyFailedAssets(t *testing.T) {
+	stylesheet, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := string(stylesheet)
+	for _, expected := range []string{
+		".transport-card-background {\n  position: absolute;",
+		"inset: 0;\n  display: block;\n  width: 100%;\n  height: 100%;\n  border-radius: inherit;",
+		"width: min(410px, calc(100% - 70px));",
+		".transport-card-background-cover {\n  object-fit: cover;",
+		".transport-card-background-contain {\n  object-fit: contain;",
+	} {
+		if !strings.Contains(css, expected) {
+			t.Errorf("homepage card CSS does not contain %q", expected)
+		}
+	}
+
+	script, err := assets.ReadFile("static/js/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	js := string(script)
+	if count := strings.Count(js, `image.getAttribute("src") && image.complete && image.naturalWidth === 0`); count != 2 {
+		t.Fatalf("already-failed homepage image fallback checks = %d, want background and icon", count)
+	}
+	for _, expected := range []string{"useHomeCardBackgroundFallback(backgroundImage)", "useHomeCardIconFallback(iconImage)"} {
+		if !strings.Contains(js, expected) {
+			t.Errorf("live homepage preview does not reuse %q", expected)
+		}
+	}
+}
+
 func TestHomepageVisualSettingsDoNotReplaceAuthenticatedCardData(t *testing.T) {
 	renderer, err := NewRenderer()
 	if err != nil {

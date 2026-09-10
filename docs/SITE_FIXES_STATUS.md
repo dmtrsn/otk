@@ -13,8 +13,8 @@
 
 ## Phase status
 
-- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation; administrator Audit / Action Log date filtering, sorting, and pagination; focused Site Settings autofocus and transparent-logo handling; focused final acceptance review of the post-acceptance administrator improvements; post-acceptance homepage transport-card customization.
-- Current phase: post-acceptance homepage transport-card customization complete. The feature changes only the decorative homepage composition; authenticated transport-card/account semantics remain unchanged.
+- Completed phases: Phase 1 — shared rich-text editor improvements; Phase 2 — transport-card and tariff CMS improvements; Phase 3 — administrator user-creation UX; Phase 4 — administrator user deletion; Phase 5 — global site-settings foundation and logo branding; Phase 6 — contact/support settings and office map; Phase 7 — administrator-controlled footer content; Phase 8 — fiscalization and public banking-card compliance; final acceptance review; post-acceptance navigation fixes; post-acceptance managed header navigation Phases 1–2; post-acceptance administrator UI polish; managed catalog reference lists; focused admin/header visual correction; administrator Users search, pagination, and deleted-user separation; administrator Audit / Action Log date filtering, sorting, and pagination; focused Site Settings autofocus and transparent-logo handling; focused final acceptance review of the post-acceptance administrator improvements; post-acceptance homepage transport-card customization; focused acceptance review of the latest post-acceptance changes.
+- Current phase: the focused acceptance review of the homepage transport card, shared admin shell, and saved-content Preview is complete. Authenticated transport-card/account semantics and normal public publication rules remain unchanged.
 - Phase 1 commits: `feat: improve shared rich text editor`; `feat: add exact rich text image dimensions`; `fix: correct rich text image sizing controls`.
 - Phase 2 commit: `feat: enhance card and tariff editing`.
 - Phase 3 commit: `fix: improve admin user creation errors`.
@@ -27,6 +27,7 @@
 - Phase 7 follow-up commit: `feat: make site brand name configurable`.
 - Phase 8 commit: `fix: expose fiscalization and banking card section`.
 - Homepage transport-card customization commit: `feat: add homepage transport card customization`.
+- Focused latest-changes acceptance review commit: `fix: complete homepage and admin UX acceptance review`.
 - Managed header navigation Phase 1 commit: `feat: add independent managed navigation`.
 - Managed header navigation Phase 2 commit: `feat: use managed public header navigation`.
 - Product functionality implemented in this phase:
@@ -342,6 +343,63 @@
 - Rendering parity: Preview calls the same public rendering helpers as production. Generic Pages use `content`; News uses `news-detail`; home, cards, tariffs, FAQ, documents, contacts, and fiscalization retain their route-specific public templates and supporting published data. The special `news` Page is only the managed-navigation target for the separate public news list; its body is not publicly rendered, so its misleading Preview control is omitted and a direct preview request returns an administrator-facing explanation.
 - Affected content entities: saved Pages and NewsItems. No new preview route was added for catalog records, files, Site Settings, or Holiday Themes because their existing visual controls are not public-content Preview actions.
 - Regression coverage: editor preview of saved unpublished Page and News content; anonymous/public draft denial; non-editor and missing-target denial; no save/publication mutation; rich HTML sanitization; production generic, News, and cards renderer reuse; published public News continuity; safe new-tab action URLs; and the navigation-only `news` Page behavior. Focused `go test ./internal/delivery/web ./internal/core/service` and `node --check internal/delivery/web/static/js/app.js` pass.
+
+### Focused latest post-acceptance changes review — 2026-09-10
+
+#### Homepage transport card
+
+- ✅ 1. The administrator-only Site Settings form persists the card background color through the typed settings service and singleton repository.
+- ✅ 2. Optional PNG, JPEG, WebP, and GIF internal/upload paths or HTTPS URLs pass the shared safe-image validation and render as the card background.
+- ✅ 3. Clearing the background URL removes the image; load failures reveal the validated color/gradient fallback. The fallback now also handles an image that failed before deferred JavaScript attached its error listener.
+- ✅ 4. Code-owned defaults and migration `019_home_transport_card_settings.sql` reproduce the established blue gradient, five inscriptions, and bus icon for missing and existing deployments.
+- ✅ 5. All five intended in-card inscriptions have independent enabled fields and controls through one shared label-field pattern.
+- ✅ 6. Each of the five inscriptions has independently persisted, bounded plain text.
+- ✅ 7. Each inscription has an independently validated `#RRGGBB` text color.
+- ✅ 8. Server rendering omits empty middle/bottom rows and the live admin preview collapses rows when all of their labels are hidden.
+- ✅ 9. Homepage visual settings remain a decorative `HomeTransportCardSettings` value; authenticated account cards still render repository-backed `TransportCard` values such as `MaskedNumber`.
+- ✅ 10. Persistence and the administrator preview stylesheet reject non-hex colors; generated CSS receives only normalized hex substitutions and fixed fill choices.
+- ✅ 11. Image settings reject JavaScript/data/insecure/protocol-relative/unsupported references through the service boundary; SVG is not accepted for card background/icon settings.
+- ✅ 12. The card retains bounded fluid width and established tablet/mobile sizing rules.
+- ✅ 13. Background images are absolutely bounded to the card dimensions, inherit its rounded corners, and use only fixed `cover`/`contain` classes.
+- ✅ 14. The adjacent square accepts the same validated raster-image path contract.
+- ✅ 15. Empty, invalid persisted, and failed adjacent images restore the built-in bus; the load fallback now covers both later error events and already-failed images.
+- ✅ 16. The upload/serve path remains byte-preserving, and configured custom-icon CSS removes the forced white surface without converting the asset.
+- ✅ 17. Initial and live administrator preview state uses the submitted text, visibility, image, mode, icon, fill, and validated colors; invalid transient values show a preview status instead of becoming CSS.
+- ✅ 18. Public and administrator preview output use the same `transport-card-visual.gohtml` partial, selectors, generated stylesheet function, and base responsive CSS.
+
+#### Admin layout
+
+- ✅ 19. Every normal authenticated admin template renders the single shared `admin-shell`.
+- ✅ 20. The shell renders exactly one shared `admin-nav` on dashboard, listing, detail, and editor pages.
+- ✅ 21. Desktop navigation is sticky below the site header, viewport-bounded, and independently scrollable.
+- ✅ 22. Navigation remains a normal grid column, starts below the sticky header, and is constrained by the admin section before the normal footer.
+- ✅ 23. At the existing narrow breakpoint the layout becomes one column, the navigation becomes a contained horizontal scroller, and the content column permits shrinking.
+- ✅ 24. `AdminSection` keeps the parent item active across list/edit pairs, references, and user detail.
+- ✅ 25. Editor-visible content sections remain present while Navigation, References, Users, Audit, Site Settings, and Holiday Themes remain administrator-only.
+- ✅ 26. Login uses the unauthenticated `auth` template and does not invoke the admin shell/sidebar.
+- ✅ 27. `admin-nav` has one template definition; the retired per-template sidebar wrappers and `.admin-editor` layout source remain absent.
+
+#### Preview
+
+- ✅ 28. The two saved-content Preview controls target authorized Page/News Preview routes; inline image/logo/card previews retain their existing visual behavior.
+- ✅ 29. The original unpublished-content 404 was repaired with authenticated ID-based reads and shared public render helpers, not by hiding the controls or weakening public filters.
+- ✅ 30. Both Editor and Administrator roles pass the route and content-service authorization boundaries for supported saved Page/News previews.
+- ✅ 31. Anonymous requests redirect to login and authenticated non-editor users receive 403 before draft content is loaded.
+- ✅ 32. Preview routes are read-only GET handlers, call no save/audit/publication mutation, and now return `Cache-Control: no-store`.
+- ✅ 33. Normal public Page and News handlers still request published-only records.
+- ✅ 34. Generic, News, home, cards, tariffs, FAQ, documents, contacts, and fiscalization previews call their normal public render helpers/templates.
+- ✅ 35. Page and News rich bodies are re-sanitized at the preview service boundary before reaching the established safe-HTML renderer.
+- ✅ 36. Preview controls are non-submitting anchors outside the forms and open a separate protected tab, leaving the editor form in place.
+- ✅ 37. Both controls now state `Предпросмотр сохранённой версии`, making their saved-not-unsaved behavior explicit and consistent.
+- ✅ 38. Missing UUID targets return the normal 404; malformed identifiers are rejected before PostgreSQL UUID comparison, preventing invalid URLs from becoming HTTP 500 responses. Navigation-only `news` Page preview still returns its explicit 422 explanation.
+
+#### Corrections and verification
+
+- Scoped corrections: handled already-failed homepage background/icon assets in the existing JavaScript fallback path; rejected malformed Preview entity UUIDs at the HTTP boundary; marked privileged draft responses `no-store`; and made saved-only Preview semantics visible in both edit forms. No unrelated refactoring or migration change was made.
+- ✅ passed — Focused `go test ./internal/core/service ./internal/platform/database ./internal/platform/storage ./internal/delivery/web`; JavaScript syntax check; `make check`; `make build`; and `git diff --check`.
+- ⚠️ environment-dependent — No `DATABASE_URL` is configured, PostgreSQL is not listening on local port 5432, and Docker daemon access is denied. Migration 019 passed embedded migration/scanner/default contract tests but could not be applied to a live production-shaped database in this review.
+- ⚠️ environment-dependent — No interactive browser session is available. Responsive/sidebar/card bounds, transparent images, live preview synchronization, and image-error recovery were verified from shared SSR output, CSS/JavaScript paths, syntax checks, and regression tests rather than a manual multi-viewport browser walkthrough.
+- No ❌ items remain.
 
 ### Final acceptance checklist
 

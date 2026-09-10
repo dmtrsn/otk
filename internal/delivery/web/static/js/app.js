@@ -153,21 +153,29 @@
     syncLogoPreview();
   }
 
+  const useHomeCardBackgroundFallback = (image) => {
+    image.hidden = true;
+    const status = document.querySelector("[data-home-card-preview-status]");
+    if (status) status.textContent = "Фоновое изображение недоступно; показан выбранный основной цвет.";
+  };
   document.querySelectorAll("img[data-home-card-background-image]").forEach((image) => {
-    image.addEventListener("error", () => {
-      image.hidden = true;
-      const status = document.querySelector("[data-home-card-preview-status]");
-      if (status) status.textContent = "Фоновое изображение недоступно; показан выбранный основной цвет.";
-    });
+    image.addEventListener("error", () => useHomeCardBackgroundFallback(image));
+    if (image.getAttribute("src") && image.complete && image.naturalWidth === 0) {
+      useHomeCardBackgroundFallback(image);
+    }
   });
 
+  const useHomeCardIconFallback = (image) => {
+    image.hidden = true;
+    image.closest("[data-home-card-icon]")?.classList.remove("has-custom-image");
+    const status = document.querySelector("[data-home-card-preview-status]");
+    if (status) status.textContent = "Изображение значка недоступно; показан встроенный автобус.";
+  };
   document.querySelectorAll("img[data-home-card-icon-image]").forEach((image) => {
-    image.addEventListener("error", () => {
-      image.hidden = true;
-      image.closest("[data-home-card-icon]")?.classList.remove("has-custom-image");
-      const status = document.querySelector("[data-home-card-preview-status]");
-      if (status) status.textContent = "Изображение значка недоступно; показан встроенный автобус.";
-    });
+    image.addEventListener("error", () => useHomeCardIconFallback(image));
+    if (image.getAttribute("src") && image.complete && image.naturalWidth === 0) {
+      useHomeCardIconFallback(image);
+    }
   });
 
   const homeCardSettings = document.querySelector("[data-home-card-settings]");
@@ -220,8 +228,14 @@
       const value = backgroundURL.value.trim();
       const valid = safeImageURL(value);
       backgroundImage.hidden = !value || !valid;
-      if (value && valid) backgroundImage.src = value;
-      else backgroundImage.removeAttribute("src");
+      if (value && valid) {
+        backgroundImage.src = value;
+        if (backgroundImage.complete && backgroundImage.naturalWidth === 0) {
+          useHomeCardBackgroundFallback(backgroundImage);
+        }
+      } else {
+        backgroundImage.removeAttribute("src");
+      }
       backgroundImage.classList.toggle("transport-card-background-cover", backgroundMode?.value !== "contain");
       backgroundImage.classList.toggle("transport-card-background-contain", backgroundMode?.value === "contain");
       if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат фонового изображения.";
@@ -232,8 +246,14 @@
       const valid = safeImageURL(value);
       iconImage.hidden = !value || !valid;
       icon.classList.toggle("has-custom-image", Boolean(value && valid));
-      if (value && valid) iconImage.src = value;
-      else iconImage.removeAttribute("src");
+      if (value && valid) {
+        iconImage.src = value;
+        if (iconImage.complete && iconImage.naturalWidth === 0) {
+          useHomeCardIconFallback(iconImage);
+        }
+      } else {
+        iconImage.removeAttribute("src");
+      }
       if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат изображения значка.";
     };
     let stylesheetTimer;
