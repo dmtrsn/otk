@@ -129,14 +129,14 @@
         </div>
 
         <div class="home-card-settings-group">
-          <h3>Квадратная иллюстрация рядом с картой</h3>
-          <label for="home-card-icon-url">Адрес изображения
+          <h3>Иконка в квадрате</h3>
+          <label for="home-card-icon-url">Адрес иконки
             <input id="home-card-icon-url" name="home_card_icon_url" value="{{.EditSiteSettings.HomeTransportCard.IconURL}}" maxlength="2000" inputmode="url" placeholder="/uploads/2026/09/card-icon.png" data-home-card-icon-url>
-            <small>PNG, JPG, WebP или GIF. Прозрачность PNG сохраняется; пустое поле возвращает текущий встроенный значок автобуса.</small>
+            <small>Изменяется только изображение внутри блока. Форма и фон блока сохраняются. PNG, JPG, WebP или GIF; прозрачность PNG сохраняется.</small>
             {{template "form-error" (index .Errors "home_card_icon_url")}}
           </label>
           <div class="site-settings-actions">
-            <button class="button button-small button-ghost" type="button" data-home-card-icon-clear>Очистить и использовать автобус</button>
+            <button class="button button-small button-ghost" type="button" data-home-card-icon-clear>Сбросить и использовать автобус</button>
             <a class="button button-small button-outline" href="/admin/files" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/static/img/icons.svg#upload"></use></svg>Выбрать в разделе «Файлы»</a>
           </div>
         </div>

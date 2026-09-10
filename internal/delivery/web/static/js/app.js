@@ -167,7 +167,7 @@
 
   const useHomeCardIconFallback = (image) => {
     image.hidden = true;
-    image.closest("[data-home-card-icon]")?.classList.remove("has-custom-image");
+    image.closest("[data-home-card-icon]")?.querySelector("[data-home-card-icon-fallback]")?.removeAttribute("hidden");
     const status = document.querySelector("[data-home-card-preview-status]");
     if (status) status.textContent = "Изображение значка недоступно; показан встроенный автобус.";
   };
@@ -186,8 +186,8 @@
     const backgroundMode = homeCardSettings.querySelector("[data-home-card-background-mode]");
     const backgroundImage = homeCardSettings.querySelector("[data-home-card-background-image]");
     const iconURL = homeCardSettings.querySelector("[data-home-card-icon-url]");
-    const icon = homeCardSettings.querySelector("[data-home-card-icon]");
     const iconImage = homeCardSettings.querySelector("[data-home-card-icon-image]");
+    const iconFallback = homeCardSettings.querySelector("[data-home-card-icon-fallback]");
     const previewStylesheet = document.querySelector("[data-home-card-preview-stylesheet]");
     const previewStatus = homeCardSettings.querySelector("[data-home-card-preview-status]");
     const allowedImageExtension = /\.(png|jpe?g|webp|gif)$/i;
@@ -241,11 +241,11 @@
       if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат фонового изображения.";
     };
     const syncIcon = () => {
-      if (!iconURL || !icon || !iconImage) return;
+      if (!iconURL || !iconImage || !iconFallback) return;
       const value = iconURL.value.trim();
       const valid = safeImageURL(value);
       iconImage.hidden = !value || !valid;
-      icon.classList.toggle("has-custom-image", Boolean(value && valid));
+      iconFallback.hidden = Boolean(value && valid);
       if (value && valid) {
         iconImage.src = value;
         if (iconImage.complete && iconImage.naturalWidth === 0) {

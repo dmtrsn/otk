@@ -41,7 +41,8 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 		`Самара, ул. Крупской, д. 1`,
 		`Главная`, `Транспортная карта`, `name="home_card_background_color" value="#0B73B6"`,
 		`name="home_card_brand_enabled" checked`, `name="home_card_number_text" value="•••• •••• 4382"`,
-		`data-home-card-preview-card`, `data-home-card-icon-url`,
+		`data-home-card-preview-card`, `data-home-card-icon-url`, `Иконка в квадрате`,
+		`Изменяется только изображение внутри блока. Форма и фон блока сохраняются.`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("GET body does not contain %q", expected)
@@ -227,8 +228,9 @@ func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguratio
 	for _, expected := range []string{
 		`src="/uploads/card-background.png"`, `transport-card-background-contain`,
 		`>ГородКарта</span>`, `>ДЕМО 2026</strong>`, `>Тестовый регион</span>`,
-		`>Тестовый билет</span>`, `class="bus-chip has-custom-image"`,
-		`src="/uploads/transparent-icon.png"`, `/home-transport-card.css?v=`,
+		`>Тестовый билет</span>`, `class="bus-chip" data-home-card-icon`,
+		`class="bus-chip-image" src="/uploads/transparent-icon.png"`,
+		`data-home-card-icon-fallback`, `/home-transport-card.css?v=`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("public home does not contain %q", expected)
@@ -236,6 +238,9 @@ func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguratio
 	}
 	if strings.Contains(body, "Скрытый заголовок") {
 		t.Fatal("independently disabled title rendered on the public card")
+	}
+	if strings.Contains(body, "has-custom-image") {
+		t.Fatal("configured icon must not alter the fixed square container")
 	}
 
 	cssRequest := httptest.NewRequest(http.MethodGet, "/home-transport-card.css", nil)
@@ -245,6 +250,40 @@ func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguratio
 		!strings.Contains(cssResponse.Body.String(), "background: #123456;") ||
 		!strings.Contains(cssResponse.Body.String(), ".transport-card-number { color: #FEDCBA; }") {
 		t.Fatalf("public card stylesheet status = %d, body = %s", cssResponse.Code, cssResponse.Body.String())
+	}
+}
+
+func TestHomepageIconPreviewAndPublicRenderingShareFixedContainer(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	card := service.DefaultHomeTransportCard()
+	card.IconURL = "/uploads/landscape-icon.png"
+	repository.settings.HomeTransportCard = card
+
+	adminRequest := siteSettingsAdminRequest(http.MethodGet, "/admin/site-settings", nil, siteSettingsWebAdmin())
+	adminResponse := httptest.NewRecorder()
+	server.Handler().ServeHTTP(adminResponse, adminRequest)
+	if adminResponse.Code != http.StatusOK {
+		t.Fatalf("admin preview status = %d; body = %s", adminResponse.Code, adminResponse.Body.String())
+	}
+
+	publicData := server.baseData(httptest.NewRequest(http.MethodGet, "/", nil), "ОТК", "", "home")
+	publicData.Home.Page = domain.Page{Lead: "Главная"}
+	publicResponse := httptest.NewRecorder()
+	if err := server.render.Render(publicResponse, http.StatusOK, "home", publicData); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, expected := range []string{
+		`class="bus-chip" data-home-card-icon`,
+		`<svg aria-hidden="true" hidden data-home-card-icon-fallback>`,
+		`class="bus-chip-image" src="/uploads/landscape-icon.png"`,
+	} {
+		if !strings.Contains(adminResponse.Body.String(), expected) {
+			t.Errorf("admin preview does not contain shared icon structure %q", expected)
+		}
+		if !strings.Contains(publicResponse.Body.String(), expected) {
+			t.Errorf("public homepage does not contain shared icon structure %q", expected)
+		}
 	}
 }
 
@@ -294,8 +333,21 @@ func TestHomepageTransportCardImageAndIconClearingUseBuiltInFallbacks(t *testing
 	if strings.Contains(body, `data-home-card-background-image`) || strings.Contains(body, `data-home-card-icon-image`) {
 		t.Fatalf("cleared images still rendered configured image elements: %s", body)
 	}
-	if !strings.Contains(body, `<use href="/static/img/icons.svg#bus"></use>`) || strings.Contains(body, `has-custom-image`) {
+	if !strings.Contains(body, `<svg aria-hidden="true" data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>`) {
 		t.Fatal("cleared adjacent icon did not use the built-in bus fallback")
+	}
+	script, err := assets.ReadFile("static/js/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{
+		`iconFallback.hidden = Boolean(value && valid);`,
+		`querySelector("[data-home-card-icon-fallback]")?.removeAttribute("hidden")`,
+		`iconURL.value = "";`,
+	} {
+		if !strings.Contains(string(script), expected) {
+			t.Errorf("icon reset script does not restore only the inner default icon: missing %q", expected)
+		}
 	}
 }
 
@@ -358,7 +410,7 @@ func TestHomepageVisualSettingsDoNotReplaceAuthenticatedCardData(t *testing.T) {
 	}
 }
 
-func TestConfiguredTransparentHomepageIconHasNoForcedWhiteSurface(t *testing.T) {
+func TestHomepageIconUsesFixedSquareAndContainedInnerImage(t *testing.T) {
 	renderer, err := NewRenderer()
 	if err != nil {
 		t.Fatal(err)
@@ -374,16 +426,37 @@ func TestConfiguredTransparentHomepageIconHasNoForcedWhiteSurface(t *testing.T) 
 	if err := renderer.Render(response, http.StatusOK, "home", data); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(response.Body.String(), `class="bus-chip has-custom-image"`) ||
-		!strings.Contains(response.Body.String(), `src="/uploads/transparent-icon.png"`) {
-		t.Fatal("transparent configured icon is not rendered as its original PNG")
+	body := response.Body.String()
+	for _, expected := range []string{
+		`class="bus-chip" data-home-card-icon`,
+		`<svg aria-hidden="true" hidden data-home-card-icon-fallback>`,
+		`class="bus-chip-image" src="/uploads/transparent-icon.png"`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("configured icon markup does not contain %q", expected)
+		}
+	}
+	if strings.Contains(body, "has-custom-image") {
+		t.Fatal("configured icon changed the square container class")
 	}
 	stylesheet, err := assets.ReadFile("static/css/app.css")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(stylesheet), ".bus-chip.has-custom-image {\n  background: transparent;") {
-		t.Fatal("configured transparent icon is forced onto the fallback white surface")
+	css := string(stylesheet)
+	for _, expected := range []string{
+		".bus-chip {\n  position: absolute;",
+		"width: 72px;\n  height: 72px;",
+		"background: #fff;\n  border-radius: 20px;\n  box-shadow: var(--shadow-md);",
+		".bus-chip-image {\n  position: absolute;\n  top: 21%;\n  left: 21%;",
+		"width: 58%;\n  height: 58%;\n  max-width: 58%;\n  max-height: 58%;\n  object-fit: contain;",
+	} {
+		if !strings.Contains(css, expected) {
+			t.Errorf("fixed icon-square CSS does not contain %q", expected)
+		}
+	}
+	if strings.Contains(css, ".bus-chip.has-custom-image") || strings.Contains(css, ".bus-chip-image {\n  background:") {
+		t.Fatal("configured icon CSS changes the square surface instead of only its inner image")
 	}
 }
 
