@@ -103,9 +103,12 @@
         <div class="home-card-settings-group">
           <h3>Надписи на карте</h3>
           <p class="site-settings-note">Каждая надпись включается независимо. Пустое место отключённой надписи убирается из композиции.</p>
+          <div class="site-settings-actions">
+            <button class="button button-small button-ghost" type="button" data-home-card-label-reset-all data-home-card-label-reset-all-confirm="Сбросить все подписи к значениям по умолчанию?">Сбросить все подписи</button>
+          </div>
           <div class="home-card-label-grid">
             {{range .EditHomeCardLabels}}
-            <fieldset class="home-card-label-panel" data-home-card-label-field="{{.Key}}">
+            <fieldset class="home-card-label-panel" data-home-card-label-field="{{.Key}}" data-home-card-label-default-enabled="{{if .Default.Enabled}}true{{else}}false{{end}}" data-home-card-label-default-text="{{.Default.Text}}" data-home-card-label-default-color="{{.Default.Color}}">
               <legend>{{.Heading}}</legend>
               <label class="check-row"><input type="checkbox" name="{{.EnabledField}}" {{if .Value.Enabled}}checked{{end}} data-home-card-label-enabled><span><strong>Показывать</strong></span></label>
               <label for="{{.TextField}}">Текст
@@ -116,6 +119,9 @@
                 <label for="{{.ColorField}}">Цвет текста</label>
                 <div><input type="color" value="{{.Value.Color}}" aria-label="Выбрать цвет: {{.Heading}}" data-color-picker><input id="{{.ColorField}}" name="{{.ColorField}}" value="{{.Value.Color}}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false" required data-color-hex data-home-card-style-color="{{.Key}}"></div>
                 {{template "form-error" (index $.Errors .ColorField)}}
+              </div>
+              <div class="site-settings-actions">
+                <button class="button button-small button-ghost" type="button" data-home-card-label-reset>Сбросить</button>
               </div>
             </fieldset>
             {{end}}

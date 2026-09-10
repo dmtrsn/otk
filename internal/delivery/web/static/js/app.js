@@ -278,6 +278,17 @@
         if (previewStatus) previewStatus.textContent = "Предпросмотр обновлён по значениям формы. Сохраните настройки, чтобы применить их на сайте.";
       }, 120);
     };
+    const resetLabel = (field) => {
+      const enabled = field.querySelector("[data-home-card-label-enabled]");
+      const textInput = field.querySelector("[data-home-card-label-text]");
+      const colorInput = field.querySelector("[data-home-card-style-color]");
+      if (!enabled || !textInput || !colorInput) return;
+      enabled.checked = field.dataset.homeCardLabelDefaultEnabled === "true";
+      textInput.value = field.dataset.homeCardLabelDefaultText || "";
+      colorInput.value = field.dataset.homeCardLabelDefaultColor || "";
+      const picker = colorInput.closest("[data-color-pair]")?.querySelector("[data-color-picker]");
+      if (picker) picker.value = colorInput.value;
+    };
     homeCardSettings.querySelectorAll("[data-home-card-label-enabled], [data-home-card-label-text]").forEach((input) => {
       input.addEventListener("input", syncLabels);
       input.addEventListener("change", syncLabels);
@@ -296,6 +307,23 @@
       iconURL.value = "";
       syncIcon();
       iconURL.focus();
+    });
+    homeCardSettings.querySelectorAll("[data-home-card-label-reset]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const field = button.closest("[data-home-card-label-field]");
+        if (!field) return;
+        resetLabel(field);
+        syncLabels();
+        syncStylesheet();
+        field.querySelector("[data-home-card-label-enabled]")?.focus();
+      });
+    });
+    homeCardSettings.querySelector("[data-home-card-label-reset-all]")?.addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      if (!window.confirm(button.dataset.homeCardLabelResetAllConfirm)) return;
+      homeCardSettings.querySelectorAll("[data-home-card-label-field]").forEach(resetLabel);
+      syncLabels();
+      syncStylesheet();
     });
     syncLabels();
     syncBackground();

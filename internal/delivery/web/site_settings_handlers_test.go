@@ -52,6 +52,141 @@ func TestSiteSettingsAdminRendersCurrentLogoAndNavigation(t *testing.T) {
 	}
 }
 
+func TestHomepageTransportCardLabelResetControlsUseCanonicalDefaults(t *testing.T) {
+	server, _ := newSiteSettingsWebServer(t)
+	request := siteSettingsAdminRequest(http.MethodGet, "/admin/site-settings", nil, siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d; body = %s", response.Code, http.StatusOK, response.Body.String())
+	}
+
+	defaults := service.DefaultHomeTransportCard()
+	body := response.Body.String()
+	for _, expected := range []string{
+		`data-home-card-label-reset-all`,
+		`data-home-card-label-reset-all-confirm="Сбросить все подписи к значениям по умолчанию?"`,
+		`data-home-card-label-default-enabled="true" data-home-card-label-default-text="` + defaults.Brand.Text + `" data-home-card-label-default-color="` + defaults.Brand.Color + `"`,
+		`data-home-card-label-default-enabled="true" data-home-card-label-default-text="` + defaults.Title.Text + `" data-home-card-label-default-color="` + defaults.Title.Color + `"`,
+		`data-home-card-label-default-enabled="true" data-home-card-label-default-text="` + defaults.Number.Text + `" data-home-card-label-default-color="` + defaults.Number.Color + `"`,
+		`data-home-card-label-default-enabled="true" data-home-card-label-default-text="` + defaults.Region.Text + `" data-home-card-label-default-color="` + defaults.Region.Color + `"`,
+		`data-home-card-label-default-enabled="true" data-home-card-label-default-text="` + defaults.Ticket.Text + `" data-home-card-label-default-color="` + defaults.Ticket.Color + `"`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("reset form does not contain canonical default %q", expected)
+		}
+	}
+	if count := strings.Count(body, `data-home-card-label-reset`); count != 7 {
+		t.Fatalf("label reset control markers = %d, want reset-all plus five individual buttons", count)
+	}
+
+	script, err := assets.ReadFile("static/js/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{
+		"const resetLabel = (field) => {",
+		`enabled.checked = field.dataset.homeCardLabelDefaultEnabled === "true";`,
+		"textInput.value = field.dataset.homeCardLabelDefaultText || \"\";",
+		"colorInput.value = field.dataset.homeCardLabelDefaultColor || \"\";",
+		"syncLabels();\n        syncStylesheet();",
+		"window.confirm(button.dataset.homeCardLabelResetAllConfirm)",
+	} {
+		if !strings.Contains(string(script), expected) {
+			t.Errorf("label reset script does not contain %q", expected)
+		}
+	}
+}
+
+func TestHomepageTransportCardIndividualLabelDefaultSubmissionPreservesOtherVisualSettings(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	card := service.DefaultHomeTransportCard()
+	card.BackgroundColor = "#123456"
+	card.BackgroundStyle = "solid"
+	card.BackgroundImageURL = "/uploads/custom-background.png"
+	card.BackgroundImageMode = "contain"
+	card.IconURL = "/uploads/custom-icon.png"
+	card.Brand = domain.HomeTransportCardLabel{Enabled: false, Text: "Другой бренд", Color: "#111111"}
+	card.Title = domain.HomeTransportCardLabel{Enabled: false, Text: "Другая подпись", Color: "#222222"}
+	card.Number = domain.HomeTransportCardLabel{Enabled: false, Text: "ДРУГОЙ НОМЕР", Color: "#333333"}
+
+	// A label reset changes only that label's three submitted controls; Save
+	// continues to persist the completed form, just like the background reset.
+	defaults := service.DefaultHomeTransportCard()
+	card.Title = defaults.Title
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", homeCardForm(card), siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.saveCalls != 1 {
+		t.Fatalf("POST status = %d, saves = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	saved := repository.settings.HomeTransportCard
+	if saved.Title != defaults.Title {
+		t.Fatalf("reset title = %#v, want canonical default %#v", saved.Title, defaults.Title)
+	}
+	if saved.Brand != card.Brand || saved.Number != card.Number {
+		t.Fatalf("individual reset changed adjacent labels: %#v", saved)
+	}
+	if saved.BackgroundColor != card.BackgroundColor || saved.BackgroundStyle != card.BackgroundStyle ||
+		saved.BackgroundImageURL != card.BackgroundImageURL || saved.BackgroundImageMode != card.BackgroundImageMode ||
+		saved.IconURL != card.IconURL {
+		t.Fatalf("individual reset changed background or adjacent icon: %#v", saved)
+	}
+
+	_, _, _, publicCard, err := server.settings.Public(context.Background())
+	if err != nil || publicCard.Title != defaults.Title || publicCard.Brand != card.Brand || publicCard.IconURL != card.IconURL {
+		t.Fatalf("public card after individual reset = %#v, %v", publicCard, err)
+	}
+}
+
+func TestHomepageTransportCardAllLabelDefaultSubmissionPreservesBackgroundAndIcon(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	card := service.DefaultHomeTransportCard()
+	card.BackgroundColor = "#654321"
+	card.BackgroundStyle = "solid"
+	card.BackgroundImageURL = "/uploads/custom-background.png"
+	card.IconURL = "/uploads/custom-icon.png"
+	card.Brand = domain.HomeTransportCardLabel{Enabled: false, Text: "Бренд", Color: "#111111"}
+	card.Title = domain.HomeTransportCardLabel{Enabled: false, Text: "Заголовок", Color: "#222222"}
+	card.Number = domain.HomeTransportCardLabel{Enabled: false, Text: "Номер", Color: "#333333"}
+	card.Region = domain.HomeTransportCardLabel{Enabled: false, Text: "Регион", Color: "#444444"}
+	card.Ticket = domain.HomeTransportCardLabel{Enabled: false, Text: "Билет", Color: "#555555"}
+
+	defaults := service.DefaultHomeTransportCard()
+	card.Brand, card.Title, card.Number, card.Region, card.Ticket =
+		defaults.Brand, defaults.Title, defaults.Number, defaults.Region, defaults.Ticket
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", homeCardForm(card), siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.saveCalls != 1 {
+		t.Fatalf("POST status = %d, saves = %d; body = %s", response.Code, repository.saveCalls, response.Body.String())
+	}
+	saved := repository.settings.HomeTransportCard
+	if saved.Brand != defaults.Brand || saved.Title != defaults.Title || saved.Number != defaults.Number ||
+		saved.Region != defaults.Region || saved.Ticket != defaults.Ticket {
+		t.Fatalf("reset labels = %#v, want canonical defaults %#v", saved, defaults)
+	}
+	if saved.BackgroundColor != card.BackgroundColor || saved.BackgroundStyle != card.BackgroundStyle ||
+		saved.BackgroundImageURL != card.BackgroundImageURL || saved.IconURL != card.IconURL {
+		t.Fatalf("reset-all changed background or adjacent icon: %#v", saved)
+	}
+
+	cssRequest := httptest.NewRequest(http.MethodGet, "/home-transport-card.css", nil)
+	cssResponse := httptest.NewRecorder()
+	server.Handler().ServeHTTP(cssResponse, cssRequest)
+	for _, expected := range []string{
+		`.transport-card-brand { color: ` + defaults.Brand.Color + `; }`,
+		`.transport-card-title { color: ` + defaults.Title.Color + `; }`,
+		`.transport-card-number { color: ` + defaults.Number.Color + `; }`,
+		`.transport-card-region { color: ` + defaults.Region.Color + `; }`,
+		`.transport-card-ticket { color: ` + defaults.Ticket.Color + `; }`,
+	} {
+		if !strings.Contains(cssResponse.Body.String(), expected) {
+			t.Errorf("saved public stylesheet does not contain %q", expected)
+		}
+	}
+}
+
 func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguration(t *testing.T) {
 	server, repository := newSiteSettingsWebServer(t)
 	card := service.DefaultHomeTransportCard()

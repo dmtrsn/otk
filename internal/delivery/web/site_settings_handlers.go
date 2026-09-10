@@ -96,19 +96,20 @@ func submittedHomeCardLabel(r *http.Request, prefix string) domain.HomeTransport
 }
 
 func homeTransportCardLabelFields(card domain.HomeTransportCardSettings) []TransportCardLabelField {
+	defaults := service.DefaultHomeTransportCard()
 	return []TransportCardLabelField{
-		newHomeCardLabelField("brand", "ОТК", 60, card.Brand),
-		newHomeCardLabelField("title", "Транспортная карта", 80, card.Title),
-		newHomeCardLabelField("number", "Демонстрационный номер карты", 60, card.Number),
-		newHomeCardLabelField("region", "Самарская область", 80, card.Region),
-		newHomeCardLabelField("ticket", "Единый билет", 80, card.Ticket),
+		newHomeCardLabelField("brand", "ОТК", 60, card.Brand, defaults.Brand),
+		newHomeCardLabelField("title", "Транспортная карта", 80, card.Title, defaults.Title),
+		newHomeCardLabelField("number", "Демонстрационный номер карты", 60, card.Number, defaults.Number),
+		newHomeCardLabelField("region", "Самарская область", 80, card.Region, defaults.Region),
+		newHomeCardLabelField("ticket", "Единый билет", 80, card.Ticket, defaults.Ticket),
 	}
 }
 
-func newHomeCardLabelField(key, heading string, textLimit int, value domain.HomeTransportCardLabel) TransportCardLabelField {
+func newHomeCardLabelField(key, heading string, textLimit int, value, defaultValue domain.HomeTransportCardLabel) TransportCardLabelField {
 	prefix := "home_card_" + key
 	return TransportCardLabelField{
-		Key: key, Heading: heading, TextLimit: textLimit, Value: value,
+		Key: key, Heading: heading, TextLimit: textLimit, Value: value, Default: defaultValue,
 		EnabledField: prefix + "_enabled", TextField: prefix + "_text", ColorField: prefix + "_color",
 	}
 }

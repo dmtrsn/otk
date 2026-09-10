@@ -63,6 +63,7 @@ type TransportCardLabelField struct {
 	ColorField   string
 	TextLimit    int
 	Value        domain.HomeTransportCardLabel
+	Default      domain.HomeTransportCardLabel
 }
 
 type ViewData struct {

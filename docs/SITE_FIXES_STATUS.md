@@ -346,6 +346,12 @@
 
 ### Focused latest post-acceptance changes review — 2026-09-10
 
+#### Homepage transport-card label reset — 2026-09-10
+
+- Each configurable homepage transport-card label now has a secondary `Сбросить` button. It restores only that label's visibility, text, and text color in the unsaved form and immediately refreshes the shared visual preview.
+- `Сбросить все подписи` restores those three properties for all five labels after the project's existing lightweight browser confirmation. It deliberately leaves the card background, background image, adjacent square icon, and other Site Settings unchanged.
+- The reset values are server-rendered from `service.DefaultHomeTransportCard()`, the existing code-owned default used by safe public rendering and persistence fallback. The editor does not maintain a separate JavaScript default table; changes remain reversible until `Сохранить`, matching the existing background-image reset behavior. Because the established typed columns are non-null and the form saves a complete settings value, saving a reset persists those canonical default values rather than adding nullable per-label overrides.
+
 #### Homepage transport card
 
 - ✅ 1. The administrator-only Site Settings form persists the card background color through the typed settings service and singleton repository.
