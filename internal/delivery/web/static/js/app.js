@@ -165,18 +165,42 @@
     }
   });
 
+  const homeCardIconSpriteURL = "/static/img/icons.svg#bus";
+  const createHomeCardIconFallback = () => {
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("aria-hidden", "true");
+    icon.dataset.homeCardIconFallback = "";
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", homeCardIconSpriteURL);
+    icon.append(use);
+    return icon;
+  };
+  const showHomeCardIconFallback = (container) => {
+    container?.replaceChildren(createHomeCardIconFallback());
+  };
   const useHomeCardIconFallback = (image) => {
-    image.hidden = true;
-    image.closest("[data-home-card-icon]")?.querySelector("[data-home-card-icon-fallback]")?.removeAttribute("hidden");
+    showHomeCardIconFallback(image.closest("[data-home-card-icon]"));
     const status = document.querySelector("[data-home-card-preview-status]");
     if (status) status.textContent = "Изображение значка недоступно; показан встроенный автобус.";
   };
-  document.querySelectorAll("img[data-home-card-icon-image]").forEach((image) => {
+  const watchHomeCardIconImage = (image) => {
     image.addEventListener("error", () => useHomeCardIconFallback(image));
     if (image.getAttribute("src") && image.complete && image.naturalWidth === 0) {
       useHomeCardIconFallback(image);
     }
-  });
+  };
+  const showHomeCardCustomIcon = (container, src) => {
+    const image = document.createElement("img");
+    image.className = "bus-chip-image";
+    image.alt = "";
+    image.setAttribute("aria-hidden", "true");
+    image.dataset.homeCardIconImage = "";
+    container.replaceChildren(image);
+    watchHomeCardIconImage(image);
+    image.src = src;
+    if (image.complete && image.naturalWidth === 0) useHomeCardIconFallback(image);
+  };
+  document.querySelectorAll("img[data-home-card-icon-image]").forEach(watchHomeCardIconImage);
 
   const homeCardSettings = document.querySelector("[data-home-card-settings]");
   if (homeCardSettings) {
@@ -186,8 +210,7 @@
     const backgroundMode = homeCardSettings.querySelector("[data-home-card-background-mode]");
     const backgroundImage = homeCardSettings.querySelector("[data-home-card-background-image]");
     const iconURL = homeCardSettings.querySelector("[data-home-card-icon-url]");
-    const iconImage = homeCardSettings.querySelector("[data-home-card-icon-image]");
-    const iconFallback = homeCardSettings.querySelector("[data-home-card-icon-fallback]");
+    const icon = homeCardSettings.querySelector("[data-home-card-icon]");
     const previewStylesheet = document.querySelector("[data-home-card-preview-stylesheet]");
     const previewStatus = homeCardSettings.querySelector("[data-home-card-preview-status]");
     const allowedImageExtension = /\.(png|jpe?g|webp|gif)$/i;
@@ -241,18 +264,16 @@
       if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат фонового изображения.";
     };
     const syncIcon = () => {
-      if (!iconURL || !iconImage || !iconFallback) return;
+      if (!iconURL || !icon) return;
       const value = iconURL.value.trim();
       const valid = safeImageURL(value);
-      iconImage.hidden = !value || !valid;
-      iconFallback.hidden = Boolean(value && valid);
       if (value && valid) {
-        iconImage.src = value;
-        if (iconImage.complete && iconImage.naturalWidth === 0) {
-          useHomeCardIconFallback(iconImage);
+        const currentImage = icon.querySelector("img[data-home-card-icon-image]");
+        if (currentImage?.getAttribute("src") !== value) {
+          showHomeCardCustomIcon(icon, value);
         }
       } else {
-        iconImage.removeAttribute("src");
+        showHomeCardIconFallback(icon);
       }
       if (previewStatus && value && !valid) previewStatus.textContent = "Проверьте адрес и формат изображения значка.";
     };

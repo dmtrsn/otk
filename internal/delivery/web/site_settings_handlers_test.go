@@ -230,7 +230,7 @@ func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguratio
 		`>ГородКарта</span>`, `>ДЕМО 2026</strong>`, `>Тестовый регион</span>`,
 		`>Тестовый билет</span>`, `class="bus-chip" data-home-card-icon`,
 		`class="bus-chip-image" src="/uploads/transparent-icon.png"`,
-		`data-home-card-icon-fallback`, `/home-transport-card.css?v=`,
+		`/home-transport-card.css?v=`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("public home does not contain %q", expected)
@@ -239,8 +239,10 @@ func TestSiteSettingsAdminSavesAndPublicHomepageRendersTransportCardConfiguratio
 	if strings.Contains(body, "Скрытый заголовок") {
 		t.Fatal("independently disabled title rendered on the public card")
 	}
-	if strings.Contains(body, "has-custom-image") {
-		t.Fatal("configured icon must not alter the fixed square container")
+	iconSlot := homeCardIconSlot(t, body)
+	if strings.Contains(iconSlot, `data-home-card-icon-fallback`) ||
+		strings.Count(iconSlot, `data-home-card-icon-image`) != 1 {
+		t.Fatalf("configured icon must be the only icon in the fixed square: %s", iconSlot)
 	}
 
 	cssRequest := httptest.NewRequest(http.MethodGet, "/home-transport-card.css", nil)
@@ -275,7 +277,6 @@ func TestHomepageIconPreviewAndPublicRenderingShareFixedContainer(t *testing.T) 
 
 	for _, expected := range []string{
 		`class="bus-chip" data-home-card-icon`,
-		`<svg aria-hidden="true" hidden data-home-card-icon-fallback>`,
 		`class="bus-chip-image" src="/uploads/landscape-icon.png"`,
 	} {
 		if !strings.Contains(adminResponse.Body.String(), expected) {
@@ -283,6 +284,16 @@ func TestHomepageIconPreviewAndPublicRenderingShareFixedContainer(t *testing.T) 
 		}
 		if !strings.Contains(publicResponse.Body.String(), expected) {
 			t.Errorf("public homepage does not contain shared icon structure %q", expected)
+		}
+	}
+	for name, body := range map[string]string{
+		"admin preview":   adminResponse.Body.String(),
+		"public homepage": publicResponse.Body.String(),
+	} {
+		iconSlot := homeCardIconSlot(t, body)
+		if strings.Contains(iconSlot, `data-home-card-icon-fallback`) ||
+			strings.Count(iconSlot, `data-home-card-icon-image`) != 1 {
+			t.Errorf("%s does not render exactly one custom icon: %s", name, iconSlot)
 		}
 	}
 }
@@ -333,21 +344,66 @@ func TestHomepageTransportCardImageAndIconClearingUseBuiltInFallbacks(t *testing
 	if strings.Contains(body, `data-home-card-background-image`) || strings.Contains(body, `data-home-card-icon-image`) {
 		t.Fatalf("cleared images still rendered configured image elements: %s", body)
 	}
-	if !strings.Contains(body, `<svg aria-hidden="true" data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>`) {
+	iconSlot := homeCardIconSlot(t, body)
+	if !strings.Contains(iconSlot, `<svg aria-hidden="true" data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>`) ||
+		strings.Count(iconSlot, `data-home-card-icon-fallback`) != 1 {
 		t.Fatal("cleared adjacent icon did not use the built-in bus fallback")
+	}
+	adminRequest := siteSettingsAdminRequest(http.MethodGet, "/admin/site-settings", nil, siteSettingsWebAdmin())
+	adminResponse := httptest.NewRecorder()
+	server.Handler().ServeHTTP(adminResponse, adminRequest)
+	previewSlot := homeCardIconSlot(t, adminResponse.Body.String())
+	if strings.Contains(previewSlot, `data-home-card-icon-image`) ||
+		strings.Count(previewSlot, `data-home-card-icon-fallback`) != 1 {
+		t.Fatalf("default admin preview did not render only the built-in bus: %s", previewSlot)
 	}
 	script, err := assets.ReadFile("static/js/app.js")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, expected := range []string{
-		`iconFallback.hidden = Boolean(value && valid);`,
-		`querySelector("[data-home-card-icon-fallback]")?.removeAttribute("hidden")`,
+		`container?.replaceChildren(createHomeCardIconFallback());`,
+		`container.replaceChildren(image);`,
+		`showHomeCardCustomIcon(icon, value);`,
+		`showHomeCardIconFallback(icon);`,
 		`iconURL.value = "";`,
 	} {
 		if !strings.Contains(string(script), expected) {
 			t.Errorf("icon reset script does not restore only the inner default icon: missing %q", expected)
 		}
+	}
+}
+
+func TestHomepageTransportCardIconResetRestoresOnlyBuiltInBus(t *testing.T) {
+	server, repository := newSiteSettingsWebServer(t)
+	custom := service.DefaultHomeTransportCard()
+	custom.IconURL = "/uploads/custom-icon.png"
+	request := siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", homeCardForm(custom), siteSettingsWebAdmin())
+	response := httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.settings.HomeTransportCard.IconURL != custom.IconURL {
+		t.Fatalf("custom icon save status = %d, settings = %#v", response.Code, repository.settings.HomeTransportCard)
+	}
+
+	reset := custom
+	reset.IconURL = ""
+	request = siteSettingsAdminRequest(http.MethodPost, "/admin/site-settings", homeCardForm(reset), siteSettingsWebAdmin())
+	response = httptest.NewRecorder()
+	server.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusSeeOther || repository.settings.HomeTransportCard.IconURL != "" {
+		t.Fatalf("icon reset status = %d, settings = %#v", response.Code, repository.settings.HomeTransportCard)
+	}
+
+	data := server.baseData(httptest.NewRequest(http.MethodGet, "/", nil), "ОТК", "", "home")
+	data.Home.Page = domain.Page{Lead: "Главная"}
+	response = httptest.NewRecorder()
+	if err := server.render.Render(response, http.StatusOK, "home", data); err != nil {
+		t.Fatal(err)
+	}
+	iconSlot := homeCardIconSlot(t, response.Body.String())
+	if strings.Contains(iconSlot, `data-home-card-icon-image`) ||
+		strings.Count(iconSlot, `data-home-card-icon-fallback`) != 1 {
+		t.Fatalf("icon reset did not restore only the built-in bus: %s", iconSlot)
 	}
 }
 
@@ -377,7 +433,7 @@ func TestHomepageTransportCardImagesStayWithinRoundedBoundsAndRecoverAlreadyFail
 	if count := strings.Count(js, `image.getAttribute("src") && image.complete && image.naturalWidth === 0`); count != 2 {
 		t.Fatalf("already-failed homepage image fallback checks = %d, want background and icon", count)
 	}
-	for _, expected := range []string{"useHomeCardBackgroundFallback(backgroundImage)", "useHomeCardIconFallback(iconImage)"} {
+	for _, expected := range []string{"useHomeCardBackgroundFallback(backgroundImage)", "showHomeCardCustomIcon(icon, value)", "showHomeCardIconFallback(icon)"} {
 		if !strings.Contains(js, expected) {
 			t.Errorf("live homepage preview does not reuse %q", expected)
 		}
@@ -429,15 +485,16 @@ func TestHomepageIconUsesFixedSquareAndContainedInnerImage(t *testing.T) {
 	body := response.Body.String()
 	for _, expected := range []string{
 		`class="bus-chip" data-home-card-icon`,
-		`<svg aria-hidden="true" hidden data-home-card-icon-fallback>`,
 		`class="bus-chip-image" src="/uploads/transparent-icon.png"`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("configured icon markup does not contain %q", expected)
 		}
 	}
-	if strings.Contains(body, "has-custom-image") {
-		t.Fatal("configured icon changed the square container class")
+	iconSlot := homeCardIconSlot(t, body)
+	if strings.Contains(iconSlot, `data-home-card-icon-fallback`) ||
+		strings.Count(iconSlot, `data-home-card-icon-image`) != 1 {
+		t.Fatalf("configured icon did not replace the fallback in the square: %s", iconSlot)
 	}
 	stylesheet, err := assets.ReadFile("static/css/app.css")
 	if err != nil {
@@ -455,9 +512,32 @@ func TestHomepageIconUsesFixedSquareAndContainedInnerImage(t *testing.T) {
 			t.Errorf("fixed icon-square CSS does not contain %q", expected)
 		}
 	}
-	if strings.Contains(css, ".bus-chip.has-custom-image") || strings.Contains(css, ".bus-chip-image {\n  background:") {
+	for _, unexpected := range []string{
+		".bus-chip.has-custom-image", ".bus-chip-image {\n  background:",
+		".bus-chip::before", ".bus-chip::after", ".bus-chip {\n  background-image:",
+		".bus-chip {\n  mask:", ".bus-chip {\n  -webkit-mask:",
+	} {
+		if strings.Contains(css, unexpected) {
+			t.Fatalf("fixed square has a second CSS icon source %q", unexpected)
+		}
+	}
+	if strings.Contains(css, ".bus-chip svg[hidden]") {
 		t.Fatal("configured icon CSS changes the square surface instead of only its inner image")
 	}
+}
+
+func homeCardIconSlot(t *testing.T, body string) string {
+	t.Helper()
+	start := strings.Index(body, `<div class="bus-chip" data-home-card-icon>`)
+	if start < 0 {
+		t.Fatalf("fixed homepage icon square is missing: %s", body)
+	}
+	slot := body[start:]
+	end := strings.Index(slot, "</div>")
+	if end < 0 {
+		t.Fatalf("fixed homepage icon square is not closed: %s", slot)
+	}
+	return slot[:end]
 }
 
 func TestConfiguredPNGLogoRendersWithoutForcedPreviewBackground(t *testing.T) {

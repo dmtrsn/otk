@@ -29,7 +29,10 @@
     <span><small>Баланс карты</small><strong>1 240 ₽</strong></span>
   </div>
   <div class="bus-chip" data-home-card-icon>
-    <svg aria-hidden="true"{{if .Card.IconURL}} hidden{{end}} data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>
-    {{if or .Card.IconURL .Preview}}<img class="bus-chip-image" {{if .Card.IconURL}}src="{{.Card.IconURL}}"{{else}}hidden{{end}} alt="" aria-hidden="true" data-home-card-icon-image>{{end}}
+    {{if .Card.IconURL}}
+    <img class="bus-chip-image" src="{{.Card.IconURL}}" alt="" aria-hidden="true" data-home-card-icon-image>
+    {{else}}
+    <svg aria-hidden="true" data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>
+    {{end}}
   </div>
 {{end}}

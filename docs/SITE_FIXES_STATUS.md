@@ -354,10 +354,11 @@
 
 #### Homepage transport-card fixed icon container — 2026-09-10
 
-- The adjacent `.bus-chip` is now invariant public and preview markup: its shape, responsive dimensions, white background, radius, shadow, rotation, and surrounding composition remain the fixed site design whether or not an administrator supplies an icon URL.
-- The configured raster is a real inner `<img class="bus-chip-image">`, centred inside a bounded 58% content area with `object-fit: contain`. Square, portrait, landscape, and transparent images therefore preserve their aspect ratio, cannot crop meaningful content by default, and cannot grow or recolor the outer square; transparent pixels reveal the square's existing surface.
-- The built-in bus SVG is now explicitly the inner fallback. Clearing/resetting the URL or a load failure hides only the configured inner image and restores that SVG; it does not change the square styling. The administrator wording is `Иконка в квадрате` and explicitly states that only the image inside the block changes.
-- The Site Settings preview and public home both retain the shared `transport-card-visual.gohtml` partial. Rendering and CSS regression tests assert their identical fixed-container/inner-image structure, contained sizing, transparent-image surface, fallback/reset behavior, and absence of custom-container overrides.
+- Root cause of the bus/custom-icon overlap: the shared partial emitted both the `#bus` SVG and custom `<img>`, attempting to hide the SVG with its `hidden` attribute. The global author rule `img, svg { display: block; }` overrode the browser's hidden-state rule for the SVG, leaving the bus visible beneath the image in both public rendering and the live preview.
+- The adjacent `.bus-chip` remains invariant public and preview markup: its shape, responsive dimensions, white background, radius, shadow, rotation, and surrounding composition remain the fixed site design whether or not an administrator supplies an icon URL.
+- The square now has exactly one inner icon node: server rendering emits a contained `<img class="bus-chip-image">` when a custom URL exists, otherwise only the `#bus` fallback SVG. The preview replaces that one node atomically between the image and SVG on edit/reset or image-load failure; it never relies on opacity, layering, or an always-present fallback node.
+- The configured raster is centred inside a bounded 58% content area with `object-fit: contain`. Square, portrait, landscape, and transparent images therefore preserve their aspect ratio, cannot crop meaningful content by default, and cannot grow or recolor the outer square; transparent pixels reveal the square's existing surface.
+- Rendering/CSS regression tests verify default-only, custom-only, reset-to-default, one-icon-only, shared preview/public semantics, fixed-square styling, and absence of `background-image`, mask, or pseudo-element icon sources.
 
 #### Homepage transport card
 

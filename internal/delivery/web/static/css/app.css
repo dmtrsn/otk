@@ -1009,10 +1009,6 @@ h3 {
   object-fit: contain;
 }
 
-.bus-chip img[hidden] {
-  display: none;
-}
-
 .route-line {
   position: absolute;
   z-index: 1;
