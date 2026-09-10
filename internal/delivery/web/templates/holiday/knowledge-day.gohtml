@@ -1,0 +1,30 @@
+{{/* Knowledge Day combines early-autumn leaves with restrained book/pencil references. */}}
+{{define "holiday-header-decoration"}}
+<div class="knowledge-day-header-study" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 300 80" role="presentation" focusable="false">
+    <path class="knowledge-day-pencil" d="m292 8-91 57-20 5 10-18 91-57Z"/>
+    <path class="knowledge-day-pencil-line" d="m191 52 10 13m-20 5 12-4"/>
+    <path class="knowledge-day-leaf" d="M155 27c-25-12-44-4-48 16 20 4 36-1 48-16Zm-43 31c-21-5-34 4-34 19 16 0 27-6 34-19Z"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="knowledge-day-footer-book" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 70" role="presentation" focusable="false">
+    <path class="knowledge-day-book-pages" d="M430 18c74-13 137-6 190 22 53-28 116-35 190-22v35c-74-12-137-4-190 17-53-21-116-29-190-17Z"/>
+    <path class="knowledge-day-book-spine" d="M620 40v30"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="knowledge-day-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} holiday-decoration-medium{{end}}" aria-hidden="true" data-holiday-decoration>
+  {{if .HolidayTheme.Effects.Enabled}}<div class="holiday-drift-field knowledge-day-leaf-field">{{range seq 1 8}}<i class="holiday-drifter knowledge-day-floating-leaf"></i>{{end}}</div>{{end}}
+  <svg class="knowledge-day-hero-book" viewBox="0 0 142 104" role="presentation" focusable="false">
+    <path class="knowledge-day-book-cover" d="M8 22c43-10 60 2 63 18 3-16 20-28 63-18v66c-36-8-57-2-63 13-6-15-27-21-63-13Z"/>
+    <path class="knowledge-day-book-page" d="M14 27c34-7 51 1 57 15v53c-10-13-27-18-57-12Zm114 0c-34-7-51 1-57 15v53c10-13 27-18 57-12Z"/>
+    <path class="knowledge-day-book-lines" d="M23 43h32M23 54h38M23 65h31m64-22H85m32 11H79m38 11H86"/>
+  </svg>
+</div>
+{{end}}

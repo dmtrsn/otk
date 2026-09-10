@@ -1,0 +1,29 @@
+{{/* Defender's Day uses disciplined geometry and small stars; no combat imagery. */}}
+{{define "holiday-header-decoration"}}
+<div class="defenders-header-band{{if .HolidayTheme.Effects.Enabled}} holiday-accent-motion{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 42" role="presentation" focusable="false">
+    <path class="defenders-band-main" d="M8 27h276l24-14h624l24 14h276"/>
+    <path class="defenders-band-edge" d="M8 34h286l22-13h608l22 13h286"/>
+    <path class="defenders-star" d="m620 4 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="defenders-footer-line" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 58" role="presentation" focusable="false">
+    <path class="defenders-footer-rule" d="M18 18h468l24 17h220l24-17h468"/>
+    <path class="defenders-footer-star" d="m544 10 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Zm152 0 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="defenders-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} holiday-decoration-medium{{end}}{{if .HolidayTheme.Effects.Enabled}} holiday-accent-motion{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg class="defenders-hero-geometry" viewBox="0 0 560 390" preserveAspectRatio="none" role="presentation" focusable="false">
+    <path class="defenders-hero-arc" d="M36 304C3 183 71 65 193 25M524 86c26 84 4 172-61 229"/>
+    <path class="defenders-hero-chevron" d="m57 90 28-18 28 18M447 314l28-18 28 18"/>
+    <path class="defenders-hero-star" d="m472 54 7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2Z"/>
+  </svg>
+</div>
+{{end}}

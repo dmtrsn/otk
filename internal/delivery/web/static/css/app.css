@@ -5221,6 +5221,726 @@ td small {
   to { transform: translate3d(13px, 18px, 0) rotate(16deg); }
 }
 
+/* Additional holiday themes: shared safe placement and bounded motion */
+.holiday-theme-defenders-day .header-top,
+.holiday-theme-defenders-day .header-main,
+.holiday-theme-defenders-day .main-nav,
+.holiday-theme-womens-day .header-top,
+.holiday-theme-womens-day .header-main,
+.holiday-theme-womens-day .main-nav,
+.holiday-theme-victory-day .header-top,
+.holiday-theme-victory-day .header-main,
+.holiday-theme-victory-day .main-nav,
+.holiday-theme-russia-day .header-top,
+.holiday-theme-russia-day .header-main,
+.holiday-theme-russia-day .main-nav,
+.holiday-theme-knowledge-day .header-top,
+.holiday-theme-knowledge-day .header-main,
+.holiday-theme-knowledge-day .main-nav,
+.holiday-theme-national-unity-day .header-top,
+.holiday-theme-national-unity-day .header-main,
+.holiday-theme-national-unity-day .main-nav {
+  position: relative;
+  z-index: 2;
+}
+
+.holiday-theme-defenders-day .site-footer,
+.holiday-theme-womens-day .site-footer,
+.holiday-theme-victory-day .site-footer,
+.holiday-theme-russia-day .site-footer,
+.holiday-theme-knowledge-day .site-footer,
+.holiday-theme-national-unity-day .site-footer {
+  position: relative;
+  overflow: hidden;
+  padding-top: 5rem;
+}
+
+.holiday-theme-defenders-day .footer-grid,
+.holiday-theme-defenders-day .footer-bottom,
+.holiday-theme-womens-day .footer-grid,
+.holiday-theme-womens-day .footer-bottom,
+.holiday-theme-victory-day .footer-grid,
+.holiday-theme-victory-day .footer-bottom,
+.holiday-theme-russia-day .footer-grid,
+.holiday-theme-russia-day .footer-bottom,
+.holiday-theme-knowledge-day .footer-grid,
+.holiday-theme-knowledge-day .footer-bottom,
+.holiday-theme-national-unity-day .footer-grid,
+.holiday-theme-national-unity-day .footer-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.defenders-hero-decoration,
+.womens-day-hero-decoration,
+.victory-day-hero-decoration,
+.russia-day-hero-decoration,
+.knowledge-day-hero-decoration,
+.unity-day-hero-decoration {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.defenders-hero-geometry,
+.victory-day-hero-emblem,
+.russia-day-hero-waves,
+.unity-day-hero-links {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.holiday-drift-field {
+  position: absolute;
+  inset: 2% 3%;
+  overflow: hidden;
+  border-radius: 34% 28% 36% 26%;
+  opacity: .58;
+}
+
+.holiday-decoration-medium .holiday-drift-field {
+  opacity: .78;
+}
+
+.holiday-drifter {
+  position: absolute;
+  top: 8%;
+  left: 12%;
+  display: block;
+  animation: holiday-ornament-drift 9s ease-in-out infinite alternate;
+}
+
+.holiday-drifter:nth-child(2) { top: 21%; left: 34%; animation-delay: -6.1s; animation-duration: 10.3s; }
+.holiday-drifter:nth-child(3) { top: 6%; left: 57%; animation-delay: -2.7s; animation-duration: 8.4s; }
+.holiday-drifter:nth-child(4) { top: 27%; left: 78%; animation-delay: -7.4s; animation-duration: 11.2s; }
+.holiday-drifter:nth-child(5) { top: 51%; left: 91%; animation-delay: -4.2s; animation-duration: 9.6s; }
+.holiday-drifter:nth-child(6) { top: 72%; left: 80%; animation-delay: -1.4s; animation-duration: 10.8s; }
+.holiday-drifter:nth-child(7) { top: 84%; left: 52%; animation-delay: -8.1s; animation-duration: 9.1s; }
+.holiday-drifter:nth-child(8) { top: 66%; left: 18%; animation-delay: -5.3s; animation-duration: 11.5s; }
+
+.womens-day-hero-decoration:not(.holiday-decoration-medium) .holiday-drifter:nth-child(n+6),
+.knowledge-day-hero-decoration:not(.holiday-decoration-medium) .holiday-drifter:nth-child(n+6) {
+  display: none;
+}
+
+.holiday-accent-motion .defenders-star,
+.holiday-accent-motion .defenders-hero-star,
+.holiday-accent-motion .victory-day-star,
+.holiday-accent-motion .victory-day-hero-star,
+.holiday-accent-motion .russia-day-spark,
+.holiday-accent-motion .unity-day-link-center,
+.holiday-accent-motion .unity-day-hero-center {
+  animation: holiday-accent-breathe 9s ease-in-out infinite;
+}
+
+@keyframes holiday-ornament-drift {
+  from { transform: translate3d(-5px, -7px, 0) rotate(-10deg); }
+  to { transform: translate3d(12px, 17px, 0) rotate(18deg); }
+}
+
+@keyframes holiday-accent-breathe {
+  0%, 76%, 100% { opacity: .62; }
+  84% { opacity: 1; }
+}
+
+/* Defender of the Fatherland Day */
+.holiday-theme-defenders-day .site-header {
+  box-shadow: 0 8px 28px rgba(20, 47, 76, .1);
+}
+
+.holiday-theme-defenders-day .header-top {
+  background: linear-gradient(90deg, #142f4c, var(--blue-700), #142f4c);
+}
+
+.defenders-header-band {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -18px;
+  left: 0;
+  height: 42px;
+  overflow: hidden;
+}
+
+.defenders-header-band svg,
+.defenders-footer-line svg {
+  display: block;
+  width: min(calc(100% - 32px), 1240px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.defenders-band-main,
+.defenders-band-edge,
+.defenders-footer-rule {
+  fill: none;
+  stroke: var(--blue-700);
+  stroke-linecap: square;
+  stroke-width: 3;
+}
+
+.defenders-band-edge,
+.defenders-footer-rule {
+  stroke: var(--theme-accent);
+  stroke-width: 1.4;
+  opacity: .74;
+}
+
+.defenders-star,
+.defenders-footer-star,
+.defenders-hero-star {
+  fill: var(--theme-accent);
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.holiday-theme-defenders-day .holiday-greeting {
+  background: linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
+}
+
+.holiday-theme-defenders-day .hero {
+  background:
+    linear-gradient(115deg, transparent 68%, rgba(40, 81, 122, .08) 68% 72%, transparent 72%),
+    radial-gradient(circle at 86% 30%, rgba(255, 255, 255, .86), transparent 17rem),
+    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+}
+
+.defenders-hero-arc,
+.defenders-hero-chevron {
+  fill: none;
+  stroke: var(--blue-700);
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+  opacity: .38;
+}
+
+.defenders-hero-chevron {
+  stroke: var(--theme-accent);
+  stroke-width: 3;
+  opacity: .68;
+}
+
+.defenders-hero-star {
+  transform-origin: 472px 77px;
+}
+
+.holiday-decoration-medium .defenders-hero-arc,
+.holiday-decoration-medium .defenders-hero-chevron {
+  opacity: .72;
+}
+
+.defenders-footer-line {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 58px;
+}
+
+/* International Women's Day */
+.holiday-theme-womens-day .site-header {
+  box-shadow: 0 8px 28px rgba(78, 38, 63, .09);
+}
+
+.holiday-theme-womens-day .header-top {
+  background: linear-gradient(90deg, var(--blue-900), #7a3558);
+}
+
+.womens-day-header-flowers {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -34px;
+  width: clamp(190px, 22vw, 280px);
+  height: 84px;
+  overflow: hidden;
+}
+
+.womens-day-header-flowers svg,
+.womens-day-card-posy,
+.womens-day-footer-flowers svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.womens-day-stem,
+.womens-day-posy-stem,
+.womens-day-footer-stem {
+  fill: none;
+  stroke: var(--blue-700);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.womens-day-leaves,
+.womens-day-posy-leaves {
+  fill: #65906d;
+  stroke: #416b4c;
+  stroke-width: .7;
+}
+
+.womens-day-bloom,
+.womens-day-posy-blooms,
+.womens-day-footer-blooms {
+  fill: var(--theme-accent-soft);
+  stroke: var(--theme-accent);
+  stroke-width: 1;
+}
+
+.womens-day-bloom-heart {
+  fill: #d69a48;
+  stroke: var(--surface);
+}
+
+.holiday-theme-womens-day .holiday-greeting {
+  background:
+    radial-gradient(ellipse at 90% 10%, var(--theme-accent-soft), transparent 12rem),
+    linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
+}
+
+.holiday-theme-womens-day .hero {
+  background:
+    radial-gradient(ellipse at 82% 28%, rgba(255, 255, 255, .92), transparent 20rem),
+    radial-gradient(ellipse at 96% 82%, var(--theme-accent-soft), transparent 15rem),
+    linear-gradient(132deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+}
+
+.womens-day-card-posy {
+  position: absolute;
+  z-index: 3;
+  top: 242px;
+  left: 10px;
+  width: 148px;
+  height: 118px;
+  filter: drop-shadow(0 6px 8px rgba(78, 38, 63, .12));
+  transform: rotate(-7deg);
+}
+
+.womens-day-petal {
+  width: 9px;
+  height: 14px;
+  background: var(--theme-accent-soft);
+  border: 1px solid rgba(185, 79, 121, .5);
+  border-radius: 80% 18% 72% 24%;
+}
+
+.womens-day-footer-flowers {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 62px;
+  opacity: .8;
+}
+
+.womens-day-footer-stem {
+  stroke: #a7c6ad;
+  opacity: .72;
+}
+
+/* Victory Day */
+.holiday-theme-victory-day .site-header {
+  box-shadow: 0 8px 28px rgba(78, 29, 29, .1);
+}
+
+.holiday-theme-victory-day .header-top {
+  background: linear-gradient(90deg, #4e1d1d, var(--blue-700), #4e1d1d);
+}
+
+.victory-day-header-ribbon {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -20px;
+  left: 0;
+  height: 48px;
+  overflow: hidden;
+}
+
+.victory-day-header-ribbon svg,
+.victory-day-footer-memorial svg {
+  display: block;
+  width: min(calc(100% - 32px), 1240px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.victory-day-ribbon,
+.victory-day-ribbon-shadow,
+.victory-day-footer-arc {
+  fill: none;
+  stroke: var(--theme-accent);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.victory-day-ribbon-shadow {
+  stroke: var(--blue-900);
+  stroke-width: 1.5;
+  opacity: .7;
+}
+
+.victory-day-star,
+.victory-day-footer-star,
+.victory-day-hero-star {
+  fill: var(--theme-accent);
+  stroke: #f9f0dc;
+  stroke-width: 1;
+}
+
+.holiday-theme-victory-day .holiday-greeting {
+  background: linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
+  border-bottom-color: rgba(138, 41, 43, .2);
+}
+
+.holiday-theme-victory-day .hero {
+  background:
+    radial-gradient(circle at 82% 32%, rgba(255, 255, 255, .78), transparent 19rem),
+    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+}
+
+.victory-day-laurel {
+  fill: none;
+  stroke: var(--theme-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: .45;
+}
+
+.victory-day-hero-star {
+  transform-origin: 469px 72px;
+}
+
+.holiday-decoration-medium .victory-day-laurel {
+  opacity: .7;
+}
+
+.victory-day-footer-memorial {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 66px;
+}
+
+.victory-day-footer-arc {
+  stroke-width: 1.5;
+  opacity: .7;
+}
+
+/* Russia Day */
+.holiday-theme-russia-day .site-header {
+  box-shadow: 0 8px 28px rgba(23, 59, 115, .08);
+}
+
+.holiday-theme-russia-day .header-top {
+  background: linear-gradient(90deg, #173b73, var(--blue-700));
+}
+
+.russia-day-header-waves {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -19px;
+  left: 0;
+  height: 45px;
+  overflow: hidden;
+}
+
+.russia-day-header-waves svg,
+.russia-day-footer-waves svg {
+  display: block;
+  width: min(calc(100% - 32px), 1240px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.russia-wave-white,
+.russia-wave-blue,
+.russia-wave-red {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.russia-wave-white { stroke: #fff; filter: drop-shadow(0 0 1px rgba(23, 59, 115, .35)); }
+.russia-wave-blue { stroke: #2457a5; }
+.russia-wave-red { stroke: #b72f3d; }
+
+.holiday-theme-russia-day .holiday-greeting {
+  background:
+    linear-gradient(90deg, transparent 0 72%, rgba(183, 47, 61, .06)),
+    var(--surface);
+}
+
+.holiday-theme-russia-day .hero {
+  background:
+    radial-gradient(circle at 84% 29%, rgba(255, 255, 255, .94), transparent 21rem),
+    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+}
+
+.russia-day-hero-waves .russia-wave-white,
+.russia-day-hero-waves .russia-wave-blue,
+.russia-day-hero-waves .russia-wave-red {
+  stroke-width: 7;
+  vector-effect: non-scaling-stroke;
+  opacity: .64;
+}
+
+.russia-day-spark {
+  fill: #b72f3d;
+  stroke: var(--surface);
+  stroke-width: 1;
+  transform-origin: 482px 69px;
+}
+
+.holiday-decoration-medium .russia-day-hero-waves path {
+  opacity: .9;
+}
+
+.russia-day-footer-waves {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 56px;
+}
+
+.russia-day-footer-waves .russia-wave-white {
+  opacity: .9;
+}
+
+/* Knowledge Day */
+.holiday-theme-knowledge-day .site-header {
+  box-shadow: 0 8px 28px rgba(69, 41, 14, .09);
+}
+
+.holiday-theme-knowledge-day .header-top {
+  background: linear-gradient(90deg, #45290e, var(--blue-700));
+}
+
+.knowledge-day-header-study {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -34px;
+  width: clamp(205px, 24vw, 300px);
+  height: 80px;
+  overflow: hidden;
+}
+
+.knowledge-day-header-study svg,
+.knowledge-day-hero-book,
+.knowledge-day-footer-book svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.knowledge-day-pencil {
+  fill: var(--theme-accent-soft);
+  stroke: var(--blue-900);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.knowledge-day-pencil-line {
+  fill: none;
+  stroke: var(--theme-accent);
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+
+.knowledge-day-leaf {
+  fill: #bd742f;
+  stroke: #754512;
+  stroke-width: .8;
+}
+
+.holiday-theme-knowledge-day .holiday-greeting {
+  background:
+    linear-gradient(90deg, transparent 0 95%, rgba(117, 69, 18, .08) 95%),
+    linear-gradient(var(--surface), var(--theme-hero-background-start));
+  background-size: 24px 100%, auto;
+}
+
+.holiday-theme-knowledge-day .hero {
+  background:
+    linear-gradient(rgba(184, 91, 32, .045) 1px, transparent 1px),
+    radial-gradient(circle at 84% 31%, rgba(255, 255, 255, .9), transparent 20rem),
+    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+  background-size: 100% 32px, auto, auto;
+}
+
+.knowledge-day-hero-book {
+  position: absolute;
+  z-index: 3;
+  top: 252px;
+  left: 6px;
+  width: 142px;
+  height: 104px;
+  filter: drop-shadow(0 6px 8px rgba(69, 41, 14, .15));
+  transform: rotate(-5deg);
+}
+
+.knowledge-day-book-cover {
+  fill: var(--theme-accent);
+  stroke: var(--blue-900);
+  stroke-width: 1.5;
+}
+
+.knowledge-day-book-page {
+  fill: #fffaf0;
+  stroke: #b99364;
+  stroke-width: 1;
+}
+
+.knowledge-day-book-lines,
+.knowledge-day-book-spine {
+  fill: none;
+  stroke: #9b7951;
+  stroke-linecap: round;
+  stroke-width: 1.2;
+}
+
+.knowledge-day-floating-leaf {
+  width: 12px;
+  height: 18px;
+  background: #bd742f;
+  border: 1px solid #754512;
+  border-radius: 90% 12% 90% 12%;
+}
+
+.knowledge-day-floating-leaf:nth-child(3n) {
+  background: #d39a35;
+}
+
+.knowledge-day-floating-leaf:nth-child(even) {
+  background: #9f5630;
+}
+
+.knowledge-day-footer-book {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  right: 0;
+  left: 0;
+  height: 70px;
+}
+
+.knowledge-day-book-pages {
+  fill: none;
+  stroke: #d6b77e;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  opacity: .84;
+}
+
+/* National Unity Day */
+.holiday-theme-national-unity-day .site-header {
+  box-shadow: 0 8px 28px rgba(23, 38, 63, .1);
+}
+
+.holiday-theme-national-unity-day .header-top {
+  background: linear-gradient(90deg, #17263f, var(--blue-700), #17263f);
+}
+
+.unity-day-header-knot {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: -19px;
+  left: 0;
+  height: 48px;
+  overflow: hidden;
+}
+
+.unity-day-header-knot svg,
+.unity-day-footer-chain svg {
+  display: block;
+  width: min(calc(100% - 32px), 1240px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.unity-day-rule,
+.unity-day-footer-rule,
+.unity-day-hero-arc {
+  fill: none;
+  stroke: var(--blue-700);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: .5;
+}
+
+.unity-day-link,
+.unity-day-footer-link,
+.unity-day-footer-center,
+.unity-day-hero-link,
+.unity-day-hero-center {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.unity-day-link-blue,
+.unity-day-footer-link,
+.unity-day-hero-link {
+  stroke: var(--blue-700);
+}
+
+.unity-day-link-red {
+  stroke: var(--theme-accent);
+}
+
+.unity-day-link-center,
+.unity-day-footer-center,
+.unity-day-hero-center {
+  stroke: #b58c54;
+}
+
+.holiday-theme-national-unity-day .holiday-greeting {
+  background:
+    linear-gradient(120deg, rgba(48, 71, 109, .06), transparent 30%),
+    linear-gradient(90deg, var(--surface), var(--theme-hero-background-start));
+}
+
+.holiday-theme-national-unity-day .hero {
+  background:
+    linear-gradient(45deg, transparent 47%, rgba(48, 71, 109, .025) 47% 53%, transparent 53%) 0 0 / 64px 64px,
+    radial-gradient(circle at 83% 31%, rgba(255, 255, 255, .82), transparent 20rem),
+    linear-gradient(135deg, var(--theme-hero-background-start), var(--theme-hero-background-end));
+}
+
+.unity-day-hero-links {
+  opacity: .64;
+}
+
+.holiday-decoration-medium .unity-day-hero-links {
+  opacity: .9;
+}
+
+.unity-day-footer-chain {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 64px;
+}
+
 .sticky-panel {
   position: static;
 }
@@ -5462,6 +6182,17 @@ td small {
     width: calc(100% - 24px);
   }
 
+  .defenders-header-band svg,
+  .defenders-footer-line svg,
+  .victory-day-header-ribbon svg,
+  .victory-day-footer-memorial svg,
+  .russia-day-header-waves svg,
+  .russia-day-footer-waves svg,
+  .unity-day-header-knot svg,
+  .unity-day-footer-chain svg {
+    width: calc(100% - 24px);
+  }
+
   .header-main {
     gap: 1rem;
   }
@@ -5519,6 +6250,29 @@ td small {
 
   .holiday-theme-spring .main-nav {
     z-index: 4;
+  }
+
+  .holiday-theme-defenders-day .main-nav,
+  .holiday-theme-womens-day .main-nav,
+  .holiday-theme-victory-day .main-nav,
+  .holiday-theme-russia-day .main-nav,
+  .holiday-theme-knowledge-day .main-nav,
+  .holiday-theme-national-unity-day .main-nav {
+    z-index: 4;
+  }
+
+  .defenders-header-band,
+  .victory-day-header-ribbon,
+  .russia-day-header-waves,
+  .unity-day-header-knot {
+    bottom: -15px;
+    height: 40px;
+  }
+
+  .womens-day-header-flowers,
+  .knowledge-day-header-study {
+    bottom: -30px;
+    width: 220px;
   }
 
   .header-main {
@@ -5752,6 +6506,42 @@ td small {
     top: -42px;
     width: 220px;
     height: 145px;
+  }
+
+  .defenders-header-band,
+  .victory-day-header-ribbon,
+  .russia-day-header-waves,
+  .unity-day-header-knot {
+    bottom: -12px;
+    height: 34px;
+  }
+
+  .womens-day-header-flowers,
+  .knowledge-day-header-study {
+    bottom: -27px;
+    width: 185px;
+    height: 68px;
+  }
+
+  .womens-day-card-posy,
+  .knowledge-day-hero-book {
+    top: 210px;
+    left: 0;
+    width: 116px;
+    height: 86px;
+  }
+
+  .holiday-drifter:nth-child(n+7) {
+    display: none;
+  }
+
+  .holiday-theme-defenders-day .site-footer,
+  .holiday-theme-womens-day .site-footer,
+  .holiday-theme-victory-day .site-footer,
+  .holiday-theme-russia-day .site-footer,
+  .holiday-theme-knowledge-day .site-footer,
+  .holiday-theme-national-unity-day .site-footer {
+    padding-top: 4.5rem;
   }
 
   .container,
@@ -6039,6 +6829,54 @@ td small {
     height: 118px;
   }
 
+  .defenders-header-band,
+  .victory-day-header-ribbon,
+  .russia-day-header-waves,
+  .unity-day-header-knot {
+    bottom: -9px;
+    height: 29px;
+  }
+
+  .defenders-header-band svg,
+  .defenders-footer-line svg,
+  .victory-day-header-ribbon svg,
+  .victory-day-footer-memorial svg,
+  .russia-day-header-waves svg,
+  .russia-day-footer-waves svg,
+  .unity-day-header-knot svg,
+  .unity-day-footer-chain svg {
+    width: calc(100% - 12px);
+  }
+
+  .womens-day-header-flowers,
+  .knowledge-day-header-study {
+    bottom: -21px;
+    width: 145px;
+    height: 56px;
+  }
+
+  .womens-day-card-posy,
+  .knowledge-day-hero-book {
+    top: 166px;
+    left: -3px;
+    width: 92px;
+    height: 68px;
+  }
+
+  .holiday-drifter:nth-child(n+5),
+  .defenders-hero-chevron {
+    display: none;
+  }
+
+  .holiday-theme-defenders-day .site-footer,
+  .holiday-theme-womens-day .site-footer,
+  .holiday-theme-victory-day .site-footer,
+  .holiday-theme-russia-day .site-footer,
+  .holiday-theme-knowledge-day .site-footer,
+  .holiday-theme-national-unity-day .site-footer {
+    padding-top: 4rem;
+  }
+
   h1 {
     font-size: 2.25rem;
   }
@@ -6241,6 +7079,18 @@ td small {
 
 @media (prefers-reduced-motion: reduce) {
 
+  .holiday-theme-defenders-day .defenders-star,
+  .holiday-theme-defenders-day .defenders-hero-star,
+  .holiday-theme-womens-day .holiday-drifter,
+  .holiday-theme-victory-day .victory-day-star,
+  .holiday-theme-victory-day .victory-day-hero-star,
+  .holiday-theme-russia-day .russia-day-spark,
+  .holiday-theme-knowledge-day .holiday-drifter,
+  .holiday-theme-national-unity-day .unity-day-link-center,
+  .holiday-theme-national-unity-day .unity-day-hero-center {
+    animation: none !important;
+  }
+
   .holiday-theme-new-year .new-year-light,
   .holiday-theme-new-year .new-year-route-sparkles i,
   .holiday-theme-new-year .new-year-snowflake {
@@ -6298,12 +7148,24 @@ td small {
 
 @media (forced-colors: active) {
   .holiday-theme-new-year [data-holiday-decoration],
-  .holiday-theme-spring [data-holiday-decoration] {
+  .holiday-theme-spring [data-holiday-decoration],
+  .holiday-theme-defenders-day [data-holiday-decoration],
+  .holiday-theme-womens-day [data-holiday-decoration],
+  .holiday-theme-victory-day [data-holiday-decoration],
+  .holiday-theme-russia-day [data-holiday-decoration],
+  .holiday-theme-knowledge-day [data-holiday-decoration],
+  .holiday-theme-national-unity-day [data-holiday-decoration] {
     display: none;
   }
 
   .holiday-theme-new-year .holiday-greeting-inner,
-  .holiday-theme-spring .holiday-greeting-inner {
+  .holiday-theme-spring .holiday-greeting-inner,
+  .holiday-theme-defenders-day .holiday-greeting-inner,
+  .holiday-theme-womens-day .holiday-greeting-inner,
+  .holiday-theme-victory-day .holiday-greeting-inner,
+  .holiday-theme-russia-day .holiday-greeting-inner,
+  .holiday-theme-knowledge-day .holiday-greeting-inner,
+  .holiday-theme-national-unity-day .holiday-greeting-inner {
     border-left-color: Highlight;
   }
 }

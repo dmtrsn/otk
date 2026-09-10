@@ -991,6 +991,112 @@ func TestSpringStylesHaveMotionAndInteractionGuards(t *testing.T) {
 	}
 }
 
+func TestAdditionalHolidayThemeCompositionsPreserveHomepageConfiguration(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		key       domain.HolidayThemeKey
+		bodyClass string
+		markers   []string
+	}{
+		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}},
+		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-footer-flowers"}},
+		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-footer-memorial"}},
+		{domain.HolidayThemeRussiaDay, "holiday-theme-russia-day", []string{"russia-day-header-waves", "russia-day-hero-decoration", "russia-day-footer-waves"}},
+		{domain.HolidayThemeKnowledgeDay, "holiday-theme-knowledge-day", []string{"knowledge-day-header-study", "knowledge-day-hero-decoration", "knowledge-day-footer-book"}},
+		{domain.HolidayThemeNationalUnityDay, "holiday-theme-national-unity-day", []string{"unity-day-header-knot", "unity-day-hero-decoration", "unity-day-footer-chain"}},
+	}
+
+	card := service.DefaultHomeTransportCard()
+	card.BackgroundImageURL = "/uploads/holiday-safe-card.png"
+	card.BackgroundImageMode = "contain"
+	card.IconURL = "/uploads/holiday-safe-icon.png"
+	card.Brand.Text = "Настроенный бренд"
+	card.Title.Text = "Настроенный заголовок"
+	card.Number.Text = "НАСТРОЕННЫЙ НОМЕР"
+	menu := []MenuItem{{Item: domain.NavigationItem{Label: "Карты", TargetType: "custom", CustomURL: "/cards"}, URL: "/cards"}}
+
+	for _, test := range tests {
+		t.Run(string(test.key), func(t *testing.T) {
+			theme := newHolidayThemeView(domain.ActiveHolidayTheme{
+				Key: test.key, GreetingTitle: "Праздничное поздравление",
+				Effects:   domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium},
+				UpdatedAt: time.Date(2026, time.September, 10, 12, 0, 0, 0, time.UTC),
+			})
+			data := ViewData{
+				Title: "ОТК", Year: 2026, Branding: service.DefaultSiteBranding(),
+				Footer: service.DefaultSiteFooter(), Menu: menu,
+				Home:                       domain.HomeContent{Page: domain.Page{Lead: "Главная"}},
+				HomeTransportCardVisual:    TransportCardVisualView{Card: card},
+				TransportCardStylesheetURL: "/home-transport-card.css?v=42",
+				HolidayTheme:               theme,
+			}
+			response := httptest.NewRecorder()
+			if err := renderer.Render(response, http.StatusOK, "home", data); err != nil {
+				t.Fatal(err)
+			}
+			body := response.Body.String()
+			for _, expected := range append(test.markers, []string{
+				`class="holiday-theme ` + test.bodyClass + `" data-holiday-theme="` + string(test.key) + `"`,
+				`src="/uploads/holiday-safe-card.png"`,
+				`>Настроенный бренд</span>`,
+				`>Настроенный заголовок</small>`,
+				`>НАСТРОЕННЫЙ НОМЕР</strong>`,
+				`class="bus-chip-image" src="/uploads/holiday-safe-icon.png"`,
+				`<nav class="main-nav"`,
+				`href="/cards"`,
+			}...) {
+				if !strings.Contains(body, expected) {
+					t.Errorf("themed home does not contain %q", expected)
+				}
+			}
+			if count := strings.Count(body, `data-holiday-decoration`); count != 3 {
+				t.Errorf("decoration root count = %d, want header, home, and footer roots", count)
+			}
+			iconSlot := homeCardIconSlot(t, body)
+			if strings.Contains(iconSlot, `data-home-card-icon-fallback`) || strings.Count(iconSlot, `data-home-card-icon-image`) != 1 {
+				t.Errorf("theme replaced configured adjacent icon: %s", iconSlot)
+			}
+			if holidayCSS, cardCSS := strings.Index(body, `/holiday-theme.css?v=`), strings.Index(body, `/home-transport-card.css?v=42`); holidayCSS < 0 || cardCSS <= holidayCSS {
+				t.Errorf("administrator card stylesheet must follow holiday palette stylesheet")
+			}
+		})
+	}
+}
+
+func TestAdditionalHolidayStylesReuseMotionAndSafetyPrimitives(t *testing.T) {
+	t.Parallel()
+	contents, err := assets.ReadFile("static/css/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheet := string(contents)
+	for _, expected := range []string{
+		"@keyframes holiday-ornament-drift",
+		"@keyframes holiday-accent-breathe",
+		".holiday-theme-womens-day .holiday-drifter,",
+		".holiday-theme-knowledge-day .holiday-drifter,",
+		".holiday-theme-national-unity-day [data-holiday-decoration]",
+	} {
+		if !strings.Contains(stylesheet, expected) {
+			t.Errorf("additional holiday stylesheet does not contain %q", expected)
+		}
+	}
+	for _, bodyClass := range []string{
+		"holiday-theme-defenders-day", "holiday-theme-womens-day", "holiday-theme-victory-day",
+		"holiday-theme-russia-day", "holiday-theme-knowledge-day", "holiday-theme-national-unity-day",
+	} {
+		for _, protected := range []string{".transport-card", ".bus-chip", ".bus-chip-image"} {
+			if strings.Contains(stylesheet, "."+bodyClass+" "+protected) {
+				t.Errorf("%s overrides administrator-owned homepage selector %s", bodyClass, protected)
+			}
+		}
+	}
+}
+
 func TestFormatMoney(t *testing.T) {
 	t.Parallel()
 	tests := map[int64]string{

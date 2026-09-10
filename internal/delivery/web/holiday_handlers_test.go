@@ -221,6 +221,46 @@ func TestHolidayThemeAdminRendersSelectedThemeAndSave(t *testing.T) {
 	}
 }
 
+func TestHolidayThemeAdminSelectsEveryAdditionalTheme(t *testing.T) {
+	server, _ := newHolidayThemeWebServer(t)
+	handler := server.Handler()
+	admin := domain.User{ID: "00000000-0000-0000-0000-000000000001", Login: "admin", Role: domain.RoleAdmin, Active: true}
+	tests := []struct {
+		key      domain.HolidayThemeKey
+		name     string
+		greeting string
+	}{
+		{domain.HolidayThemeDefendersDay, "День защитника Отечества", "С Днём защитника Отечества!"},
+		{domain.HolidayThemeWomensDay, "Международный женский день", "С Международным женским днём!"},
+		{domain.HolidayThemeVictoryDay, "День Победы", "С Днём Победы!"},
+		{domain.HolidayThemeRussiaDay, "День России", "С Днём России!"},
+		{domain.HolidayThemeKnowledgeDay, "День знаний", "С Днём знаний!"},
+		{domain.HolidayThemeNationalUnityDay, "День народного единства", "С Днём народного единства!"},
+	}
+
+	for _, test := range tests {
+		t.Run(string(test.key), func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, "/admin/holiday-themes?theme="+string(test.key), nil)
+			request = request.WithContext(context.WithValue(request.Context(), userContextKey, &admin))
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != http.StatusOK {
+				t.Fatalf("GET status = %d, want %d", response.Code, http.StatusOK)
+			}
+			body := response.Body.String()
+			for _, expected := range []string{
+				`<input type="hidden" name="theme" value="` + string(test.key) + `">`,
+				`value="` + test.greeting + `"`,
+				`>` + test.name + `</option>`,
+			} {
+				if !strings.Contains(body, expected) {
+					t.Errorf("selected theme form does not contain %q", expected)
+				}
+			}
+		})
+	}
+}
+
 func TestHolidayThemeAdminCanRecoverInvalidSavedConfiguration(t *testing.T) {
 	server, repository := newHolidayThemeWebServer(t)
 	configureActiveHolidayTheme(repository, domain.HolidayThemeNewYear)

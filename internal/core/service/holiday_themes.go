@@ -66,12 +66,121 @@ var holidayThemeDefinitions = []holidayThemeDefinition{
 			"botanical_growth": true,
 		}),
 	},
+	{
+		definition: domain.HolidayThemeDefinition{
+			Key:  domain.HolidayThemeDefendersDay,
+			Name: "День защитника Отечества",
+		},
+		greetingTitle: "С Днём защитника Отечества!",
+		palette: domain.HolidayThemePalette{
+			Primary:          "#28517A",
+			PrimaryDark:      "#142F4C",
+			Accent:           "#9A7432",
+			AccentSoft:       "#DCE8F2",
+			HeroBackground:   "#EEF3F8",
+			FooterBackground: "#142F4C",
+			Surface:          "#FFFFFF",
+			Text:             "#17283A",
+		},
+		effectConfig: commonHolidayEffectConfig(true),
+	},
+	{
+		definition: domain.HolidayThemeDefinition{
+			Key:  domain.HolidayThemeWomensDay,
+			Name: "Международный женский день",
+		},
+		greetingTitle: "С Международным женским днём!",
+		palette: domain.HolidayThemePalette{
+			Primary:          "#7A3558",
+			PrimaryDark:      "#4E263F",
+			Accent:           "#B94F79",
+			AccentSoft:       "#F8DDE8",
+			HeroBackground:   "#FFF6FA",
+			FooterBackground: "#4E263F",
+			Surface:          "#FFFFFF",
+			Text:             "#2E2230",
+		},
+		effectConfig: commonHolidayEffectConfig(true),
+	},
+	{
+		definition: domain.HolidayThemeDefinition{
+			Key:  domain.HolidayThemeVictoryDay,
+			Name: "День Победы",
+		},
+		greetingTitle: "С Днём Победы!",
+		palette: domain.HolidayThemePalette{
+			Primary:          "#8A292B",
+			PrimaryDark:      "#4E1D1D",
+			Accent:           "#9A6A24",
+			AccentSoft:       "#F2E2C4",
+			HeroBackground:   "#F8F1E6",
+			FooterBackground: "#4E1D1D",
+			Surface:          "#FFFFFF",
+			Text:             "#2D2421",
+		},
+		effectConfig: commonHolidayEffectConfig(false),
+	},
+	{
+		definition: domain.HolidayThemeDefinition{
+			Key:  domain.HolidayThemeRussiaDay,
+			Name: "День России",
+		},
+		greetingTitle: "С Днём России!",
+		palette: domain.HolidayThemePalette{
+			Primary:          "#2457A5",
+			PrimaryDark:      "#173B73",
+			Accent:           "#B72F3D",
+			AccentSoft:       "#DFE8F5",
+			HeroBackground:   "#F7F9FC",
+			FooterBackground: "#173B73",
+			Surface:          "#FFFFFF",
+			Text:             "#17263B",
+		},
+		effectConfig: commonHolidayEffectConfig(true),
+	},
+	{
+		definition: domain.HolidayThemeDefinition{
+			Key:  domain.HolidayThemeKnowledgeDay,
+			Name: "День знаний",
+		},
+		greetingTitle: "С Днём знаний!",
+		palette: domain.HolidayThemePalette{
+			Primary:          "#754512",
+			PrimaryDark:      "#45290E",
+			Accent:           "#B85B20",
+			AccentSoft:       "#F7E3B4",
+			HeroBackground:   "#FFF8E8",
+			FooterBackground: "#45290E",
+			Surface:          "#FFFFFF",
+			Text:             "#302516",
+		},
+		effectConfig: commonHolidayEffectConfig(true),
+	},
+	{
+		definition: domain.HolidayThemeDefinition{
+			Key:  domain.HolidayThemeNationalUnityDay,
+			Name: "День народного единства",
+		},
+		greetingTitle: "С Днём народного единства!",
+		palette: domain.HolidayThemePalette{
+			Primary:          "#30476D",
+			PrimaryDark:      "#17263F",
+			Accent:           "#A8493F",
+			AccentSoft:       "#E9D9CB",
+			HeroBackground:   "#F2EEE8",
+			FooterBackground: "#17263F",
+			Surface:          "#FFFFFF",
+			Text:             "#25242A",
+		},
+		effectConfig: commonHolidayEffectConfig(true),
+	},
 }
 
 type holidayThemeDefinition struct {
-	definition   domain.HolidayThemeDefinition
-	palette      domain.HolidayThemePalette
-	effectConfig map[string]json.RawMessage
+	definition    domain.HolidayThemeDefinition
+	greetingTitle string
+	palette       domain.HolidayThemePalette
+	effectConfig  map[string]json.RawMessage
 }
 
 type HolidayThemes struct {
@@ -227,9 +336,10 @@ func (s *HolidayThemes) Save(
 
 func (definition holidayThemeDefinition) defaultConfig() domain.HolidayThemeConfig {
 	return domain.HolidayThemeConfig{
-		ThemeKey:     definition.definition.Key,
-		Palette:      paletteMap(definition.palette),
-		EffectConfig: cloneRawMessageMap(definition.effectConfig),
+		ThemeKey:      definition.definition.Key,
+		GreetingTitle: definition.greetingTitle,
+		Palette:       paletteMap(definition.palette),
+		EffectConfig:  cloneRawMessageMap(definition.effectConfig),
 	}
 }
 
@@ -528,6 +638,16 @@ func normalizeHolidayEffects(
 		return domain.HolidayThemeEffects{Enabled: enabled, Intensity: intensity}, nil, &domain.SpringHolidayThemeOptions{
 			PetalCount: petalCount, PetalDrift: petalDrift, BotanicalGrowth: botanicalGrowth,
 		}, nil
+	case domain.HolidayThemeDefendersDay,
+		domain.HolidayThemeWomensDay,
+		domain.HolidayThemeVictoryDay,
+		domain.HolidayThemeRussiaDay,
+		domain.HolidayThemeKnowledgeDay,
+		domain.HolidayThemeNationalUnityDay:
+		if len(validation) > 0 {
+			return domain.HolidayThemeEffects{}, nil, nil, validation
+		}
+		return domain.HolidayThemeEffects{Enabled: enabled, Intensity: intensity}, nil, nil, nil
 	default:
 		return domain.HolidayThemeEffects{}, nil, nil, append(validation, domain.FieldError{
 			Field: "theme", Message: "Выберите поддерживаемую праздничную тему",
@@ -638,6 +758,13 @@ func effectConfig(values map[string]any) map[string]json.RawMessage {
 		result[key] = rawMessage(value)
 	}
 	return result
+}
+
+func commonHolidayEffectConfig(enabled bool) map[string]json.RawMessage {
+	return effectConfig(map[string]any{
+		"effects_enabled": enabled,
+		"intensity":       string(domain.HolidayThemeIntensityLow),
+	})
 }
 
 func rawMessage(value any) json.RawMessage {

@@ -21,11 +21,23 @@ func TestHolidayThemesSettingsUsesRegistryDefaults(t *testing.T) {
 	if settings.State.Enabled {
 		t.Fatal("Settings() returned enabled state without a persisted state row")
 	}
-	if len(settings.Themes) != 2 {
-		t.Fatalf("Settings() themes = %d, want 2", len(settings.Themes))
+	if len(settings.Themes) != 8 {
+		t.Fatalf("Settings() themes = %d, want 8", len(settings.Themes))
 	}
-	if settings.Themes[0].Definition.Key != domain.HolidayThemeNewYear {
-		t.Fatalf("first theme = %q, want %q", settings.Themes[0].Definition.Key, domain.HolidayThemeNewYear)
+	expectedKeys := []domain.HolidayThemeKey{
+		domain.HolidayThemeNewYear,
+		domain.HolidayThemeSpring,
+		domain.HolidayThemeDefendersDay,
+		domain.HolidayThemeWomensDay,
+		domain.HolidayThemeVictoryDay,
+		domain.HolidayThemeRussiaDay,
+		domain.HolidayThemeKnowledgeDay,
+		domain.HolidayThemeNationalUnityDay,
+	}
+	for index, key := range expectedKeys {
+		if settings.Themes[index].Definition.Key != key {
+			t.Errorf("theme %d = %q, want %q", index, settings.Themes[index].Definition.Key, key)
+		}
 	}
 	if settings.Themes[0].Theme.NewYear == nil || settings.Themes[0].Theme.NewYear.SnowDensity != 12 {
 		t.Fatalf("new year defaults = %#v, want snow density 12", settings.Themes[0].Theme.NewYear)
@@ -40,6 +52,68 @@ func TestHolidayThemesSettingsUsesRegistryDefaults(t *testing.T) {
 	}
 	if active.Key != "" {
 		t.Fatalf("Active() key = %q, want disabled zero value", active.Key)
+	}
+}
+
+func TestAdditionalHolidayThemesUseDefaultAndCustomGreetings(t *testing.T) {
+	tests := []struct {
+		key      domain.HolidayThemeKey
+		greeting string
+	}{
+		{domain.HolidayThemeDefendersDay, "С Днём защитника Отечества!"},
+		{domain.HolidayThemeWomensDay, "С Международным женским днём!"},
+		{domain.HolidayThemeVictoryDay, "С Днём Победы!"},
+		{domain.HolidayThemeRussiaDay, "С Днём России!"},
+		{domain.HolidayThemeKnowledgeDay, "С Днём знаний!"},
+		{domain.HolidayThemeNationalUnityDay, "С Днём народного единства!"},
+	}
+
+	for _, test := range tests {
+		t.Run(string(test.key), func(t *testing.T) {
+			repository := &holidayThemeRepositoryFake{state: domain.HolidayThemeState{
+				Enabled: true, ActiveThemeKey: test.key,
+			}}
+			holidayThemes := newHolidayThemesForTest(repository)
+
+			active, err := holidayThemes.Active(context.Background())
+			if err != nil {
+				t.Fatalf("Active() default error = %v", err)
+			}
+			if active.Key != test.key || active.GreetingTitle != test.greeting {
+				t.Fatalf("Active() default = %#v, want greeting %q", active, test.greeting)
+			}
+
+			update := validHolidayThemeUpdate(test.key)
+			update.GreetingTitle = "  Индивидуальное поздравление  "
+			update.GreetingText = "  Счастливых поездок!  "
+			active, err = holidayThemes.Save(context.Background(), holidayThemeAdmin(), update, "")
+			if err != nil {
+				t.Fatalf("Save() custom greeting error = %v", err)
+			}
+			if active.GreetingTitle != "Индивидуальное поздравление" || active.GreetingText != "Счастливых поездок!" {
+				t.Fatalf("custom greeting = %#v", active)
+			}
+			if repository.state.ActiveThemeKey != test.key || !repository.state.Enabled {
+				t.Fatalf("selected state = %#v", repository.state)
+			}
+		})
+	}
+}
+
+func TestExistingHolidayThemesStillResolve(t *testing.T) {
+	for _, key := range []domain.HolidayThemeKey{domain.HolidayThemeNewYear, domain.HolidayThemeSpring} {
+		t.Run(string(key), func(t *testing.T) {
+			repository := &holidayThemeRepositoryFake{state: domain.HolidayThemeState{
+				Enabled: true, ActiveThemeKey: key,
+			}}
+			theme, err := newHolidayThemesForTest(repository).Active(context.Background())
+			if err != nil {
+				t.Fatalf("Active() error = %v", err)
+			}
+			if theme.Key != key {
+				t.Fatalf("Active() key = %q, want %q", theme.Key, key)
+			}
+		})
 	}
 }
 

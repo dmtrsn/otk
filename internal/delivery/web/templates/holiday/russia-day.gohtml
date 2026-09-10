@@ -1,0 +1,31 @@
+{{/* Russia Day is light and wave-led; it never turns the page into a flag. */}}
+{{define "holiday-header-decoration"}}
+<div class="russia-day-header-waves{{if .HolidayTheme.Effects.Enabled}} holiday-accent-motion{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 45" role="presentation" focusable="false">
+    <path class="russia-wave-white" d="M5 15c202 22 398-15 615 2 217-17 413 20 615-2"/>
+    <path class="russia-wave-blue" d="M5 23c202 22 398-15 615 2 217-17 413 20 615-2"/>
+    <path class="russia-wave-red" d="M5 31c202 22 398-15 615 2 217-17 413 20 615-2"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="russia-day-footer-waves" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 56" role="presentation" focusable="false">
+    <path class="russia-wave-white" d="M8 15c252 29 384-14 612 4 228-18 360 25 612-4"/>
+    <path class="russia-wave-blue" d="M8 24c252 29 384-14 612 4 228-18 360 25 612-4"/>
+    <path class="russia-wave-red" d="M8 33c252 29 384-14 612 4 228-18 360 25 612-4"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="russia-day-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} holiday-decoration-medium{{end}}{{if .HolidayTheme.Effects.Enabled}} holiday-accent-motion{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg class="russia-day-hero-waves" viewBox="0 0 560 390" preserveAspectRatio="none" role="presentation" focusable="false">
+    <path class="russia-wave-white" d="M48 338C1 213 44 85 169 27"/>
+    <path class="russia-wave-blue" d="M64 343C17 218 60 90 185 32"/>
+    <path class="russia-wave-red" d="M80 348C33 223 76 95 201 37"/>
+    <path class="russia-day-spark" d="m482 56 4 10 11 1-8 7 2 11-9-5-9 5 2-11-8-7 11-1Z"/>
+  </svg>
+</div>
+{{end}}

@@ -1,0 +1,28 @@
+{{/* Victory Day remains deliberately static by default and uses dignified medal/ribbon geometry. */}}
+{{define "holiday-header-decoration"}}
+<div class="victory-day-header-ribbon{{if .HolidayTheme.Effects.Enabled}} holiday-accent-motion{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 48" role="presentation" focusable="false">
+    <path class="victory-day-ribbon" d="M8 25c220 0 342 8 507 0 47-2 72-13 105-13s58 11 105 13c165 8 287 0 507 0"/>
+    <path class="victory-day-ribbon-shadow" d="M8 33c220 0 342 8 507 0 47-2 72-13 105-13s58 11 105 13c165 8 287 0 507 0"/>
+    <path class="victory-day-star" d="m620 2 5 11 12 2-9 8 3 12-11-6-11 6 3-12-9-8 12-2Z"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="victory-day-footer-memorial" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 66" role="presentation" focusable="false">
+    <path class="victory-day-footer-arc" d="M22 50c174-27 361-30 598-6 237-24 424-21 598 6"/>
+    <path class="victory-day-footer-star" d="m620 13 5 11 12 2-9 8 3 12-11-6-11 6 3-12-9-8 12-2Z"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="victory-day-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} holiday-decoration-medium{{end}}{{if .HolidayTheme.Effects.Enabled}} holiday-accent-motion{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg class="victory-day-hero-emblem" viewBox="0 0 560 390" preserveAspectRatio="none" role="presentation" focusable="false">
+    <path class="victory-day-laurel" d="M71 321c-34-102-4-204 82-271m-61 233-31-18m40-12-33-22m48-5-31-27m50 0-27-31m52 7-22-35M489 321c34-102 4-204-82-271m61 233 31-18m-40-12 33-22m-48-5 31-27m-50 0 27-31m-52 7 22-35"/>
+    <path class="victory-day-hero-star" d="m469 45 8 18 20 2-15 14 4 20-17-10-18 10 4-20-14-14 20-2Z"/>
+  </svg>
+</div>
+{{end}}

@@ -44,6 +44,30 @@ var holidayThemeFrontendPlugins = map[domain.HolidayThemeKey]holidayThemeFronten
 		bodyClass:     "holiday-theme-spring",
 		templateFiles: []string{"templates/holiday/spring.gohtml"},
 	},
+	domain.HolidayThemeDefendersDay: {
+		bodyClass:     "holiday-theme-defenders-day",
+		templateFiles: []string{"templates/holiday/defenders-day.gohtml"},
+	},
+	domain.HolidayThemeWomensDay: {
+		bodyClass:     "holiday-theme-womens-day",
+		templateFiles: []string{"templates/holiday/womens-day.gohtml"},
+	},
+	domain.HolidayThemeVictoryDay: {
+		bodyClass:     "holiday-theme-victory-day",
+		templateFiles: []string{"templates/holiday/victory-day.gohtml"},
+	},
+	domain.HolidayThemeRussiaDay: {
+		bodyClass:     "holiday-theme-russia-day",
+		templateFiles: []string{"templates/holiday/russia-day.gohtml"},
+	},
+	domain.HolidayThemeKnowledgeDay: {
+		bodyClass:     "holiday-theme-knowledge-day",
+		templateFiles: []string{"templates/holiday/knowledge-day.gohtml"},
+	},
+	domain.HolidayThemeNationalUnityDay: {
+		bodyClass:     "holiday-theme-national-unity-day",
+		templateFiles: []string{"templates/holiday/national-unity-day.gohtml"},
+	},
 }
 
 func newHolidayThemeView(theme domain.ActiveHolidayTheme) HolidayThemeView {

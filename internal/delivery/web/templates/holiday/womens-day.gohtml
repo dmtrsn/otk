@@ -1,0 +1,30 @@
+{{/* Women's Day uses a sparse floral frame and a bounded shared drift primitive. */}}
+{{define "holiday-header-decoration"}}
+<div class="womens-day-header-flowers" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 280 84" role="presentation" focusable="false">
+    <path class="womens-day-stem" d="M278 9c-48 3-43 34-88 39-42 5-58 23-91 30M222 39c-17-9-26-21-28-36"/>
+    <g class="womens-day-leaves"><path d="M246 25c-17-10-27-4-28 8 13 3 22 0 28-8Z"/><path d="M205 46c12-16 25-15 29-4-10 8-20 9-29 4Z"/><path d="M168 56c-15-10-26-3-25 9 12 2 20-1 25-9Z"/></g>
+    <g class="womens-day-bloom" transform="translate(194 8)"><circle cy="-8" r="6"/><circle cx="8" cy="-1" r="6"/><circle cx="5" cy="8" r="6"/><circle cx="-5" cy="8" r="6"/><circle cx="-8" cy="-1" r="6"/><circle class="womens-day-bloom-heart" r="3.5"/></g>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+<div class="womens-day-footer-flowers" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 1240 62" role="presentation" focusable="false">
+    <path class="womens-day-footer-stem" d="M12 42c191-30 381-7 608-20 227 13 417-10 608 20"/>
+    <g class="womens-day-footer-blooms"><circle cx="238" cy="25" r="5"/><circle cx="620" cy="22" r="6"/><circle cx="1002" cy="25" r="5"/></g>
+  </svg>
+</div>
+{{end}}
+
+{{define "holiday-home-decoration"}}
+<div class="womens-day-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} holiday-decoration-medium{{end}}" aria-hidden="true" data-holiday-decoration>
+  {{if .HolidayTheme.Effects.Enabled}}<div class="holiday-drift-field womens-day-petal-field">{{range seq 1 8}}<i class="holiday-drifter womens-day-petal"></i>{{end}}</div>{{end}}
+  <svg class="womens-day-card-posy" viewBox="0 0 148 118" role="presentation" focusable="false">
+    <path class="womens-day-posy-stem" d="M13 110c40-27 51-54 58-96M20 110c34-14 63-34 87-69M28 111c39-4 74-1 108-20"/>
+    <g class="womens-day-posy-leaves"><path d="M42 80C17 80 8 66 17 53c18 3 27 13 25 27Z"/><path d="M65 61c5-22 20-29 34-19-6 16-17 22-34 19Z"/><path d="M101 79c11-19 26-21 37-10-10 13-22 17-37 10Z"/></g>
+    <g class="womens-day-posy-blooms"><circle cx="73" cy="14" r="12"/><circle cx="109" cy="41" r="10"/><circle cx="136" cy="90" r="8"/></g>
+  </svg>
+</div>
+{{end}}
