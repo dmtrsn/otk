@@ -1,5 +1,64 @@
 # Holiday Themes implementation status
 
+## New Year visual rebuild — Winter Glass & Warm Lights (completed)
+
+- Discarded the previous evergreen-polish composition instead of continuing to
+  tune it. The full-width 44px garland rail, fifteen repeated sprigs, rebuilt
+  tiered tree, ornaments, topper, foliage snow caps, large bokeh discs, and the
+  duplicated tree/garland/footer drawing system were removed from both markup
+  and CSS.
+- Reframed New Year as a restrained `Winter Glass & Warm Lights` skin. The
+  existing light OTK layout remains primary, while pale ice, winter navy,
+  muted evergreen, warm champagne illumination, a translucent hero surface,
+  and a few vector crystals provide the seasonal atmosphere. Theme colors use
+  the existing administrator-backed palette aliases; red remains confined to
+  the Santa hat.
+- Replaced the full tree with one cropped, asymmetric inline-SVG evergreen
+  bough entering from the right edge of the homepage transport-card scene. Its
+  curved stems and batched irregular needle paths provide layered vector depth
+  without mirrored tree tiers, repeated CSS triangles, or a node per needle.
+  Four non-synchronized micro-lights are embedded in the bough; no ornaments
+  or additional Christmas objects compete with the configured card.
+- Replaced dense header foliage with two extremely shallow frost-line corner
+  accents. The entire center navigation zone stays undecorated; header content
+  and dropdowns retain their established layers, and the corner accents are
+  removed at the tablet/mobile navigation breakpoint. The mobile menu remains
+  the normal full-width white sheet above all page decoration.
+- Kept one quiet footer echo: a single cropped vector bough in the upper-right
+  corner with three warm lights and one small geometric crystal. Interior
+  pages receive only the palette, calm header frost line, greeting, and footer
+  echo; the hero glass, evergreen, snow, crystals, and hat remain homepage-only.
+- Preserved and slightly reduced the polished Santa hat as an independent,
+  pointer-inert SVG over the upper-right corner of the fixed outer icon square.
+  It remains outside the administrator-owned icon markup and never changes the
+  configured inner image. Dedicated tablet and mobile offsets keep the same
+  attachment while reducing its width from 60px to 53px and then 44px.
+- Retained the configured bounded snow field and far/mid/near SSR depth classes,
+  but reduced particle opacity, speed, scale, and mobile visibility. Static
+  geometric SVG crystals and the glass/ice glow carry more atmosphere than
+  snowfall. Mobile removes the large background crystal, hides highlight
+  needles, caps visible snow at six, and reduces the footer composition rather
+  than shrinking the complete desktop scene.
+- Motion remains limited to slow opacity-only, asynchronous light breathing
+  and transform/opacity snowfall. `prefers-reduced-motion` removes snowfall and
+  freezes every micro-light while preserving the hat, glass, evergreen, static
+  lights, crystals, palette, and greeting. All decorative roots remain
+  `aria-hidden`, pointer-inert, bounded, below controls, and hidden in forced
+  colors.
+- Renderer regression coverage now asserts the new header corners, hero glass,
+  cropped bough, crystals, footer bough, configured snow depths, and Santa hat;
+  verifies the previous garland/tree markers are absent; and continues to
+  protect navigation, administrator card/icon configuration, other themes,
+  effects-disabled rendering, non-home pages, reduced motion, and forced
+  colors.
+- Verification passed the focused Holiday Theme suite, `make check`, the
+  race-enabled `make test`, `make build`, the JavaScript syntax check, and
+  `git diff --check`. Headless Chrome review covered 1920, 1366, 980, 760, 500,
+  and exact 320 CSS pixels, including the transport-card/hat composition,
+  desktop dropdown, mobile menu, interior page, footer, and reduced motion.
+  The exact 320px audit found no document-width overflow and no running New
+  Year animation with reduced motion enabled.
+
 ## Focused New Year evergreen polish (completed)
 
 - Restored a small vector Santa hat over the upper-right corner of the fixed

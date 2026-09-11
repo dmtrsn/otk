@@ -764,15 +764,14 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	}
 	body := response.Body.String()
 	for _, expected := range []string{
-		`class="new-year-header-evergreen-rail new-year-lights-breathe" aria-hidden="true" data-holiday-decoration`,
-		`class="new-year-footer-accent" aria-hidden="true" data-holiday-decoration`,
+		`class="new-year-header-corners new-year-lights-breathe" aria-hidden="true" data-holiday-decoration`,
+		`class="new-year-footer-bough new-year-lights-breathe" aria-hidden="true" data-holiday-decoration`,
 		`new-year-hero-decoration-medium new-year-lights-breathe`,
-		`class="new-year-hero-tree"`,
-		`id="new-year-evergreen-sprig-a"`,
-		`id="new-year-evergreen-sprig-b"`,
-		`class="new-year-fairy-light new-year-light-one"`,
+		`class="new-year-hero-glass"`,
+		`class="new-year-evergreen-bough"`,
+		`class="new-year-micro-light new-year-light-one"`,
 		`class="new-year-square-hat"`,
-		`class="new-year-static-crystals"`,
+		`class="new-year-hero-crystals"`,
 		`new-year-snow-far`,
 		`new-year-snow-mid`,
 		`new-year-snow-near`,
@@ -790,7 +789,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	if count := strings.Count(body, `data-holiday-decoration`); count != 3 {
 		t.Errorf("decoration root count = %d, want header, home, and footer roots", count)
 	}
-	for _, removed := range []string{"new-year-header-lights", "new-year-hero-evergreen", "new-year-footer-winterline", "new-year-bus-hat", "new-year-route-sparkles"} {
+	for _, removed := range []string{"new-year-header-evergreen-rail", "new-year-garland", "new-year-hero-tree", "new-year-tree-", "new-year-static-crystals", "new-year-hero-bokeh", "new-year-footer-accent", "new-year-bus-hat"} {
 		if strings.Contains(body, removed) {
 			t.Errorf("retired New Year decoration %q remains in rendered markup", removed)
 		}
@@ -805,7 +804,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	if strings.Contains(body, "new-year-snow-particle") || strings.Contains(body, "new-year-lights-breathe") {
 		t.Error("disabled effects rendered snow or twinkle motion hooks")
 	}
-	for _, expected := range []string{"new-year-header-evergreen-rail", "new-year-footer-accent", "new-year-hero-tree", "new-year-square-hat", "new-year-static-crystals"} {
+	for _, expected := range []string{"new-year-header-corners", "new-year-footer-bough", "new-year-hero-glass", "new-year-evergreen-bough", "new-year-square-hat", "new-year-hero-crystals"} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("disabled effects removed static composition %q", expected)
 		}
@@ -829,7 +828,7 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		t.Fatal(err)
 	}
 	body := response.Body.String()
-	if !strings.Contains(body, "new-year-header-evergreen-rail") || !strings.Contains(body, "new-year-footer-accent") {
+	if !strings.Contains(body, "new-year-header-corners") || !strings.Contains(body, "new-year-footer-bough") {
 		t.Error("New Year global decoration is missing from a non-home page")
 	}
 	if strings.Contains(body, "new-year-hero-scene") || strings.Contains(body, "new-year-hero-snow") || strings.Contains(body, "new-year-square-hat") {
@@ -860,12 +859,12 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 		"[data-holiday-decoration] * {\n  pointer-events: none;",
 		"@keyframes new-year-snowfall",
 		"@keyframes new-year-light-breathe",
-		"--new-year-night: var(--blue-900);",
-		"--new-year-gold: var(--theme-accent);",
-		"--new-year-evergreen-deep: #14352f;",
-		".holiday-theme-new-year .main-nav {\n    position: fixed;\n    z-index: 6;",
+		"--new-year-midnight: var(--blue-900);",
+		"--new-year-champagne: var(--theme-accent);",
+		"--new-year-evergreen-deep: #173c35;",
+		".holiday-theme-new-year .main-nav {\n    z-index: 6;",
 		"@media (prefers-reduced-motion: reduce)",
-		".holiday-theme-new-year .new-year-fairy-light,\n  .holiday-theme-new-year .new-year-tree-light-glow circle,\n  .holiday-theme-new-year .new-year-snow-particle {\n    animation: none !important;",
+		".holiday-theme-new-year .new-year-micro-light,\n  .holiday-theme-new-year .new-year-snow-particle {\n    animation: none !important;",
 		".holiday-theme-new-year .new-year-hero-snow,",
 		"@media (forced-colors: active)",
 	} {
@@ -873,7 +872,7 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 			t.Errorf("New Year stylesheet does not contain guard %q", expected)
 		}
 	}
-	for _, removed := range []string{"new-year-bus-hat", "new-year-header-lights", "new-year-hero-evergreen", "new-year-route-sparkles", "new-year-footer-snowbank"} {
+	for _, removed := range []string{"new-year-bus-hat", "new-year-header-evergreen-rail", "new-year-garland", "new-year-hero-tree", "new-year-tree-", "new-year-static-crystals", "new-year-hero-bokeh", "new-year-footer-accent", "new-year-footer-snowbank"} {
 		if strings.Contains(stylesheet, removed) {
 			t.Errorf("New Year stylesheet still contains retired selector %q", removed)
 		}
@@ -1028,7 +1027,7 @@ func TestPolishedHolidayThemeCompositionsPreserveHomepageConfiguration(t *testin
 		bodyClass string
 		markers   []string
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-header-evergreen-rail", "new-year-hero-decoration", "new-year-hero-tree", "new-year-square-hat", "new-year-footer-accent"}},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-header-corners", "new-year-hero-decoration", "new-year-hero-glass", "new-year-evergreen-bough", "new-year-square-hat", "new-year-footer-bough"}},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}},
