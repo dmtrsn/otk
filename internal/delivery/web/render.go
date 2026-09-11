@@ -153,6 +153,7 @@ func NewRenderer() (*Renderer, error) {
 		"navigationTargetLabel": navigationTargetLabel,
 		"navigationDestination": navigationDestination,
 		"seq":                   sequence,
+		"newYearSnowDepth":      newYearSnowDepth,
 		"statusLabel":           paymentStatusLabel,
 		"statusClass":           paymentStatusClass,
 		"roleLabel":             roleLabel,
@@ -335,6 +336,16 @@ func sequence(from, to int) []int {
 		result = append(result, value)
 	}
 	return result
+}
+
+func newYearSnowDepth(position int) string {
+	if position == 3 || position == 11 || position == 19 {
+		return "new-year-snow-near"
+	}
+	if position%3 == 2 {
+		return "new-year-snow-mid"
+	}
+	return "new-year-snow-far"
 }
 
 func paymentStatusLabel(status domain.PaymentStatus) string {

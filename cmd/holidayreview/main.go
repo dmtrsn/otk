@@ -42,8 +42,18 @@ func main() {
 	}
 	mux.HandleFunc("GET /{theme}", func(w http.ResponseWriter, r *http.Request) {
 		data := reviewData(r.PathValue("theme"))
+		templateName := "home"
+		if r.PathValue("theme") == "new-year" && r.URL.Query().Get("page") == "content" {
+			templateName = "content"
+			data.Page = domain.Page{
+				Title: "Пассажирам",
+				Lead:  "Полезная информация о транспортных картах и поездках.",
+				BodyHTML: `<h2>Как пользоваться картой</h2><p>Приложите карту к терминалу при посадке. ` +
+					`Сохраняйте её до конца поездки и проверяйте актуальные тарифы перед маршрутом.</p>`,
+			}
+		}
 		response := httptest.NewRecorder()
-		if err := renderer.Render(response, http.StatusOK, "home", data); err != nil {
+		if err := renderer.Render(response, http.StatusOK, templateName, data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -216,7 +226,8 @@ setTimeout(() => {
     decorations: document.querySelectorAll('[data-holiday-decoration]').length,
     animations: document.getAnimations().filter((item) => item.playState === 'running').length,
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-    visibleControls: visibleControls.length, blockedControls: blocked.length
+    visibleControls: visibleControls.length, blockedControls: blocked.length,
+    blockedControlLabels: blocked.map((node) => (node.getAttribute('aria-label') || node.textContent || node.tagName).trim().slice(0, 80))
   });
   });
 }, 50);

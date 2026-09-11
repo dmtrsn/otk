@@ -1,5 +1,72 @@
 # Holiday Themes implementation status
 
+## Focused New Year redesign — Modern Winter Evening (completed)
+
+- The previous New Year composition was visually over-specified: a full-width
+  evergreen garland crossed the header, while berries, two large warm glows,
+  route sparkles, a card snow ridge, pinecone, footer snowbank, and a large red
+  Santa hat all competed with the normal OTK hero and transport card. The
+  repeated shadows and simultaneous decorative focal points made the otherwise
+  functional theme feel closer to a holiday illustration than a professional
+  seasonal brand skin.
+- Removed the Santa hat completely instead of restyling the gimmick. Also
+  removed the header foliage/berries, hero pinecone/berries, card snow ridge,
+  free-floating diamond sparkles, duplicate glow discs, and full-width footer
+  snowbank. Their markup, CSS selectors, keyframes, and responsive exceptions
+  no longer remain.
+- Retained the strongest existing ideas: a light readable page, deep winter
+  blue identity, warm champagne illumination, geometric snowflakes, one
+  restrained evergreen accent, and all decoration outside the administrator-
+  controlled transport card and fixed adjacent icon square.
+- The final default palette remains administrator-compatible and intentionally
+  small: deep navy `#071F35`, cool blue `#174F73`, icy hero blue `#E8F0F4`,
+  champagne gold `#C99C46`, warm surface white `#FFFFFF`, and text `#152536`.
+  Scoped CSS aliases derive the main winter/gold colors from the generated
+  palette tokens; the decorative warm-white snow is `#FBFDFF`, with restrained
+  evergreen `#214B42` and soft needles `#5F8879`. No database migration was
+  needed and customized administrator palettes remain authoritative.
+- Replaced the generic snow list with one bounded configured set assigned to
+  explicit `far`, `mid`, and `near` depth classes during SSR. At the default
+  density of 12 this yields seven quiet far particles, three geometric middle
+  flakes, and two larger near flakes. The layers vary position, scale, opacity,
+  duration, delay, drift, and rotation; near flakes are few, faster, and use
+  only a tiny local blur. CSS transforms and opacity provide all motion, with
+  no timers, runtime node creation, canvas, or request-animation-frame loop.
+- Replaced the full evergreen garland with an asymmetric thin wire carrying
+  five shaped warm-white/champagne bulbs. Optional movement is a slow,
+  non-synchronized 8.8–11.4 second breathing cycle rather than blinking. The
+  footer uses one smaller evergreen corner echo with two warm points rather
+  than repeating the header treatment.
+- The homepage now owns the seasonal focal point: one translucent cool halo
+  behind the existing route/card illustration, three static vector crystal
+  variants, one modern line-built evergreen branch, and two contained branch
+  lights. The normal transport-card markup, configured image/background,
+  labels and colors, fixed outer icon square, and configured inner icon are not
+  selected or overridden by New Year CSS.
+- Desktop keeps the complete asymmetric scene. At tablet sizes the unrelated
+  page-level ring is removed; at 760px snow is capped to 12 rendered particles;
+  at 520px it is capped to eight, two header bulbs and secondary crystal/bokeh
+  details are hidden, and the footer branch is simplified. Decorations remain
+  clipped, pointer-inert, below menus and controls, and do not create horizontal
+  overflow at an emulated exact 320 CSS pixels.
+- Reduced-motion mode removes continuous snowfall and stops all bulb/branch
+  breathing while preserving the static wire lights, refined crystals,
+  evergreen compositions, cool halo, palette, and greeting. Browser inspection
+  reported zero running animations with reduced motion enabled. Forced-colors
+  continues to use the shared decoration-hiding safeguard.
+- The development preview harness still renders through the production
+  renderer and now also supports a short interior content-page view for visual
+  acceptance. Automated regression coverage verifies all three snow depths,
+  configured density, static effects-disabled output, safe decorative roots,
+  removed legacy markers, global-versus-home placement, unchanged navigation,
+  and administrator-owned card/icon output.
+- Verification passed focused Holiday Theme tests, `make check`, `make test`,
+  `make build`, the JavaScript syntax check, and `git diff --check`. Headless
+  Chrome review covered the homepage at 1440, 1366, 980, 760, and 520 CSS
+  pixels, exact 320px emulation, the interior content view, the full-page footer,
+  desktop submenu/mobile-menu DOM states, and reduced motion. Reported checks
+  found no horizontal overflow or decoration-blocked controls.
+
 ## Focused visual refinement phase (completed)
 
 - Retired `День народного единства` completely from the supported-theme
@@ -23,23 +90,23 @@
   orange/dark ribbon accent, seal-like star motifs, and sparse stylized
   carnations. Optional movement is limited to a very slow opacity-only glow;
   the default remains static.
-- Reworked `Новый год` around a warm winter-evening hierarchy: a shaped-bulb
-  evergreen garland with non-synchronized slow glow, detailed static
-  snowflakes, evergreen branches, berries, pinecone and warm light accents,
-  refined hat geometry, and varied foreground/middle/background snowfall.
-  The previous direct `.transport-card` theme override was removed so the
-  administrator-controlled background and label styling remain authoritative.
+- At that phase, `Новый год` received a fuller warm winter-evening treatment;
+  the focused Modern Winter Evening redesign above has since replaced its
+  garland, hat, berries, pinecone, snowbank, and snowfall styling. The earlier
+  removal of the direct `.transport-card` theme override remains in force, so
+  administrator-controlled background and label styling stay authoritative.
 - Added one reusable `holiday-fall-field` / `holiday-falling-piece` CSS
-  primitive. Women's Day petals and New Year snow use the same transform/opacity
-  animation with theme-scoped size, speed, opacity, drift, rotation, delay, and
-  depth variables. No JavaScript timers, canvas, or accumulating DOM were added;
-  the existing JavaScript remains limited to normal navigation/admin behavior.
+  primitive. Women's Day still uses the shared falling animation; New Year now
+  keeps the same bounded positioning primitive but owns its depth-aware
+  transform/opacity keyframe. No JavaScript timers, canvas, or accumulating DOM
+  were added; the existing JavaScript remains limited to normal
+  navigation/admin behavior.
 - Desktop keeps the full edge/hero/footer compositions. Laptop and tablet rules
   reduce header and footer scale; mobile hides secondary floral/snow details,
   lowers particle counts, and simplifies rather than uniformly shrinking each
   scene. Decorative roots remain `aria-hidden`, pointer-inert, and below
-  controls. Reduced motion removes the falling fields and keeps the static
-  botanical, memorial, evergreen, snowflake, garland, and hat compositions.
+  controls. Reduced motion removes falling fields and keeps the applicable
+  static botanical, memorial, evergreen, snowflake, and light compositions.
 - Migration `020_refine_holiday_theme_defaults.sql` upgrades only palettes that
   still exactly match the legacy New Year, Women's Day, or Victory Day defaults.
   Any customized administrator palette and all greetings are preserved.

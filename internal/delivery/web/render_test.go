@@ -764,23 +764,33 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	}
 	body := response.Body.String()
 	for _, expected := range []string{
-		`class="new-year-header-garland new-year-lights-twinkle" aria-hidden="true" data-holiday-decoration`,
-		`class="new-year-footer-winterline" aria-hidden="true" data-holiday-decoration`,
-		`class="new-year-bus-hat"`,
-		`new-year-hero-decoration-medium new-year-route-twinkle`,
+		`class="new-year-header-lights new-year-lights-breathe" aria-hidden="true" data-holiday-decoration`,
+		`class="new-year-footer-accent" aria-hidden="true" data-holiday-decoration`,
+		`new-year-hero-decoration-medium new-year-lights-breathe`,
 		`class="new-year-hero-evergreen"`,
-		`class="new-year-static-snowflakes"`,
-		`class="new-year-light-bulb"`,
+		`class="new-year-static-crystals"`,
+		`class="new-year-bulb-glass"`,
+		`new-year-snow-far`,
+		`new-year-snow-mid`,
+		`new-year-snow-near`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("New Year home output does not contain %q", expected)
 		}
 	}
-	if count := strings.Count(body, `class="holiday-falling-piece new-year-snowflake"`); count != 12 {
-		t.Errorf("snowflake count = %d, want configured count 12", count)
+	if count := strings.Count(body, `class="holiday-falling-piece new-year-snow-particle `); count != 12 {
+		t.Errorf("snow particle count = %d, want configured count 12", count)
+	}
+	if far, mid, near := strings.Count(body, "new-year-snow-far"), strings.Count(body, "new-year-snow-mid"), strings.Count(body, "new-year-snow-near"); far != 7 || mid != 3 || near != 2 {
+		t.Errorf("snow depth distribution = far %d, mid %d, near %d; want 7, 3, 2", far, mid, near)
 	}
 	if count := strings.Count(body, `data-holiday-decoration`); count != 3 {
 		t.Errorf("decoration root count = %d, want header, home, and footer roots", count)
+	}
+	for _, removed := range []string{"new-year-header-garland", "new-year-footer-winterline", "new-year-bus-hat", "new-year-route-sparkles"} {
+		if strings.Contains(body, removed) {
+			t.Errorf("retired New Year decoration %q remains in rendered markup", removed)
+		}
 	}
 
 	data.HolidayTheme.Effects.Enabled = false
@@ -789,10 +799,10 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 		t.Fatal(err)
 	}
 	body = response.Body.String()
-	if strings.Contains(body, "new-year-snowflake") || strings.Contains(body, "new-year-lights-twinkle") {
+	if strings.Contains(body, "new-year-snow-particle") || strings.Contains(body, "new-year-lights-breathe") {
 		t.Error("disabled effects rendered snow or twinkle motion hooks")
 	}
-	for _, expected := range []string{"new-year-header-garland", "new-year-footer-winterline", "new-year-bus-hat"} {
+	for _, expected := range []string{"new-year-header-lights", "new-year-footer-accent", "new-year-hero-evergreen", "new-year-static-crystals"} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("disabled effects removed static composition %q", expected)
 		}
@@ -816,10 +826,10 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		t.Fatal(err)
 	}
 	body := response.Body.String()
-	if !strings.Contains(body, "new-year-header-garland") || !strings.Contains(body, "new-year-footer-winterline") {
+	if !strings.Contains(body, "new-year-header-lights") || !strings.Contains(body, "new-year-footer-accent") {
 		t.Error("New Year global decoration is missing from a non-home page")
 	}
-	if strings.Contains(body, "new-year-bus-hat") || strings.Contains(body, "new-year-hero-snow") {
+	if strings.Contains(body, "new-year-hero-scene") || strings.Contains(body, "new-year-hero-snow") {
 		t.Error("homepage illustration decoration leaked into a non-home page")
 	}
 
@@ -845,14 +855,22 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 	stylesheet := string(contents)
 	for _, expected := range []string{
 		"[data-holiday-decoration] * {\n  pointer-events: none;",
-		"@keyframes holiday-layer-fall",
-		"@keyframes new-year-light-twinkle",
+		"@keyframes new-year-snowfall",
+		"@keyframes new-year-light-breathe",
+		"--new-year-night: var(--blue-900);",
+		"--new-year-gold: var(--theme-accent);",
 		"@media (prefers-reduced-motion: reduce)",
-		".holiday-theme-new-year .new-year-snowflake {\n    animation: none !important;",
+		".holiday-theme-new-year .new-year-snow-particle {\n    animation: none !important;",
+		".holiday-theme-new-year .new-year-hero-snow,",
 		"@media (forced-colors: active)",
 	} {
 		if !strings.Contains(stylesheet, expected) {
 			t.Errorf("New Year stylesheet does not contain guard %q", expected)
+		}
+	}
+	for _, removed := range []string{"new-year-bus-hat", "new-year-header-garland", "new-year-route-sparkles", "new-year-footer-snowbank"} {
+		if strings.Contains(stylesheet, removed) {
+			t.Errorf("New Year stylesheet still contains retired selector %q", removed)
 		}
 	}
 }
@@ -1005,7 +1023,7 @@ func TestPolishedHolidayThemeCompositionsPreserveHomepageConfiguration(t *testin
 		bodyClass string
 		markers   []string
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-header-garland", "new-year-hero-decoration", "new-year-hero-evergreen", "new-year-footer-winterline"}},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-header-lights", "new-year-hero-decoration", "new-year-hero-evergreen", "new-year-footer-accent"}},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}},
