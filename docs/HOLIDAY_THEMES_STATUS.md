@@ -1,6 +1,83 @@
 # Holiday Themes implementation status
 
-## New Year visual rebuild — Winter Glass & Warm Lights (completed)
+## New Year visual redesign — Nordic Nightfall (completed)
+
+- Discarded the complete `Winter Glass & Warm Lights` visual layer instead of
+  preserving its composition. The twin header frost wires and crystals,
+  amorphous hero glass panel, scratch-like side bough, former light positions,
+  three-crystal arrangement, far/mid/near snow treatment, footer bough, and
+  stage-positioned hat were removed from emitted markup and active CSS. Older
+  tree, garland, snowbank, bokeh, pinecone, berry, and bus-hat selectors remain
+  retired as well.
+- Preserved the database-backed Holiday Theme infrastructure without changing
+  its contract: supported-theme selection, administrator enable/disable state,
+  greeting and palette configuration, bounded effect options, fail-closed
+  routing, generated same-origin palette CSS, server-rendered plugin dispatch,
+  preview harness, and shared accessibility/security boundaries all remain in
+  place. No other holiday template or visual system was changed.
+- Rebuilt the homepage around one asymmetric `Nordic Nightfall` composition.
+  The existing transport card remains the dominant product object; a cropped
+  evergreen crescent enters from the upper-right behind it, five champagne
+  micro-lights sit inside the foliage, one larger translucent champagne bauble
+  and one smaller smoked-ruby bauble hang in the open edge space, and one large
+  plus one small geometric crystal sit at low opacity on the opposite plane.
+  Cool ice atmosphere and warm restrained illumination provide the primary
+  contrast while the normal OTK hierarchy and negative space remain intact.
+- The evergreen is a new internal SVG illustration made from an irregular
+  curved stem, unique branch directions, subdued foliage masses, and layered
+  curved pine-needle paths in three muted green tones. It does not reuse the
+  former branch layout, repeated sprigs, CSS triangles, tiered tree, or
+  procedural needle rectangles. There is no traditional header garland.
+- The two new vector ornaments use restrained translucent gradients, fine
+  champagne threads and caps, small reflected highlights, soft edge strokes,
+  and bounded shadows. Their scale and overlap are intentionally unequal; the
+  card hides part of the larger bauble so the objects feel integrated rather
+  than arranged in a row.
+- Rebuilt the Santa hat as a separate muted-red velvet and warm-white fur SVG.
+  It is now structurally nested in the fixed outer `.bus-chip` square, after
+  the configured inner icon, instead of being positioned relative to the
+  whole hero. The square keeps its size and the administrator-owned icon keeps
+  its source and dimensions. Icon fallback/preview JavaScript now replaces
+  only icon nodes, so a failed configured icon cannot delete the attached hat.
+- Replaced the old snow choreography with a quieter configured field using
+  distant, veil, and very rare accent layers. The default twelve elements are
+  distributed as eight tiny distant points, three fine flakes, and one accent;
+  no runtime nodes, timers, canvas, or animation loop are used. Snow remains
+  confined to the hero illustration and is absent from content and navigation.
+- Kept the header visually normal. Its only seasonal mark is a two-pixel cool-
+  to-champagne horizon along the lower edge. Header content and navigation stay
+  at the existing control layer, dropdowns remain above it, and the mobile menu
+  continues to render as the ordinary opaque menu sheet. Every decorative root
+  and descendant is pointer-inert and hidden from assistive technology.
+- Interior pages receive only the winter palette, greeting, header horizon,
+  and a small cropped evergreen/two-light footer echo. They do not render the
+  hero art, ornaments, snow, crystal watermark, or hat.
+- Tablet and mobile are independently simplified: snow is capped at nine and
+  five visible elements, the large crystal and ruby ornament are removed on
+  narrow screens, highlight needles and two secondary lights disappear, the
+  footer echo is shortened, and the hat gets breakpoint-specific size and
+  offsets while remaining attached to the square. The composition creates no
+  horizontal document overflow.
+- Optional movement is limited to slow asynchronous opacity breathing and
+  transform/opacity snow drift. `prefers-reduced-motion: reduce` hides the snow
+  field and freezes all lights while preserving the evergreen, ornaments,
+  crystals, hat, palette, and static illumination. Forced-colors keeps the
+  existing decoration-hiding recovery behavior.
+- Renderer/handler regression coverage now verifies theme resolution, the
+  homepage-only hat flag, structural hat attachment, configured inner-icon and
+  transport-card preservation, New Year-only markup, normal/other-theme
+  isolation, navigation preservation, non-interactive decoration, the new
+  bounded snow distribution, reduced-motion guards, retired marker removal,
+  and icon fallback behavior that preserves attached decoration.
+- Verification passed the focused Holiday Theme suite, the JavaScript syntax
+  check, `make check`, the race-enabled `make test`, and `make build`. Headless
+  Chrome review covered the homepage at 1919px, 1366px, 768px, and 500px; an
+  open desktop submenu; the open mobile menu; the long interior page and
+  footer; and reduced motion. The measured layouts had no horizontal overflow,
+  holiday art blocked no navigation/account control, and reduced motion
+  reported zero running animations.
+
+## Previous New Year visual rebuild — Winter Glass & Warm Lights (superseded)
 
 - Discarded the previous evergreen-polish composition instead of continuing to
   tune it. The full-width 44px garland rail, fifteen repeated sprigs, rebuilt

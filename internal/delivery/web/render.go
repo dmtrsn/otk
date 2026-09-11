@@ -51,8 +51,9 @@ type OfficeView struct {
 }
 
 type TransportCardVisualView struct {
-	Card    domain.HomeTransportCardSettings
-	Preview bool
+	Card       domain.HomeTransportCardSettings
+	Preview    bool
+	NewYearHat bool
 }
 
 type TransportCardLabelField struct {
@@ -153,7 +154,7 @@ func NewRenderer() (*Renderer, error) {
 		"navigationTargetLabel": navigationTargetLabel,
 		"navigationDestination": navigationDestination,
 		"seq":                   sequence,
-		"newYearSnowDepth":      newYearSnowDepth,
+		"newYearSnowLayer":      newYearSnowLayer,
 		"statusLabel":           paymentStatusLabel,
 		"statusClass":           paymentStatusClass,
 		"roleLabel":             roleLabel,
@@ -338,14 +339,14 @@ func sequence(from, to int) []int {
 	return result
 }
 
-func newYearSnowDepth(position int) string {
-	if position == 3 || position == 11 || position == 19 {
-		return "new-year-snow-near"
+func newYearSnowLayer(position int) string {
+	if position == 8 || position == 20 {
+		return "new-year-snow-accent"
 	}
-	if position%3 == 2 {
-		return "new-year-snow-mid"
+	if position%4 == 2 {
+		return "new-year-snow-veil"
 	}
-	return "new-year-snow-far"
+	return "new-year-snow-distant"
 }
 
 func paymentStatusLabel(status domain.PaymentStatus) string {

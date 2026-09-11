@@ -362,8 +362,9 @@ func TestHomepageTransportCardImageAndIconClearingUseBuiltInFallbacks(t *testing
 		t.Fatal(err)
 	}
 	for _, expected := range []string{
-		`container?.replaceChildren(createHomeCardIconFallback());`,
-		`container.replaceChildren(image);`,
+		`container.querySelectorAll("[data-home-card-icon-image], [data-home-card-icon-fallback]").forEach((node) => node.remove());`,
+		`container.prepend(createHomeCardIconFallback());`,
+		`container.prepend(image);`,
 		`showHomeCardCustomIcon(icon, value);`,
 		`showHomeCardIconFallback(icon);`,
 		`iconURL.value = "";`,
@@ -371,6 +372,9 @@ func TestHomepageTransportCardImageAndIconClearingUseBuiltInFallbacks(t *testing
 		if !strings.Contains(string(script), expected) {
 			t.Errorf("icon reset script does not restore only the inner default icon: missing %q", expected)
 		}
+	}
+	if strings.Contains(string(script), "container.replaceChildren(") || strings.Contains(string(script), "container?.replaceChildren(") {
+		t.Error("icon fallback still replaces the complete fixed square and could remove attached decoration")
 	}
 }
 
@@ -528,9 +532,14 @@ func TestHomepageIconUsesFixedSquareAndContainedInnerImage(t *testing.T) {
 
 func homeCardIconSlot(t *testing.T, body string) string {
 	t.Helper()
-	start := strings.Index(body, `<div class="bus-chip" data-home-card-icon>`)
-	if start < 0 {
+	marker := ` data-home-card-icon>`
+	markerStart := strings.Index(body, marker)
+	if markerStart < 0 {
 		t.Fatalf("fixed homepage icon square is missing: %s", body)
+	}
+	start := strings.LastIndex(body[:markerStart], "<div")
+	if start < 0 {
+		t.Fatalf("fixed homepage icon square opening tag is missing: %s", body)
 	}
 	slot := body[start:]
 	end := strings.Index(slot, "</div>")

@@ -228,6 +228,7 @@ func (s *Server) baseData(r *http.Request, title, description, active string) Vi
 		data.TransportCardStylesheetURL = homeTransportCardStylesheetURL(homeTransportCard)
 	}
 	data.HolidayTheme = s.publicHolidayTheme(r)
+	data.HomeTransportCardVisual.NewYearHat = active == "home" && data.HolidayTheme.Key == domain.HolidayThemeNewYear
 	return data
 }
 

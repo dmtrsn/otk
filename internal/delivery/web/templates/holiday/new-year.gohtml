@@ -1,32 +1,20 @@
-{{/* New Year: a restrained Winter Glass & Warm Lights composition. */}}
+{{/* New Year: Nordic Nightfall — one quiet, asymmetric winter composition. */}}
 {{define "holiday-header-decoration"}}
-<div class="new-year-header-corners{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear.LightTwinkle}} new-year-lights-breathe{{end}}" aria-hidden="true" data-holiday-decoration>
-  <svg class="new-year-header-corner new-year-header-corner-left" viewBox="0 0 190 18" role="presentation" focusable="false">
-    <path class="new-year-header-frost-line" d="M0 15c50-5 96-5 138-1 18 2 35 2 52 0"/>
-    <g class="new-year-header-crystal" transform="translate(26 10)"><path d="M0-6v12M-5-3l10 6M-5 3l10-6M0-6l-2 2m2-2 2 2M0 6l-2-2m2 2 2-2"/></g>
-    <g class="new-year-micro-light new-year-light-one" transform="translate(104 13)"><circle class="new-year-light-halo" r="4"/><circle class="new-year-light-core" r="1.05"/></g>
-    <g class="new-year-micro-light new-year-light-two" transform="translate(159 15)"><circle class="new-year-light-halo" r="3.5"/><circle class="new-year-light-core" r=".9"/></g>
-  </svg>
-  <svg class="new-year-header-corner new-year-header-corner-right" viewBox="0 0 210 18" role="presentation" focusable="false">
-    <path class="new-year-header-frost-line" d="M0 14c22 2 43 1 63-1 45-5 94-4 147 2"/>
-    <g class="new-year-micro-light new-year-light-three" transform="translate(52 14)"><circle class="new-year-light-halo" r="3.8"/><circle class="new-year-light-core" r="1"/></g>
-    <g class="new-year-micro-light new-year-light-four" transform="translate(116 12)"><circle class="new-year-light-halo" r="4"/><circle class="new-year-light-core" r="1.05"/></g>
-    <g class="new-year-header-crystal" transform="translate(181 10) rotate(8)"><path d="M0-6v12M-5-3l10 6M-5 3l10-6M0-6l-2 2m2-2 2 2M0 6l-2-2m2 2 2-2"/></g>
-  </svg>
+<div class="new-year-header-horizon" aria-hidden="true" data-holiday-decoration>
+  <span></span>
 </div>
 {{end}}
 
 {{define "holiday-footer-decoration"}}
-<div class="new-year-footer-bough{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear.LightTwinkle}} new-year-lights-breathe{{end}}" aria-hidden="true" data-holiday-decoration>
-  <svg viewBox="0 0 360 112" role="presentation" focusable="false">
-    <path class="new-year-footer-stem" d="M374 11c-68 18-118 42-166 77-21 15-44 20-75 18"/>
-    <path class="new-year-footer-foliage-deep" d="M347 17c-31-2-55 5-74 23 19-2 31 4 38 17 13-17 25-30 36-40Zm-61 25c-31 2-53 13-68 33 18-5 32-1 41 11 9-18 18-33 27-44Zm-56 34c-27 4-47 14-60 31 17-5 30-3 39 5 7-14 14-26 21-36Z"/>
-    <path class="new-year-footer-foliage-mid" d="M332 22c-20 1-35 7-47 18 13-2 23 1 30 9 6-10 12-19 17-27Zm-61 25c-20 4-34 11-44 22 13-3 23-1 30 6 5-10 9-19 14-28Zm-55 35c-18 4-31 10-40 19 12-2 21 0 27 5 4-8 8-16 13-24Z"/>
-    <path class="new-year-footer-needles" d="M350 18 324 3m17 18-31-5m20 10-27 5m17-1-27 15m18-7-15 23m4-17-28-10m18 15-31-2m19 8-27 11m18-3-23 20m14-12-9 25m-1-16-25-7m16 12-27 1m18 5-23 12m16-5-18 17M326 24l-4 21m-14-13-10 23m-13-8-8 23m-14-7-13 24m-14-8-10 24m-12-6-15 22"/>
-    <g class="new-year-micro-light new-year-light-two" transform="translate(303 31)"><circle class="new-year-light-halo" r="8"/><circle class="new-year-light-core" r="1.7"/></g>
-    <g class="new-year-micro-light new-year-light-four" transform="translate(248 62)"><circle class="new-year-light-halo" r="7"/><circle class="new-year-light-core" r="1.45"/></g>
-    <g class="new-year-micro-light new-year-light-five" transform="translate(191 96)"><circle class="new-year-light-halo" r="6"/><circle class="new-year-light-core" r="1.25"/></g>
-    <g class="new-year-footer-crystal" transform="translate(130 58)"><path d="M0-8v16M-7-4l14 8M-7 4l14-8M0-8l-2.5 3m2.5-3 2.5 3M0 8l-2.5-3M0 8l2.5-3"/></g>
+<div class="new-year-footer-echo{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear.LightTwinkle}} new-year-lights-breathe{{end}}" aria-hidden="true" data-holiday-decoration>
+  <svg viewBox="0 0 300 86" role="presentation" focusable="false">
+    <path class="new-year-footer-branch-shadow" d="M312 7c-57 9-105 26-151 58"/>
+    <path class="new-year-footer-branch" d="M312 7c-57 9-105 26-151 58"/>
+    <path class="new-year-footer-fir-deep" d="M286 12c-28-10-51-8-72 5 17 0 29 5 38 14-19-4-37 0-54 11 19-2 33 2 43 12 12-18 27-32 45-42Zm-67 27c-28-6-51-2-70 13 17-3 30 0 40 8-18-1-34 5-48 18 18-5 32-4 43 4 8-16 20-30 35-43Z"/>
+    <path class="new-year-footer-fir-mid" d="M273 14c-18-3-34 0-48 8 12 0 21 4 28 10-13-1-24 3-35 11 14-3 25-1 33 5 6-13 14-24 22-34Zm-65 31c-18-1-33 4-45 13 12-2 22 0 29 5-12 1-23 6-31 14 13-4 23-3 31 2 4-12 9-23 16-34Z"/>
+    <path class="new-year-footer-needle-detail" d="M287 12l-25-9m18 12-29 1m20 5-26 11m14-5-18 20m3-14-29-7m20 13-29 4m18 4-23 16m10-9-11 23m-2-14-27-1m18 8-25 10"/>
+    <g class="new-year-light new-year-light-two" transform="translate(247 27)"><circle class="new-year-light-halo" r="8"/><circle class="new-year-light-core" r="1.6"/></g>
+    <g class="new-year-light new-year-light-four" transform="translate(196 54)"><circle class="new-year-light-halo" r="7"/><circle class="new-year-light-core" r="1.4"/></g>
   </svg>
 </div>
 {{end}}
@@ -34,46 +22,67 @@
 {{define "holiday-home-decoration"}}
 <div class="new-year-hero-decoration{{if eq .HolidayTheme.Effects.Intensity "medium"}} new-year-hero-decoration-medium{{end}}{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear.LightTwinkle}} new-year-lights-breathe{{end}}" aria-hidden="true" data-holiday-decoration>
   {{if .HolidayTheme.Effects.Enabled}}
-  <div class="holiday-fall-field new-year-hero-snow">
-    {{range seq 1 .HolidayTheme.NewYear.SnowDensity}}<i class="holiday-falling-piece new-year-snow-particle {{newYearSnowDepth .}}"></i>{{end}}
+  <div class="holiday-fall-field new-year-snow-field">
+    {{range seq 1 .HolidayTheme.NewYear.SnowDensity}}<i class="holiday-falling-piece new-year-snow {{newYearSnowLayer .}}"></i>{{end}}
   </div>
   {{end}}
-  <i class="new-year-hero-glass"></i>
-  <svg class="new-year-hero-scene" viewBox="0 0 560 390" role="presentation" focusable="false">
+  <svg class="new-year-hero-art" viewBox="0 0 600 400" role="presentation" focusable="false">
     <defs>
-      <g id="new-year-crystal-six"><path d="M0-18v36M-16-9l32 18M-16 9 16-9M0-18l-5 6m5-6 5 6M0 18l-5-6m5 6 5-6M-16-9l7 1m-7-1 3 6m29-6-7 1m7-1-3 6M-16 9l7-1m-7 1 3-6m29 6-7-1m7 1-3-6"/></g>
-      <g id="new-year-crystal-star"><path d="M0-15v30M-15 0h30M-10.5-10.5l21 21M10.5-10.5l-21 21M0-15l-4 5m4-5 4 5M15 0l-5-4m5 4-5 4M0 15l-4-5m4 5 4-5M-15 0l5-4m-5 4 5 4"/></g>
-      <radialGradient id="new-year-glow" cx="50%" cy="50%" r="50%"><stop offset="0" class="new-year-glow-core"/><stop offset="1" class="new-year-glow-edge"/></radialGradient>
+      <radialGradient id="new-year-cold-aura" cx="50%" cy="50%" r="50%">
+        <stop class="new-year-aura-core" offset="0"/><stop class="new-year-aura-edge" offset="1"/>
+      </radialGradient>
+      <linearGradient id="new-year-champagne-glass" x1=".15" y1=".08" x2=".86" y2=".92">
+        <stop class="new-year-glass-highlight" offset="0"/><stop class="new-year-glass-warm" offset=".48"/><stop class="new-year-glass-shadow" offset="1"/>
+      </linearGradient>
+      <linearGradient id="new-year-ruby-glass" x1=".08" y1=".12" x2=".9" y2=".9">
+        <stop offset="0" stop-color="#d99891"/><stop offset=".44" stop-color="#a85259"/><stop offset="1" stop-color="#572735"/>
+      </linearGradient>
+      <linearGradient id="new-year-ornament-cap" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4e3b8"/><stop offset=".52" stop-color="#bd9142"/><stop offset="1" stop-color="#765326"/>
+      </linearGradient>
+      <g id="new-year-crystal-mark">
+        <path d="M0-28v56M-24-14l48 28M-24 14l48-28M0-28l-7 8m7-8 7 8M0 28l-7-8m7 8 7-8M-24-14l10 1m-10-1 4 9m44-9-10 1m10-1-4 9M-24 14l10-1m-10 1 4-9m44 9-10-1m10 1-4-9"/>
+      </g>
     </defs>
-    <ellipse class="new-year-hero-ice-glow" cx="420" cy="194" rx="150" ry="166"/>
-    <g class="new-year-hero-crystals">
-      <use class="new-year-hero-crystal-large" href="#new-year-crystal-six" transform="translate(482 104) rotate(13) scale(2.8)"/>
-      <use href="#new-year-crystal-star" transform="translate(87 333) rotate(-9) scale(.62)"/>
-      <use href="#new-year-crystal-six" transform="translate(526 256) rotate(22) scale(.45)"/>
+
+    <ellipse class="new-year-hero-aura" cx="492" cy="190" rx="142" ry="174"/>
+    <g class="new-year-crystal-watermark">
+      <use href="#new-year-crystal-mark" transform="translate(58 333) rotate(-13) scale(2.15)"/>
+      <use class="new-year-crystal-secondary" href="#new-year-crystal-mark" transform="translate(386 38) rotate(9) scale(.46)"/>
     </g>
-    <g class="new-year-evergreen-bough">
-      <path class="new-year-bough-depth" d="M586 391c-10-48-29-102-59-158-13-24-30-45-51-64M552 318c19-31 34-66 43-104M538 277c-28-20-57-31-88-34"/>
-      <path class="new-year-bough-stem" d="M586 391c-10-48-29-102-59-158-13-24-30-45-51-64M552 318c19-31 34-66 43-104M538 277c-28-20-57-31-88-34"/>
-      <path class="new-year-bough-needles-deep" d="M575 362l-22-3m20 8-20 7m16-20-17-14m20 9-5-22m-3 14 10-21m-25 18-22-5m19 11-22 8m20-23-18-15m23 8-7-23m-2 15 10-22m-28 19-23-7m20 13-23 6m23-21-17-17m22 11-5-24m-3 16 11-22m-28 17-22-9m18 15-23 4m24-20-15-18m20 11-2-24m-5 15 11-21m-26 15-20-10m16 15-21 2m22-17-14-18m20 12-2-22m-4 14 10-19M556 314l-18-13m14 19-22-5m18 12-21 5m25-26-6-20m13 16 9-20m-4 25 18-14m-8 23 21-2m-61-45-18-13m14 19-21-6m18 13-22 4m24-25-5-20m13 16 10-19m-5 23 18-13m-9 22 21-1M565 350l-8-17m1 19-19-11m13 15-22-2m15 9-20 8m5-14-23-7m14 13-25-1m17 8-22 9m7-14-24-3m15 10-25 3m17 4-20 11"/>
-      <path class="new-year-bough-needles-light" d="M567 356l-13-2m11 7-12 4m10-17-10-8m12 3-2-14m-5 8 7-12m-23 4-13-4m11 10-14 2m13-14-9-10m12 6-2-14m-6 9 7-13m-22 3-13-6m10 11-14 1m14-13-8-11m11 7-1-14m-5 8 7-12m-20 2-12-7m9 11-13-1m13-10-7-10m10 7v-13m-4 8 6-11M550 306l-11-8m8 12-13-3m11 8-13 2m20-18-3-12m7 9 6-12m-2 15 11-8m-4 14 13-1m-51-43-10-8m7 12-13-4m10 9-13 2m20-19-3-12m7 10 7-11m-3 14 11-7m-5 13 13 1M548 352l-12-7m8 11-14-1m10 6-13 5m-6-11-14-4m9 10-15 0m9 6-13 6"/>
+
+    <g class="new-year-nordic-bough">
+      <path class="new-year-bough-shadow" d="M617 3c-47 27-69 61-72 102-3 34 10 65 7 98-3 38-25 72-64 103"/>
+      <path class="new-year-bough-stem" d="M617 3c-47 27-69 61-72 102-3 34 10 65 7 98-3 38-25 72-64 103M566 54c-33-10-64-8-94 7M548 106c-37 0-70 12-98 35M551 170c-31 9-59 27-82 54M547 224c25 9 45 25 61 47"/>
+
+      <path class="new-year-pine-mass-deep" d="M608 12c-28 10-48 29-59 54 18-13 36-18 53-14-17 7-30 19-40 36 15-10 31-14 47-10-14 11-24 26-29 44 11-12 23-20 36-24 2-32-1-61-8-86ZM558 65c-31-13-62-11-92 6 25-6 46-3 62 8-23-2-46 5-68 20 26-10 49-8 67 4-20 2-40 10-58 25 27-12 52-11 73 3 3-23 8-45 16-66Zm-12 67c-31-4-60 5-87 26 24-11 46-12 64-3-23 3-44 15-62 34 23-14 45-18 65-10-19 8-36 23-49 43 22-17 44-23 65-17-2-25-1-49 4-73Z"/>
+      <path class="new-year-pine-mass-mid" d="M584 28c-19 8-32 21-40 39 13-9 26-12 38-9-12 6-21 15-27 27 11-7 22-9 33-6-8 8-14 18-18 29 10-9 20-14 30-16 0-24-5-45-16-64Zm-35 49c-22-7-44-4-64 7 17-3 32 0 43 8-17 0-33 6-48 17 18-7 34-6 47 2-14 4-27 11-38 22 17-8 33-8 46 0 3-20 7-39 14-56Zm-7 70c-21 0-40 7-57 20 15-6 29-6 40 0-14 4-26 12-37 24 15-8 29-10 41-5-12 7-22 17-29 30 13-10 26-14 38-10-1-20 0-40 4-59Z"/>
+      <path class="new-year-pine-needles-back" d="M597 18C574 7 552 2 531 5M590 25c-29-5-54-3-78 6m72 1c-31 3-58 12-82 26m75-18c-27 11-51 26-70 45m61-31c-21 18-37 39-47 63M557 65c-25-19-50-29-75-32m72 40c-33-11-65-12-95-3m93 12c-38-2-72 7-104 26m101-17c-35 8-66 24-92 48m88-38c-27 17-50 39-67 66m67-49c-30-9-60-8-89 2m89 8c-36 2-70 14-100 36m99-27c-33 12-62 31-86 57m84-43c-25 21-44 46-56 76m57-58c-27-2-53 4-77 18m75-8c-30 9-56 25-78 48m75-36c-26 18-47 41-61 69m53-47c-16 23-27 50-31 78m43-52c17 9 32 22 44 39m-38-26c23 7 43 20 59 39m-48-23c23 15 40 34 51 58"/>
+      <path class="new-year-pine-needles-mid" d="M588 20c-19-7-37-8-54-4m48 12c-22 0-42 5-60 14m53-6c-21 8-39 20-54 35m44-23c-15 14-26 30-33 49M551 68c-20-12-40-18-60-18m57 26c-25-6-49-4-71 5m69 4c-27 2-52 11-75 26m73-18c-25 11-47 27-65 47m64-28c-20-4-41-1-60 7m59 2c-24 5-46 16-65 32m64-21c-22 12-41 29-56 49m54-32c-16 17-28 37-35 60m33-43c-18 2-35 8-51 18m50-10c-19 8-36 20-51 36m48-25c-16 14-28 30-37 49m51-28c13 8 24 18 33 31m-27-20c16 7 30 17 41 31"/>
+      <path class="new-year-pine-needles-light" d="M575 29c-13 2-25 7-36 14m31-7c-14 7-26 16-36 28m20 13c-16-2-32 1-47 7m42 4c-18 5-34 13-49 24m43-12c-16 10-30 22-42 36m36 13c-15 3-29 9-41 17m38-9c-16 8-30 19-42 32m39 10c-13 6-24 15-34 26m31-16c-13 11-22 23-28 38m64-4c10 7 19 16 26 27"/>
+
       <g class="new-year-bough-lights">
-        <g class="new-year-micro-light new-year-light-one" transform="translate(564 344)"><circle class="new-year-light-halo" r="10"/><circle class="new-year-light-core" r="1.8"/></g>
-        <g class="new-year-micro-light new-year-light-two" transform="translate(541 286)"><circle class="new-year-light-halo" r="8"/><circle class="new-year-light-core" r="1.55"/></g>
-        <g class="new-year-micro-light new-year-light-three" transform="translate(553 332)"><circle class="new-year-light-halo" r="9"/><circle class="new-year-light-core" r="1.65"/></g>
-        <g class="new-year-micro-light new-year-light-four" transform="translate(503 218)"><circle class="new-year-light-halo" r="7"/><circle class="new-year-light-core" r="1.35"/></g>
+        <g class="new-year-light new-year-light-one" transform="translate(559 52)"><circle class="new-year-light-halo" r="10"/><circle class="new-year-light-core" r="1.8"/></g>
+        <g class="new-year-light new-year-light-two" transform="translate(520 94)"><circle class="new-year-light-halo" r="9"/><circle class="new-year-light-core" r="1.6"/></g>
+        <g class="new-year-light new-year-light-three" transform="translate(536 161)"><circle class="new-year-light-halo" r="10"/><circle class="new-year-light-core" r="1.8"/></g>
+        <g class="new-year-light new-year-light-four" transform="translate(515 229)"><circle class="new-year-light-halo" r="8"/><circle class="new-year-light-core" r="1.5"/></g>
+        <g class="new-year-light new-year-light-five" transform="translate(568 270)"><circle class="new-year-light-halo" r="9"/><circle class="new-year-light-core" r="1.65"/></g>
       </g>
     </g>
-  </svg>
-  <svg class="new-year-square-hat" viewBox="0 0 76 62" role="presentation" focusable="false">
-    <defs><linearGradient id="new-year-hat-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bc5a5d"/><stop offset=".58" stop-color="#a34049"/><stop offset="1" stop-color="#78313b"/></linearGradient></defs>
-    <path class="new-year-hat-shadow" d="M15 43c3-18 14-32 31-38 5 13 15 22 25 30-10-2-18 2-24 11Z"/>
-    <path class="new-year-hat-body" d="M11 40C15 21 27 8 45 3c5 14 15 22 25 30-10-2-19 2-25 11-12-4-23-5-34-4Z"/>
-    <path class="new-year-hat-fold" d="M45 4c-1 14 6 25 19 31-7 1-13 4-19 9-4-11-11-20-22-26 6-7 13-12 22-14Z"/>
-    <path class="new-year-hat-highlight" d="M22 31c5-10 12-18 22-22 3 6 6 10 10 14"/>
-    <circle class="new-year-hat-pom-shadow" cx="70" cy="37" r="7.5"/><circle class="new-year-hat-pom" cx="68" cy="35" r="7.5"/>
-    <path class="new-year-hat-trim-shadow" d="M9 44c13-4 28-3 41 2 4 2 6 6 4 10-2 4-6 5-10 4-10-4-20-5-31-2-5 1-9-1-10-5-1-4 1-7 6-9Z"/>
-    <path class="new-year-hat-trim" d="M8 40c13-4 28-3 41 2 4 2 6 6 4 10-2 4-6 5-10 4-10-4-20-5-31-2-5 1-9-1-10-5-1-4 1-7 6-9Z"/>
-    <path class="new-year-hat-trim-detail" d="M7 46c12-3 27-1 41 4"/>
+
+    <g class="new-year-ornament new-year-ornament-champagne" transform="translate(14)">
+      <path class="new-year-ornament-thread" d="M500 79c-2 17-2 35 0 52"/>
+      <path class="new-year-ornament-cap" d="M489 129h22l-2 12h-18Z"/>
+      <circle class="new-year-ornament-shell" cx="500" cy="168" r="29"/>
+      <path d="M485 165c0-9 4-17 12-22" fill="none" stroke="#fffdf7" stroke-opacity=".58" stroke-linecap="round" stroke-width="3"/>
+      <path class="new-year-ornament-glint" d="M482 177c5 10 14 16 25 17"/>
+    </g>
+    <g class="new-year-ornament new-year-ornament-ruby">
+      <path class="new-year-ornament-thread" d="M566 155c1 13 0 25-2 38"/>
+      <path class="new-year-ornament-cap" d="M555 191h18l-2 10h-15Z"/>
+      <circle class="new-year-ornament-shell" cx="564" cy="222" r="22"/>
+      <path d="M553 220c0-7 3-12 8-16" fill="none" stroke="#fff2ec" stroke-opacity=".48" stroke-linecap="round" stroke-width="2.2"/>
+    </g>
   </svg>
 </div>
 {{end}}

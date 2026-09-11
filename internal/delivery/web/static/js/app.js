@@ -176,7 +176,9 @@
     return icon;
   };
   const showHomeCardIconFallback = (container) => {
-    container?.replaceChildren(createHomeCardIconFallback());
+    if (!container) return;
+    container.querySelectorAll("[data-home-card-icon-image], [data-home-card-icon-fallback]").forEach((node) => node.remove());
+    container.prepend(createHomeCardIconFallback());
   };
   const useHomeCardIconFallback = (image) => {
     showHomeCardIconFallback(image.closest("[data-home-card-icon]"));
@@ -195,7 +197,8 @@
     image.alt = "";
     image.setAttribute("aria-hidden", "true");
     image.dataset.homeCardIconImage = "";
-    container.replaceChildren(image);
+    container.querySelectorAll("[data-home-card-icon-image], [data-home-card-icon-fallback]").forEach((node) => node.remove());
+    container.prepend(image);
     watchHomeCardIconImage(image);
     image.src = src;
     if (image.complete && image.naturalWidth === 0) useHomeCardIconFallback(image);

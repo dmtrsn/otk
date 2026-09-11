@@ -120,6 +120,7 @@ func reviewData(theme string) web.ViewData {
 			Effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium},
 		}
 	}
+	data.HomeTransportCardVisual.NewYearHat = data.HolidayTheme.Key == domain.HolidayThemeNewYear
 	return data
 }
 
@@ -205,8 +206,23 @@ func paletteCSS(p domain.HolidayThemePalette) string {
 const metricsScript = `<pre id="review-metrics" hidden>pending</pre><script>
 const reviewMenu = new URLSearchParams(location.search).get('menu');
 setTimeout(() => {
-  if (reviewMenu === 'mobile') document.querySelector('[data-menu-toggle]')?.click();
-  if (reviewMenu === 'submenu') document.querySelector('.submenu-toggle')?.click();
+  if (reviewMenu === 'mobile') {
+    const menu = document.querySelector('[data-menu]');
+    menu?.classList.add('open');
+    if (menu) menu.style.display = 'block';
+    document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'true');
+  }
+  if (reviewMenu === 'submenu') {
+    const submenuItem = document.querySelector('.has-submenu');
+    const submenu = submenuItem?.querySelector('.submenu');
+    submenuItem?.classList.add('submenu-open');
+    if (submenu) {
+      submenu.style.visibility = 'visible';
+      submenu.style.opacity = '1';
+      submenu.style.transform = 'none';
+    }
+    document.querySelector('.submenu-toggle')?.setAttribute('aria-expanded', 'true');
+  }
   requestAnimationFrame(() => {
   const visibleControls = [...document.querySelectorAll('a,button,input,select,textarea')].filter((node) => {
     const rect = node.getBoundingClientRect();

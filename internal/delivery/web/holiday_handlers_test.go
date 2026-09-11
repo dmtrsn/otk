@@ -30,6 +30,13 @@ func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
 	if data.HolidayTheme.NewYear == nil || data.HolidayTheme.NewYear.SnowDensity != 12 {
 		t.Fatalf("public effect metadata = %#v", data.HolidayTheme.NewYear)
 	}
+	if data.HomeTransportCardVisual.NewYearHat {
+		t.Fatal("New Year hat was enabled outside the homepage transport-card composition")
+	}
+	homeData := server.baseData(httptest.NewRequest(http.MethodGet, "/", nil), "ОТК", "Описание", "home")
+	if !homeData.HomeTransportCardVisual.NewYearHat {
+		t.Fatal("New Year hat was not attached to the homepage outer icon square")
+	}
 
 	data.Status = http.StatusOK
 	data.Message = "Содержимое"
@@ -55,6 +62,9 @@ func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
 	adminData := server.baseData(adminRequest, "CMS", "", "admin")
 	if adminData.HolidayTheme.Enabled {
 		t.Fatalf("admin holiday view = %#v, want disabled", adminData.HolidayTheme)
+	}
+	if adminData.HomeTransportCardVisual.NewYearHat {
+		t.Fatal("New Year hat leaked into the neutral admin preview")
 	}
 }
 
