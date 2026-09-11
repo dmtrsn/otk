@@ -4575,28 +4575,24 @@ td small {
   line-height: 1.4;
 }
 
-/* New Year — Nordic Nightfall. */
+/* New Year — Midnight Departure. */
 .holiday-theme-new-year {
   --new-year-midnight: var(--blue-900);
-  --new-year-winter-blue: var(--blue-700);
+  --new-year-night-blue: var(--blue-700);
   --new-year-ice: var(--blue-100);
-  --new-year-snow: #fbfdff;
   --new-year-champagne: var(--theme-accent);
-  --new-year-champagne-soft: #f4dfb4;
-  --new-year-evergreen-deep: #123a33;
-  --new-year-evergreen: #28574c;
-  --new-year-evergreen-soft: #769b8e;
+  --new-year-champagne-pale: #f1dfb5;
+  --new-year-starlight: #fffdf6;
   background:
-    radial-gradient(circle at 96% 16%, rgba(138, 184, 205, .08), transparent 24rem),
-    var(--surface);
+    linear-gradient(115deg, color-mix(in srgb, var(--surface) 97%, var(--new-year-ice)) 0%, var(--surface) 62%, color-mix(in srgb, var(--surface) 95%, var(--new-year-ice)) 100%);
 }
 
 .holiday-theme-new-year .site-header {
-  box-shadow: 0 7px 24px rgba(7, 31, 53, .075);
+  box-shadow: 0 7px 24px rgba(8, 36, 56, .07);
 }
 
 .holiday-theme-new-year .header-top {
-  background: linear-gradient(100deg, var(--new-year-midnight), #123b55);
+  background: linear-gradient(100deg, var(--new-year-midnight), color-mix(in srgb, var(--new-year-midnight) 72%, var(--new-year-night-blue)));
 }
 
 .holiday-theme-new-year .header-top,
@@ -4610,7 +4606,7 @@ td small {
   z-index: 5;
 }
 
-.new-year-header-horizon {
+.new-year-header-edge {
   position: absolute;
   z-index: 1;
   right: 0;
@@ -4620,45 +4616,18 @@ td small {
   overflow: hidden;
 }
 
-.new-year-header-horizon span {
+.new-year-header-edge span {
   position: absolute;
-  bottom: 0;
   right: 0;
-  left: 0;
+  bottom: 0;
+  width: min(46vw, 720px);
   height: 100%;
-  background: linear-gradient(90deg, transparent 0 58%, rgba(119, 160, 176, .28) 72%, rgba(201, 156, 70, .58) 86%, rgba(255, 248, 226, .82) 92%, transparent 100%);
+  background: linear-gradient(90deg, transparent, rgba(77, 126, 151, .28) 38%, color-mix(in srgb, var(--new-year-champagne) 62%, transparent) 78%, rgba(255, 253, 246, .82) 91%, transparent);
 }
-
-.new-year-light {
-  opacity: .88;
-}
-
-.new-year-light-halo {
-  fill: rgba(218, 174, 87, .17);
-  filter: blur(2.5px);
-}
-
-.new-year-light-core {
-  fill: var(--new-year-champagne-soft);
-  stroke: var(--new-year-snow);
-  stroke-width: .55;
-  filter: drop-shadow(0 0 2px rgba(255, 226, 160, .64));
-}
-
-.new-year-lights-breathe .new-year-light {
-  animation: new-year-light-breathe 10.4s ease-in-out infinite;
-}
-
-.new-year-lights-breathe .new-year-light-two { animation-delay: -2.7s; animation-duration: 11.8s; }
-.new-year-lights-breathe .new-year-light-three { animation-delay: -6.1s; animation-duration: 9.6s; }
-.new-year-lights-breathe .new-year-light-four { animation-delay: -8.2s; animation-duration: 12.6s; }
-.new-year-lights-breathe .new-year-light-five { animation-delay: -4.4s; animation-duration: 10.9s; }
 
 .holiday-theme-new-year .holiday-greeting {
-  background:
-    radial-gradient(circle at 92% 0, rgba(255, 255, 255, .82), transparent 14rem),
-    linear-gradient(96deg, var(--surface), color-mix(in srgb, var(--theme-hero-background-start) 72%, white));
-  border-bottom-color: rgba(201, 156, 70, .2);
+  background: linear-gradient(96deg, var(--surface), color-mix(in srgb, var(--new-year-ice) 58%, var(--surface)));
+  border-bottom-color: color-mix(in srgb, var(--new-year-champagne) 22%, transparent);
 }
 
 .holiday-theme-new-year .holiday-greeting-inner {
@@ -4667,9 +4636,7 @@ td small {
 
 .holiday-theme-new-year .hero {
   background:
-    radial-gradient(ellipse at 84% 24%, rgba(244, 223, 180, .2), transparent 15rem),
-    radial-gradient(ellipse at 75% 55%, rgba(255, 255, 255, .82), transparent 28rem),
-    linear-gradient(132deg, #f9fbfc 0%, var(--theme-hero-background-start) 60%, #d9e8ee 100%);
+    linear-gradient(124deg, #fbfcfd 0%, color-mix(in srgb, var(--theme-hero-background-start) 48%, white) 47%, var(--theme-hero-background-end) 100%);
 }
 
 .holiday-theme-new-year .hero::before {
@@ -4677,242 +4644,227 @@ td small {
 }
 
 .holiday-theme-new-year .route-line {
-  border-color: rgba(57, 102, 124, .17);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
-  opacity: .62;
+  border-color: color-mix(in srgb, var(--new-year-night-blue) 24%, transparent);
+  opacity: .48;
 }
 
-.new-year-hero-decoration {
+.new-year-midnight-scene {
   position: absolute;
-  z-index: auto;
-  inset: 0;
-}
-
-.new-year-snow-field {
-  z-index: 1;
-  inset: -10px -18px 0 0;
+  z-index: 0;
+  inset: -12px -30px -14px -30px;
   overflow: hidden;
-  border-radius: 24% 18% 20% 28%;
 }
 
-.new-year-snow-field .new-year-snow {
-  --snow-scale: 1;
-  --holiday-drift-start: -5px;
-  --holiday-drift-end: 9px;
-  --holiday-travel: 430px;
-  --holiday-turn-start: -8deg;
-  --holiday-turn-end: 14deg;
-  top: -18px;
-  left: 7%;
-  animation: new-year-snow-drift var(--holiday-duration, 22s) linear infinite;
-}
-
-.new-year-snow-distant {
-  --holiday-duration: 26s;
-  --holiday-piece-opacity: .15;
-  --snow-scale: .68;
-  width: 2.5px;
-  height: 2.5px;
-  background: rgba(251, 253, 255, .9);
-  border-radius: 50%;
-}
-
-.new-year-snow-veil,
-.new-year-snow-accent {
-  width: 5px;
-  height: 5px;
-  background:
-    linear-gradient(rgba(251, 253, 255, .9), rgba(251, 253, 255, .9)) center / 1px 100% no-repeat,
-    linear-gradient(90deg, rgba(251, 253, 255, .9), rgba(251, 253, 255, .9)) center / 100% 1px no-repeat,
-    linear-gradient(45deg, transparent 46%, rgba(251, 253, 255, .64) 47% 53%, transparent 54%) center / 100% 100% no-repeat,
-    linear-gradient(-45deg, transparent 46%, rgba(251, 253, 255, .64) 47% 53%, transparent 54%) center / 100% 100% no-repeat;
-}
-
-.new-year-snow-veil {
-  --holiday-duration: 21s;
-  --holiday-piece-opacity: .26;
-}
-
-.new-year-snow-accent {
-  --holiday-duration: 17s;
-  --holiday-piece-opacity: .34;
-  --holiday-travel: 440px;
-  --snow-scale: 1.08;
-  width: 7px;
-  height: 7px;
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .38));
-}
-
-.new-year-snow:nth-child(2) { left: 18%; animation-delay: -13.6s; --holiday-drift-end: -10px; --snow-scale: .64; }
-.new-year-snow:nth-child(3) { left: 31%; animation-delay: -5.2s; --holiday-drift-start: 11px; --holiday-drift-end: -14px; }
-.new-year-snow:nth-child(4) { left: 44%; animation-delay: -19.8s; --holiday-duration: 28s; }
-.new-year-snow:nth-child(5) { left: 57%; animation-delay: -8.3s; --holiday-drift-end: 17px; }
-.new-year-snow:nth-child(6) { left: 70%; animation-delay: -15.7s; --snow-scale: .7; }
-.new-year-snow:nth-child(7) { left: 83%; animation-delay: -3.1s; --holiday-drift-start: 8px; --holiday-drift-end: -9px; }
-.new-year-snow:nth-child(8) { left: 94%; animation-delay: -11.8s; --snow-scale: .88; }
-.new-year-snow:nth-child(9) { left: 11%; animation-delay: -22.2s; --holiday-duration: 29s; }
-.new-year-snow:nth-child(10) { left: 25%; animation-delay: -7.4s; --holiday-drift-end: -16px; }
-.new-year-snow:nth-child(11) { left: 39%; animation-delay: -10.6s; --holiday-drift-start: 13px; --holiday-drift-end: -12px; }
-.new-year-snow:nth-child(12) { left: 64%; animation-delay: -17.7s; --holiday-duration: 25s; }
-.new-year-snow:nth-child(13) { left: 77%; animation-delay: -4.5s; --snow-scale: .68; }
-.new-year-snow:nth-child(14) { left: 89%; animation-delay: -14.3s; --holiday-drift-end: 17px; }
-.new-year-snow:nth-child(15) { left: 5%; animation-delay: -9.8s; --holiday-duration: 27s; }
-.new-year-snow:nth-child(16) { left: 35%; animation-delay: -21.1s; --holiday-drift-start: 10px; --holiday-drift-end: -13px; }
-.new-year-snow:nth-child(17) { left: 51%; animation-delay: -6.9s; --snow-scale: .78; }
-.new-year-snow:nth-child(18) { left: 68%; animation-delay: -18.4s; --holiday-duration: 26s; }
-.new-year-snow:nth-child(19) { left: 81%; animation-delay: -2.7s; --holiday-drift-end: 14px; --snow-scale: .92; }
-.new-year-snow:nth-child(20) { left: 97%; animation-delay: -12.9s; --holiday-drift-start: 9px; --holiday-drift-end: -11px; }
-.new-year-snow:nth-child(21) { left: 15%; animation-delay: -8.1s; --snow-scale: .7; }
-.new-year-snow:nth-child(22) { left: 48%; animation-delay: -23.5s; --holiday-duration: 30s; }
-.new-year-snow:nth-child(23) { left: 73%; animation-delay: -10.1s; --holiday-drift-end: 20px; }
-.new-year-snow:nth-child(24) { left: 91%; animation-delay: -16.2s; --snow-scale: .82; }
-
-.new-year-hero-decoration-medium .new-year-snow-distant { --holiday-piece-opacity: .19; }
-.new-year-hero-decoration-medium .new-year-snow-veil { --holiday-piece-opacity: .31; }
-.new-year-hero-decoration-medium .new-year-snow-accent { --holiday-piece-opacity: .39; }
-
-.new-year-hero-art {
+.new-year-midnight-art {
   position: absolute;
-  z-index: 1;
-  inset: -18px -48px -4px -10px;
+  inset: 0;
   display: block;
-  width: calc(100% + 58px);
-  height: calc(100% + 22px);
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 
-.new-year-aura-core {
-  stop-color: rgba(145, 190, 207, .19);
+.new-year-ribbon-shadow {
+  stop-color: color-mix(in srgb, var(--new-year-midnight) 94%, #183e55);
 }
 
-.new-year-aura-edge {
-  stop-color: rgba(145, 190, 207, 0);
+.new-year-ribbon-mid {
+  stop-color: color-mix(in srgb, var(--new-year-night-blue) 82%, var(--new-year-midnight));
 }
 
-.new-year-hero-aura {
-  fill: url("#new-year-cold-aura");
+.new-year-ribbon-light {
+  stop-color: color-mix(in srgb, var(--new-year-night-blue) 72%, #7594a5);
 }
 
-.new-year-crystal-watermark {
-  fill: none;
-  stroke: rgba(62, 107, 129, .18);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: .78;
+.new-year-edge-cool {
+  stop-color: color-mix(in srgb, var(--new-year-ice) 72%, white);
 }
 
-.new-year-crystal-secondary {
-  opacity: .68;
+.new-year-edge-warm {
+  stop-color: var(--new-year-champagne);
 }
 
-.new-year-nordic-bough {
-  filter: drop-shadow(0 12px 14px rgba(10, 42, 36, .13));
+.new-year-edge-bright {
+  stop-color: var(--new-year-starlight);
 }
 
-.new-year-bough-shadow,
-.new-year-bough-stem {
+.new-year-transit-ribbon,
+.new-year-transit-edge,
+.new-year-transit-inner-line,
+.new-year-arc-ticks path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.new-year-bough-shadow {
-  stroke: rgba(8, 34, 29, .17);
-  stroke-width: 11;
-}
-
-.new-year-bough-stem {
-  stroke: #315046;
-  stroke-width: 3;
-}
-
-.new-year-pine-mass-deep {
-  fill: var(--new-year-evergreen-deep);
-  opacity: .34;
-}
-
-.new-year-pine-mass-mid {
-  fill: var(--new-year-evergreen);
-  opacity: .27;
-}
-
-.new-year-pine-needles-back,
-.new-year-pine-needles-mid,
-.new-year-pine-needles-light {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.new-year-pine-needles-back {
-  stroke: var(--new-year-evergreen-deep);
-  stroke-width: 4.5;
+.new-year-transit-ribbon {
+  stroke: url("#new-year-midnight-ribbon");
+  stroke-width: 58;
   opacity: .92;
 }
 
-.new-year-pine-needles-mid {
-  stroke: var(--new-year-evergreen);
-  stroke-width: 2.7;
-  opacity: .95;
+.new-year-transit-edge {
+  stroke: url("#new-year-midnight-edge");
+  stroke-width: 2.4;
+  opacity: .9;
 }
 
-.new-year-pine-needles-light {
-  stroke: var(--new-year-evergreen-soft);
+.new-year-transit-inner-line {
+  stroke: rgba(255, 255, 255, .38);
+  stroke-width: 1.1;
+}
+
+.new-year-arc-ticks path {
+  stroke: var(--new-year-champagne-pale);
+  stroke-width: 2.1;
+  opacity: .7;
+}
+
+.new-year-burst {
+  fill: var(--new-year-starlight);
+}
+
+.new-year-burst-rays,
+.new-year-burst-fine {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.new-year-burst-rays {
+  stroke: var(--new-year-champagne-pale);
+  stroke-width: 2;
+}
+
+.new-year-burst-fine {
+  stroke: color-mix(in srgb, var(--new-year-ice) 62%, white);
   stroke-width: 1.25;
+  opacity: .9;
+}
+
+.new-year-burst-diamonds {
+  fill: var(--new-year-champagne);
+}
+
+.new-year-burst-primary {
   opacity: .88;
 }
 
-.new-year-ornament {
-  filter: drop-shadow(0 8px 9px rgba(26, 39, 43, .17));
+.new-year-burst-secondary {
+  opacity: .34;
 }
 
-.new-year-ornament-thread {
-  fill: none;
-  stroke: rgba(125, 94, 43, .76);
-  stroke-linecap: round;
-  stroke-width: .8;
+.new-year-static-star {
+  fill: var(--new-year-starlight);
+  stroke: color-mix(in srgb, var(--new-year-champagne) 55%, transparent);
+  stroke-width: .5;
 }
 
-.new-year-ornament-cap {
-  fill: url("#new-year-ornament-cap");
-  stroke: rgba(100, 71, 31, .5);
-  stroke-width: .6;
+.new-year-static-star-two {
+  opacity: .72;
 }
 
-.new-year-ornament-shell {
-  stroke: rgba(255, 255, 255, .62);
-  stroke-width: 1.2;
+.new-year-static-star-three {
+  opacity: .48;
 }
 
-.new-year-ornament-champagne .new-year-ornament-shell {
-  fill: url("#new-year-champagne-glass");
+.new-year-spark-field {
+  position: absolute;
+  z-index: 1;
+  inset: 8px 22px 14px 18px;
 }
 
-.new-year-ornament-ruby .new-year-ornament-shell {
-  fill: url("#new-year-ruby-glass");
+.new-year-spark {
+  position: absolute;
+  top: 9%;
+  left: 8%;
+  display: block;
+  opacity: .42;
 }
 
-.new-year-glass-highlight {
-  stop-color: #fffdf5;
-  stop-opacity: .92;
+.new-year-spark-dust {
+  width: 2.5px;
+  height: 2.5px;
+  background: var(--new-year-starlight);
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgba(255, 253, 246, .42);
 }
 
-.new-year-glass-warm {
-  stop-color: var(--new-year-champagne-soft);
-  stop-opacity: .82;
+.new-year-spark-star,
+.new-year-spark-flare {
+  width: 7px;
+  height: 7px;
 }
 
-.new-year-glass-shadow {
-  stop-color: #9a7439;
-  stop-opacity: .9;
+.new-year-spark-star::before,
+.new-year-spark-star::after,
+.new-year-spark-flare::before,
+.new-year-spark-flare::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--new-year-champagne-pale);
+  border-radius: 999px;
+  content: "";
+  transform: translate(-50%, -50%);
 }
 
-.new-year-ornament-glint {
-  fill: none;
-  stroke: rgba(255, 255, 255, .35);
-  stroke-linecap: round;
-  stroke-width: 1.15;
+.new-year-spark-star::before {
+  width: 1px;
+  height: 7px;
 }
+
+.new-year-spark-star::after {
+  width: 7px;
+  height: 1px;
+}
+
+.new-year-spark-flare {
+  width: 10px;
+  height: 10px;
+}
+
+.new-year-spark-flare::before {
+  width: 1.2px;
+  height: 10px;
+}
+
+.new-year-spark-flare::after {
+  width: 10px;
+  height: 1.2px;
+}
+
+.new-year-midnight-scene-medium .new-year-spark {
+  opacity: .58;
+}
+
+.new-year-sparks-breathe .new-year-spark-star,
+.new-year-sparks-breathe .new-year-spark-flare {
+  animation: new-year-spark-breathe var(--new-year-spark-duration, 12s) ease-in-out infinite;
+}
+
+.new-year-spark:nth-child(2) { top: 17%; left: 22%; animation-delay: -3.7s; --new-year-spark-duration: 14.8s; }
+.new-year-spark:nth-child(3) { top: 8%; left: 39%; animation-delay: -8.1s; --new-year-spark-duration: 13.3s; }
+.new-year-spark:nth-child(4) { top: 25%; left: 54%; animation-delay: -5.5s; --new-year-spark-duration: 15.6s; }
+.new-year-spark:nth-child(5) { top: 11%; left: 74%; animation-delay: -10.2s; --new-year-spark-duration: 12.7s; }
+.new-year-spark:nth-child(6) { top: 33%; left: 89%; animation-delay: -1.9s; --new-year-spark-duration: 14.1s; }
+.new-year-spark:nth-child(7) { top: 44%; left: 14%; animation-delay: -7.4s; --new-year-spark-duration: 16.2s; }
+.new-year-spark:nth-child(8) { top: 53%; left: 31%; animation-delay: -4.2s; --new-year-spark-duration: 13.8s; }
+.new-year-spark:nth-child(9) { top: 40%; left: 47%; animation-delay: -11.6s; --new-year-spark-duration: 15.1s; }
+.new-year-spark:nth-child(10) { top: 61%; left: 63%; animation-delay: -2.8s; --new-year-spark-duration: 12.9s; }
+.new-year-spark:nth-child(11) { top: 48%; left: 82%; animation-delay: -9.1s; --new-year-spark-duration: 14.6s; }
+.new-year-spark:nth-child(12) { top: 72%; left: 92%; animation-delay: -5.9s; --new-year-spark-duration: 16.4s; }
+.new-year-spark:nth-child(13) { top: 79%; left: 8%; animation-delay: -12.3s; --new-year-spark-duration: 13.5s; }
+.new-year-spark:nth-child(14) { top: 69%; left: 25%; animation-delay: -6.6s; --new-year-spark-duration: 15.8s; }
+.new-year-spark:nth-child(15) { top: 87%; left: 43%; animation-delay: -1.2s; --new-year-spark-duration: 12.4s; }
+.new-year-spark:nth-child(16) { top: 76%; left: 58%; animation-delay: -8.8s; --new-year-spark-duration: 14.9s; }
+.new-year-spark:nth-child(17) { top: 89%; left: 76%; animation-delay: -4.8s; --new-year-spark-duration: 16.1s; }
+.new-year-spark:nth-child(18) { top: 82%; left: 88%; animation-delay: -10.7s; --new-year-spark-duration: 13.1s; }
+.new-year-spark:nth-child(19) { top: 19%; left: 95%; animation-delay: -6.1s; --new-year-spark-duration: 15.3s; }
+.new-year-spark:nth-child(20) { top: 35%; left: 69%; animation-delay: -2.1s; --new-year-spark-duration: 12.6s; }
+.new-year-spark:nth-child(21) { top: 57%; left: 4%; animation-delay: -9.8s; --new-year-spark-duration: 14.4s; }
+.new-year-spark:nth-child(22) { top: 93%; left: 19%; animation-delay: -5.1s; --new-year-spark-duration: 15.9s; }
+.new-year-spark:nth-child(23) { top: 66%; left: 48%; animation-delay: -11.2s; --new-year-spark-duration: 13.7s; }
+.new-year-spark:nth-child(24) { top: 92%; left: 96%; animation-delay: -7.8s; --new-year-spark-duration: 16.5s; }
 
 .bus-chip-new-year {
   overflow: visible;
@@ -4921,52 +4873,52 @@ td small {
 .holiday-theme-new-year .new-year-square-hat {
   position: absolute;
   z-index: 2;
-  top: -34px;
-  right: -27px;
+  top: -33px;
+  right: -24px;
   display: block;
-  width: 72px;
+  width: 70px;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 7px 7px rgba(50, 29, 35, .2));
-  transform: rotate(-2deg);
-  transform-origin: 42% 84%;
+  filter: drop-shadow(0 7px 7px rgba(52, 29, 35, .2));
+  transform: rotate(-3deg);
+  transform-origin: 38% 82%;
 }
 
-.new-year-hat-cast-shadow,
+.new-year-hat-shadow,
 .new-year-hat-pom-shadow,
 .new-year-hat-trim-shadow {
-  fill: rgba(42, 24, 29, .18);
+  fill: rgba(39, 23, 29, .18);
 }
 
-.new-year-hat-velvet {
-  fill: url("#new-year-hat-velvet");
-  stroke: #71313c;
+.new-year-hat-fabric {
+  fill: url("#new-year-hat-fabric");
+  stroke: #73323e;
   stroke-linejoin: round;
   stroke-width: .9;
 }
 
 .new-year-hat-fold {
-  fill: rgba(83, 31, 42, .27);
+  fill: rgba(79, 29, 40, .28);
 }
 
-.new-year-hat-sheen {
+.new-year-hat-highlight {
   fill: none;
-  stroke: rgba(255, 224, 217, .37);
+  stroke: rgba(255, 226, 217, .38);
   stroke-linecap: round;
-  stroke-width: 1.7;
+  stroke-width: 1.65;
 }
 
 .new-year-hat-pom,
 .new-year-hat-trim {
-  fill: url("#new-year-hat-fur");
-  stroke: #d5dfe0;
+  fill: url("#new-year-hat-trim");
+  stroke: #d7e0e0;
   stroke-linejoin: round;
   stroke-width: .9;
 }
 
-.new-year-hat-fur-detail {
+.new-year-hat-trim-detail {
   fill: none;
-  stroke: rgba(154, 177, 180, .46);
+  stroke: rgba(150, 174, 177, .44);
   stroke-linecap: round;
   stroke-width: .9;
 }
@@ -4974,10 +4926,9 @@ td small {
 .holiday-theme-new-year .site-footer {
   position: relative;
   overflow: hidden;
-  padding-top: 4.25rem;
+  padding-top: 4.1rem;
   background:
-    radial-gradient(ellipse at 91% 0, rgba(201, 156, 70, .075), transparent 18rem),
-    var(--theme-footer-background);
+    linear-gradient(115deg, var(--theme-footer-background), color-mix(in srgb, var(--theme-footer-background) 88%, var(--new-year-night-blue)));
 }
 
 .holiday-theme-new-year .site-footer > .container {
@@ -4985,74 +4936,53 @@ td small {
   z-index: 2;
 }
 
-.new-year-footer-echo {
+.new-year-footer-trail {
   position: absolute;
   z-index: 1;
-  top: -26px;
+  top: -10px;
   right: max(10px, calc((100% - 1240px) / 2));
-  width: min(24vw, 292px);
-  height: 86px;
-  opacity: .63;
+  width: min(22vw, 260px);
+  height: 70px;
+  opacity: .62;
 }
 
-.new-year-footer-echo svg {
+.new-year-footer-trail svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-.new-year-footer-branch-shadow,
-.new-year-footer-branch {
+.new-year-footer-orbit,
+.new-year-footer-orbit-glint {
   fill: none;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-.new-year-footer-branch-shadow {
-  stroke: rgba(6, 27, 23, .28);
-  stroke-width: 8;
+.new-year-footer-orbit {
+  stroke: color-mix(in srgb, var(--new-year-ice) 55%, transparent);
+  stroke-width: 1.2;
 }
 
-.new-year-footer-branch {
-  stroke: #4b695e;
-  stroke-width: 2.4;
+.new-year-footer-orbit-glint {
+  stroke: var(--new-year-champagne);
+  stroke-width: 1.4;
+  opacity: .72;
 }
 
-.new-year-footer-fir-deep {
-  fill: var(--new-year-evergreen-deep);
-  opacity: .94;
+.new-year-footer-star {
+  fill: var(--new-year-champagne-pale);
 }
 
-.new-year-footer-fir-mid {
-  fill: var(--new-year-evergreen);
-  opacity: .9;
+.new-year-footer-star-small {
+  fill: color-mix(in srgb, var(--new-year-ice) 65%, white);
+  opacity: .75;
 }
 
-.new-year-footer-needle-detail {
-  fill: none;
-  stroke: var(--new-year-evergreen-soft);
-  stroke-linecap: round;
-  stroke-width: 1.35;
-  opacity: .82;
-}
-
-@keyframes new-year-snow-drift {
-  0% {
-    opacity: 0;
-    transform: translate3d(var(--holiday-drift-start), -24px, 0) rotate(var(--holiday-turn-start)) scale(var(--snow-scale));
-  }
-  18%, 82% { opacity: var(--holiday-piece-opacity); }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--holiday-drift-end), var(--holiday-travel), 0) rotate(var(--holiday-turn-end)) scale(var(--snow-scale));
-  }
-}
-
-@keyframes new-year-light-breathe {
-  0%, 100% { opacity: .7; }
-  44% { opacity: .98; }
-  73% { opacity: .8; }
+@keyframes new-year-spark-breathe {
+  0%, 100% { opacity: .24; }
+  42% { opacity: .72; }
+  71% { opacity: .38; }
 }
 
 /* Spring botanical composition */
@@ -7355,98 +7285,113 @@ td small {
 }
 
 @media (max-width: 1180px) {
-  .new-year-hero-art {
-    right: -32px;
-    width: calc(100% + 42px);
+  .new-year-midnight-scene {
+    right: -20px;
+    left: -24px;
   }
 }
 
 @media (max-width: 980px) {
+  .new-year-spark:nth-child(n+13) {
+    display: none;
+  }
+
   .holiday-theme-new-year .header-main {
     position: static;
   }
 
   .holiday-theme-new-year .main-nav {
+    position: absolute;
     z-index: 6;
   }
 
-  .new-year-footer-echo {
-    width: 270px;
-    opacity: .6;
+  .new-year-midnight-scene {
+    inset: -12px -34px -12px -28px;
+  }
+
+  .new-year-burst-secondary {
+    opacity: .28;
+  }
+
+  .new-year-footer-trail {
+    width: 240px;
+    opacity: .58;
   }
 }
 
 @media (max-width: 760px) {
-  .new-year-snow:nth-child(n+10) {
+  .new-year-spark:nth-child(n+10) {
     display: none;
   }
 
-  .new-year-hero-art {
-    inset: -10px -32px -3px -8px;
-    width: calc(100% + 40px);
-    height: calc(100% + 13px);
+  .new-year-midnight-scene {
+    inset: -8px -24px -8px -18px;
+  }
+
+  .new-year-burst-secondary {
+    opacity: .22;
+  }
+
+  .new-year-arc-ticks path:nth-child(n+6) {
+    display: none;
   }
 
   .holiday-theme-new-year .new-year-square-hat {
-    top: -31px;
-    right: -18px;
-    width: 66px;
+    top: -30px;
+    right: -17px;
+    width: 64px;
   }
 
   .holiday-theme-new-year .site-footer {
-    padding-top: 4.2rem;
+    padding-top: 4rem;
   }
 
-  .new-year-footer-echo {
-    top: -22px;
-    width: 250px;
-    height: 78px;
+  .new-year-footer-trail {
+    top: -8px;
+    width: 220px;
+    height: 62px;
   }
 }
 
 @media (max-width: 520px) {
-  .new-year-snow:nth-child(n+6),
-  .new-year-crystal-watermark use:first-child,
-  .new-year-ornament-ruby {
+  .new-year-spark:nth-child(n+6),
+  .new-year-burst-secondary,
+  .new-year-static-star-two,
+  .new-year-arc-ticks path:nth-child(n+4) {
     display: none;
   }
 
-  .new-year-hero-art {
-    inset: -2px -45px 0 -3px;
-    width: calc(100% + 48px);
-    height: 100%;
+  .new-year-midnight-scene {
+    inset: -2px -28px 0 -10px;
   }
 
-  .new-year-pine-needles-light,
-  .new-year-bough-lights .new-year-light-two,
-  .new-year-bough-lights .new-year-light-four {
-    display: none;
+  .new-year-transit-ribbon {
+    stroke-width: 48;
+    opacity: .88;
+  }
+
+  .new-year-burst-primary {
+    opacity: .76;
   }
 
   .holiday-theme-new-year .new-year-square-hat {
-    top: -27px;
+    top: -26px;
     right: -10px;
-    width: 58px;
+    width: 56px;
   }
 
   .holiday-theme-new-year .site-footer {
-    padding-top: 3.8rem;
+    padding-top: 3.75rem;
   }
 
-  .new-year-footer-echo {
-    top: -17px;
-    right: -42px;
-    width: 210px;
-    height: 68px;
+  .new-year-footer-trail {
+    top: -5px;
+    right: -26px;
+    width: 180px;
+    height: 56px;
     opacity: .48;
   }
-
-  .new-year-footer-fir-mid,
-  .new-year-footer-echo .new-year-light-four {
-    display: none;
-  }
 }
-
 @media (prefers-reduced-motion: reduce) {
 
   .holiday-theme-defenders-day .defenders-star,
@@ -7461,16 +7406,14 @@ td small {
     animation: none !important;
   }
 
-  .holiday-theme-new-year .new-year-light,
-  .holiday-theme-new-year .new-year-snow {
+  .holiday-theme-new-year .new-year-spark {
     animation: none !important;
   }
 
-  .holiday-theme-new-year .new-year-light {
-    opacity: .84;
+  .holiday-theme-new-year .new-year-spark {
+    opacity: .48;
   }
 
-  .holiday-theme-new-year .new-year-snow-field,
   .holiday-theme-womens-day .womens-day-petal-field {
     display: none;
   }
