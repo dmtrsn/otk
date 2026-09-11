@@ -1,6 +1,63 @@
 # Holiday Themes implementation status
 
-## Focused New Year redesign — Modern Winter Evening (completed)
+## Focused New Year evergreen polish (completed)
+
+- Restored a small vector Santa hat over the upper-right corner of the fixed
+  homepage icon square. The hat is a separate pointer-inert New Year layer with
+  a curved muted-red body, folded shading, irregular warm-white trim, soft
+  pom-pom, and restrained shadow. It does not enter the administrator-owned
+  icon markup, replace the configured image, resize the square, or move its
+  contents; breakpoint-specific size and offsets preserve the same corner
+  relationship down to narrow mobile.
+- Replaced the sparse light wire with a dedicated 44px evergreen rail below the
+  desktop header content. Fifteen varied sprig instances overlap along an
+  irregular spine, using deep, medium, and highlighted needle layers plus four
+  small asymmetric snow caps. Nine warm champagne micro-lights sit inside the
+  foliage and use slow non-synchronized opacity breathing only when configured.
+- Added two reusable SVG evergreen sprig primitives. Each combines organic
+  foliage masses, individual round-ended needle texture, highlights, and a
+  curved stem. The header garland, hero tree, and quieter footer corner reuse
+  those primitives instead of maintaining unrelated drawing systems or adding
+  a DOM node per needle.
+- Rebuilt the hero evergreen as a cropped side-entering fir with seven
+  progressively wider irregular branch tiers and six secondary depth branches.
+  Overlap and small negative spaces create a natural tapered silhouette behind
+  the existing transport card. Five embedded warm lights, three restrained
+  ornaments, three uneven snow accents, and a very small warm topper remain
+  subordinate to the card and page content.
+- The normal header content has a clean band above the garland. Desktop
+  navigation is at layer 3 and submenus at layer 5 while the rail remains at
+  layer 1. At the existing mobile breakpoint the open navigation becomes a
+  viewport-wide fixed panel at layer 6, fully covering the decorative rail;
+  the logo, hamburger, account button, menu items, and dropdown controls remain
+  unobscured. All decoration roots and descendants remain pointer-inert and
+  hidden from assistive technology.
+- Tablet/mobile deliberately simplify instead of shrinking the desktop scene:
+  secondary garland sprigs and alternating lights disappear, hero branch tiers
+  and depth branches are reduced, snow remains capped at the previous 12/8
+  thresholds, and the hat scales to 54px then 47px while staying on the square.
+- Reduced motion removes snowfall and all fairy-light breathing while retaining
+  the complete static garland, tree, footer foliage, and hat. The implementation
+  remains server-rendered, uses no holiday JavaScript or external assets, and
+  keeps bounded SVG reuse, particles, filters, and opacity-only light motion.
+- Renderer regression coverage now verifies the restored hat, reusable sprigs,
+  new garland/tree markers, effects-disabled static composition, homepage-only
+  placement, configured inner-icon preservation, pointer/motion safeguards, and
+  explicit mobile navigation stacking. Other Holiday Themes and the unthemed
+  output keep their existing isolated template paths.
+- Verification passed `make check`, `make build`, the JavaScript syntax check,
+  and `git diff --check`. Headless Chrome review covered the homepage at 1440,
+  1366, 980, 760, 520, and exact 320 CSS pixels, the transport-card/hat area,
+  open desktop submenu, open full-width mobile menu, footer foliage, and reduced
+  motion. The browser reported no horizontal overflow or holiday-blocked
+  controls; exact 320px reduced motion reported zero running animations.
+
+## Previous focused New Year redesign — Modern Winter Evening (completed; subsequently refined)
+
+The following records the preceding simplification pass. Statements about the
+removed hat, thin wire, and line-built branch are superseded by the focused
+evergreen polish above; its palette, layered snowfall, and content hierarchy
+remain in force.
 
 - The previous New Year composition was visually over-specified: a full-width
   evergreen garland crossed the header, while berries, two large warm glows,

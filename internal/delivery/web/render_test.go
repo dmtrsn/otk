@@ -764,12 +764,15 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	}
 	body := response.Body.String()
 	for _, expected := range []string{
-		`class="new-year-header-lights new-year-lights-breathe" aria-hidden="true" data-holiday-decoration`,
+		`class="new-year-header-evergreen-rail new-year-lights-breathe" aria-hidden="true" data-holiday-decoration`,
 		`class="new-year-footer-accent" aria-hidden="true" data-holiday-decoration`,
 		`new-year-hero-decoration-medium new-year-lights-breathe`,
-		`class="new-year-hero-evergreen"`,
+		`class="new-year-hero-tree"`,
+		`id="new-year-evergreen-sprig-a"`,
+		`id="new-year-evergreen-sprig-b"`,
+		`class="new-year-fairy-light new-year-light-one"`,
+		`class="new-year-square-hat"`,
 		`class="new-year-static-crystals"`,
-		`class="new-year-bulb-glass"`,
 		`new-year-snow-far`,
 		`new-year-snow-mid`,
 		`new-year-snow-near`,
@@ -787,7 +790,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	if count := strings.Count(body, `data-holiday-decoration`); count != 3 {
 		t.Errorf("decoration root count = %d, want header, home, and footer roots", count)
 	}
-	for _, removed := range []string{"new-year-header-garland", "new-year-footer-winterline", "new-year-bus-hat", "new-year-route-sparkles"} {
+	for _, removed := range []string{"new-year-header-lights", "new-year-hero-evergreen", "new-year-footer-winterline", "new-year-bus-hat", "new-year-route-sparkles"} {
 		if strings.Contains(body, removed) {
 			t.Errorf("retired New Year decoration %q remains in rendered markup", removed)
 		}
@@ -802,7 +805,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	if strings.Contains(body, "new-year-snow-particle") || strings.Contains(body, "new-year-lights-breathe") {
 		t.Error("disabled effects rendered snow or twinkle motion hooks")
 	}
-	for _, expected := range []string{"new-year-header-lights", "new-year-footer-accent", "new-year-hero-evergreen", "new-year-static-crystals"} {
+	for _, expected := range []string{"new-year-header-evergreen-rail", "new-year-footer-accent", "new-year-hero-tree", "new-year-square-hat", "new-year-static-crystals"} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("disabled effects removed static composition %q", expected)
 		}
@@ -826,10 +829,10 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		t.Fatal(err)
 	}
 	body := response.Body.String()
-	if !strings.Contains(body, "new-year-header-lights") || !strings.Contains(body, "new-year-footer-accent") {
+	if !strings.Contains(body, "new-year-header-evergreen-rail") || !strings.Contains(body, "new-year-footer-accent") {
 		t.Error("New Year global decoration is missing from a non-home page")
 	}
-	if strings.Contains(body, "new-year-hero-scene") || strings.Contains(body, "new-year-hero-snow") {
+	if strings.Contains(body, "new-year-hero-scene") || strings.Contains(body, "new-year-hero-snow") || strings.Contains(body, "new-year-square-hat") {
 		t.Error("homepage illustration decoration leaked into a non-home page")
 	}
 
@@ -859,8 +862,10 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 		"@keyframes new-year-light-breathe",
 		"--new-year-night: var(--blue-900);",
 		"--new-year-gold: var(--theme-accent);",
+		"--new-year-evergreen-deep: #14352f;",
+		".holiday-theme-new-year .main-nav {\n    position: fixed;\n    z-index: 6;",
 		"@media (prefers-reduced-motion: reduce)",
-		".holiday-theme-new-year .new-year-snow-particle {\n    animation: none !important;",
+		".holiday-theme-new-year .new-year-fairy-light,\n  .holiday-theme-new-year .new-year-tree-light-glow circle,\n  .holiday-theme-new-year .new-year-snow-particle {\n    animation: none !important;",
 		".holiday-theme-new-year .new-year-hero-snow,",
 		"@media (forced-colors: active)",
 	} {
@@ -868,7 +873,7 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 			t.Errorf("New Year stylesheet does not contain guard %q", expected)
 		}
 	}
-	for _, removed := range []string{"new-year-bus-hat", "new-year-header-garland", "new-year-route-sparkles", "new-year-footer-snowbank"} {
+	for _, removed := range []string{"new-year-bus-hat", "new-year-header-lights", "new-year-hero-evergreen", "new-year-route-sparkles", "new-year-footer-snowbank"} {
 		if strings.Contains(stylesheet, removed) {
 			t.Errorf("New Year stylesheet still contains retired selector %q", removed)
 		}
@@ -1023,7 +1028,7 @@ func TestPolishedHolidayThemeCompositionsPreserveHomepageConfiguration(t *testin
 		bodyClass string
 		markers   []string
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-header-lights", "new-year-hero-decoration", "new-year-hero-evergreen", "new-year-footer-accent"}},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-header-evergreen-rail", "new-year-hero-decoration", "new-year-hero-tree", "new-year-square-hat", "new-year-footer-accent"}},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}},
@@ -1084,6 +1089,9 @@ func TestPolishedHolidayThemeCompositionsPreserveHomepageConfiguration(t *testin
 			iconSlot := homeCardIconSlot(t, body)
 			if strings.Contains(iconSlot, `data-home-card-icon-fallback`) || strings.Count(iconSlot, `data-home-card-icon-image`) != 1 {
 				t.Errorf("theme replaced configured adjacent icon: %s", iconSlot)
+			}
+			if strings.Contains(iconSlot, "new-year-square-hat") {
+				t.Error("New Year hat was nested inside the administrator-owned icon square")
 			}
 			if holidayCSS, cardCSS := strings.Index(body, `/holiday-theme.css?v=`), strings.Index(body, `/home-transport-card.css?v=42`); holidayCSS < 0 || cardCSS <= holidayCSS {
 				t.Errorf("administrator card stylesheet must follow holiday palette stylesheet")
