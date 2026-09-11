@@ -771,7 +771,6 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 		`class="new-year-midnight-art"`,
 		`class="new-year-transit-arc"`,
 		`class="new-year-burst new-year-burst-primary"`,
-		`class="new-year-burst new-year-burst-secondary"`,
 		`class="new-year-static-stars"`,
 		`class="bus-chip bus-chip-new-year" data-home-card-icon`,
 		`class="new-year-square-hat"`,
@@ -796,7 +795,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	if !strings.Contains(iconSlot, `data-home-card-icon-fallback`) || strings.Count(iconSlot, `new-year-square-hat`) != 1 {
 		t.Errorf("hat is not attached beside the configured inner icon: %s", iconSlot)
 	}
-	for _, removed := range []string{"new-year-header-horizon", "new-year-footer-echo", "new-year-hero-art", "new-year-nordic-bough", "new-year-ornament", "new-year-crystal", "new-year-snow", "new-year-light", "new-year-header-corners", "new-year-footer-bough", "new-year-hero-glass", "new-year-evergreen-bough", "new-year-header-evergreen-rail", "new-year-garland", "new-year-hero-tree", "new-year-tree-", "new-year-static-crystals", "new-year-hero-bokeh", "new-year-footer-accent", "new-year-bus-hat"} {
+	for _, removed := range []string{"new-year-header-horizon", "new-year-footer-echo", "new-year-hero-art", "new-year-nordic-bough", "new-year-ornament", "new-year-crystal", "new-year-snow", "new-year-light", "new-year-header-corners", "new-year-footer-bough", "new-year-hero-glass", "new-year-evergreen-bough", "new-year-header-evergreen-rail", "new-year-garland", "new-year-hero-tree", "new-year-tree-", "new-year-static-crystals", "new-year-hero-bokeh", "new-year-footer-accent", "new-year-bus-hat", "new-year-burst-secondary", "new-year-burst-diamonds", "new-year-transit-inner-line"} {
 		if strings.Contains(body, removed) {
 			t.Errorf("retired New Year decoration %q remains in rendered markup", removed)
 		}
@@ -907,6 +906,10 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 		"@keyframes new-year-spark-breathe",
 		"--new-year-midnight: var(--blue-900);",
 		"--new-year-champagne: var(--theme-accent);",
+		"--new-year-red: #a74850;",
+		"0%, 100% { opacity: .7; }",
+		"43% { opacity: 1; }",
+		"76% { opacity: .82; }",
 		".bus-chip-new-year {\n  overflow: visible;",
 		".holiday-theme-new-year .main-nav {\n    position: absolute;\n    z-index: 6;",
 		"@media (prefers-reduced-motion: reduce)",
@@ -917,7 +920,7 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 			t.Errorf("New Year stylesheet does not contain guard %q", expected)
 		}
 	}
-	for _, removed := range []string{"new-year-header-horizon", "new-year-footer-echo", "new-year-hero-art", "new-year-nordic-bough", "new-year-pine", "new-year-ornament", "new-year-crystal", "new-year-snow", "new-year-light", "new-year-header-corners", "new-year-footer-bough", "new-year-hero-glass", "new-year-evergreen-bough", "new-year-bus-hat", "new-year-header-evergreen-rail", "new-year-garland", "new-year-hero-tree", "new-year-tree-", "new-year-static-crystals", "new-year-hero-bokeh", "new-year-footer-accent", "new-year-footer-snowbank"} {
+	for _, removed := range []string{"new-year-header-horizon", "new-year-footer-echo", "new-year-hero-art", "new-year-nordic-bough", "new-year-pine", "new-year-ornament", "new-year-crystal", "new-year-snow", "new-year-light", "new-year-header-corners", "new-year-footer-bough", "new-year-hero-glass", "new-year-evergreen-bough", "new-year-bus-hat", "new-year-header-evergreen-rail", "new-year-garland", "new-year-hero-tree", "new-year-tree-", "new-year-static-crystals", "new-year-hero-bokeh", "new-year-footer-accent", "new-year-footer-snowbank", "new-year-burst-secondary", "new-year-burst-diamonds", "new-year-transit-inner-line"} {
 		if strings.Contains(stylesheet, removed) {
 			t.Errorf("New Year stylesheet still contains retired selector %q", removed)
 		}

@@ -43,41 +43,27 @@
       </linearGradient>
       <linearGradient id="new-year-midnight-edge" x1="0" y1="1" x2="1" y2="0">
         <stop class="new-year-edge-cool" offset="0"/>
-        <stop class="new-year-edge-warm" offset=".7"/>
+        <stop class="new-year-edge-warm" offset=".62"/>
         <stop class="new-year-edge-bright" offset="1"/>
       </linearGradient>
-      <filter id="new-year-burst-soft-shadow" x="-35%" y="-35%" width="170%" height="170%">
-        <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#102e43" flood-opacity=".13"/>
+      <filter id="new-year-burst-halo-soft" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="3.2"/>
       </filter>
     </defs>
 
     <g class="new-year-transit-arc">
-      <path class="new-year-transit-ribbon" d="M169 431C176 304 236 190 344 116 427 59 524 35 638 51"/>
-      <path class="new-year-transit-edge" d="M184 430C191 311 248 207 350 136 431 80 527 57 635 71"/>
-      <path class="new-year-transit-inner-line" d="M153 430C161 295 224 175 335 98 421 39 523 14 641 31"/>
+      <path class="new-year-transit-ribbon" d="M183 432C190 312 249 204 351 133 436 74 531 51 644 66"/>
+      <path class="new-year-transit-edge" d="M195 431C201 318 258 216 357 148 439 91 533 70 641 82"/>
       <g class="new-year-arc-ticks">
-        <path d="M252 220l-15-11M291 171l-13-14M339 130l-10-17M394 98l-7-19M454 76l-3-20M518 64l1-20M582 63l5-19"/>
+        <path d="M371 130l-7-14M431 101l-4-15M494 83v-14M557 77l3-14"/>
       </g>
     </g>
 
-    <g class="new-year-burst new-year-burst-primary" transform="translate(551 188)" filter="url(#new-year-burst-soft-shadow)">
-      <circle r="3.2"/>
-      <path class="new-year-burst-rays" d="M0-18V-55M0 18v44M-18 0h-36M18 0h45M-13-13l-27-27M13 13l31 31M13-13l30-30M-13 13l-28 28"/>
-      <path class="new-year-burst-fine" d="M-8-22l-9-24M9-23l11-29M22-8l27-12M23 9l30 13M8 23l13 29M-9 23l-12 28M-22 9l-27 12M-23-8l-28-11"/>
-      <g class="new-year-burst-diamonds">
-        <path transform="translate(0 -64)" d="M0-4 3 0 0 4-3 0Z"/>
-        <path transform="translate(53 -24)" d="M0-3 2.5 0 0 3-2.5 0Z"/>
-        <path transform="translate(56 26)" d="M0-3 2.5 0 0 3-2.5 0Z"/>
-        <path transform="translate(23 58)" d="M0-3.5 2.5 0 0 3.5-2.5 0Z"/>
-        <path transform="translate(-50 23)" d="M0-3 2.5 0 0 3-2.5 0Z"/>
-        <path transform="translate(-48 -22)" d="M0-2.5 2 0 0 2.5-2 0Z"/>
-      </g>
-    </g>
-
-    <g class="new-year-burst new-year-burst-secondary" transform="translate(115 341) rotate(-8)">
-      <circle r="2.3"/>
-      <path class="new-year-burst-rays" d="M0-12V-35M0 12v29M-12 0h-27M12 0h31M-8-8l-20-20M8 8l22 22M8-8l22-22M-8 8l-19 19"/>
-      <path class="new-year-burst-fine" d="M-6-15l-7-16M7-16l8-19M15-6l19-8M16 7l20 9M6 16l9 19M-7 16l-8 18M-15 6l-18 8M-16-6l-19-7"/>
+    <g class="new-year-burst new-year-burst-primary" transform="translate(554 205) rotate(-4)">
+      <circle class="new-year-burst-halo" r="7" filter="url(#new-year-burst-halo-soft)"/>
+      <path class="new-year-burst-core" d="M0-7C1-2 2-1 7 0 2 1 1 2 0 7-1 2-2 1-7 0-2-1-1-2 0-7Z"/>
+      <path class="new-year-burst-rays" d="M1-11 3-40M1 12-1 44M-11-1-36-3M12 1 42 4M-8-8-28-30M8 9 30 33"/>
+      <path class="new-year-burst-fine" d="M8-8 27-27M-8 8-29 29M-5-14-11-33M14-5 34-11M13 8 34 18M-7 14-15 34"/>
     </g>
 
     <g class="new-year-static-stars">

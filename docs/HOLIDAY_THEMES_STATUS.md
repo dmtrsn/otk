@@ -1,6 +1,61 @@
 # Holiday Themes implementation status
 
-## New Year clean-sheet redesign — Midnight Departure (completed)
+## New Year final art-direction polish — Warm Midnight Departure (completed)
+
+- The pre-edit browser audit found ten remaining draft signals: the midnight
+  arc read as a heavy road, the primary burst was too diagrammatic, the faint
+  secondary burst looked accidental, the Santa hat was oversized, champagne
+  light lacked presence, fine-line elements competed at one depth, the hero
+  was right-heavy, stacked layouts left excess vertical space, narrow mobile
+  exposed clipped decoration, and the spark hierarchy was too uniform.
+- The **Midnight Departure** concept, real transport-card composition, normal
+  OTK typography, greeting, header, card content, and CMS-owned visual settings
+  were preserved. The pass refined the existing idea rather than replacing it
+  or adding Christmas objects.
+- The transit arc is now a slimmer midnight ribbon with one champagne edge and
+  four quiet ticks. Its parallel inner line was removed, its curve and gradient
+  were rebalanced, and its mobile stroke is independently reduced. The result
+  frames the card and fixed square without reading as a literal road.
+- The synthetic eight-way burst was rebuilt as one smaller asymmetric point of
+  warm light with a bright shaped core, a tightly bounded soft halo, unequal
+  rays, and cool secondary linework. Dark diamond tips and the weak lower-left
+  secondary burst were removed. Three small static stars and the bounded spark
+  field remain subordinate to the card.
+- The palette was consolidated through New-Year variables for midnight navy,
+  icy blue, champagne, warm starlight, muted red, and warm fur. The hero now
+  uses a barely visible cool-to-warm atmospheric transition; champagne appears
+  as a reflection and small light core rather than a page tint or large glow.
+  The red accent remains confined to the Santa hat.
+- Spark illumination now uses smaller dust points, a low-opacity champagne
+  falloff, varied star/flare sizes, and slow asynchronous opacity breathing of
+  `0.7 -> 1 -> 0.82`. No snow, DOM animation loop, new particle category, or
+  additional animated object was introduced.
+- The mandatory Santa hat was redrawn and reduced at every breakpoint. Its
+  curved fabric, fold, trim, pom-pom, outlines, warm-white material variables,
+  rotation, and contact shadow were refined so it follows the tilted square
+  and leaves the administrator-configurable inner icon unobscured. It remains
+  nested after that icon inside the fixed `.bus-chip`, pointer-inert, and New
+  Year only.
+- Tablet spacing is tightened around the stacked card stage. Narrow mobile
+  keeps the hat, slim ribbon, warm edge, and one static star while removing the
+  burst and most sparks deliberately; it is not a scaled desktop scene. Exact
+  320px browser emulation confirmed the card, fixed square, and hat stay within
+  the document width with no horizontal overflow.
+- The header remains free of decorative objects and menu labels; only its
+  existing two-pixel edge remains. Desktop submenu and mobile-menu review
+  confirmed clean stacking and no blocked controls. Interior pages retain only
+  the palette, greeting, header edge, and quiet two-star footer trail.
+- Two browser-guided refinement passes were completed: composition/proportion
+  first, then spacing, color, lighting, shadow, scale, and responsive detail.
+  Review covered 1920px, 1366px, 768px, 500px, exact 320px, an open dropdown,
+  an open mobile menu, the hero, a content page, full-page/footer output, the
+  manual Holiday Theme preview harness, and reduced motion.
+- Draft-only New Year selectors and markup for the secondary burst, diamond
+  endpoints, and parallel inner arc line were removed. Earlier retired trees,
+  garlands, ornaments, snow, boughs, crystals, and obsolete JS remain absent;
+  no other Holiday Theme implementation was changed.
+
+## New Year clean-sheet redesign — Midnight Departure (foundation; superseded by final polish)
 
 - The New Year visual layer that existed before this task was treated as
   discarded design work, not as a reference or starting composition. Its
@@ -418,15 +473,16 @@ remain in force.
 
 ## Tests executed
 
-- Current Midnight Departure pass: `make check`, race-enabled `make test`,
-  `make build`, focused Holiday Theme tests across service/web/database,
+- Current Warm Midnight Departure polish pass: focused New Year/Holiday/card
+  renderer tests, `make check`, `make build`,
   `node --check internal/delivery/web/static/js/app.js`, and
   `git diff --check` — passed.
-- Current headless-Chrome review covered 1920, 1366, 768, 500, and an exact
-  emulated 320 CSS pixels; the open desktop submenu; open mobile menu; interior
-  page and footer; maximum configured spark density; and reduced motion. No
-  horizontal overflow or holiday-blocked controls were found, and reduced
-  motion reported zero running animations.
+- Current two-pass headless-Chrome review covered 1920, 1366, 768, 500, and an
+  exact emulated 320 CSS pixels; the open desktop submenu; open mobile menu;
+  transport-card stage; interior page; full homepage/footer; the manual theme
+  preview; and reduced motion. Final exact-320 metrics reported document width
+  320, no horizontal overflow, no blocked visible controls, and zero running
+  animations under reduced motion.
 - `make check` (`gofmt`, `go vet ./...`, `go test ./...`) — passed.
 - `make test` (`go test -race ./...`) — passed.
 - `make build` (`CGO_ENABLED=0 go build -trimpath -o bin/otk-site ./cmd/server`)
