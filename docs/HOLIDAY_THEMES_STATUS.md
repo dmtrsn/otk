@@ -1,5 +1,66 @@
 # Holiday Themes implementation status
 
+## New Year detail enrichment — evergreen framing and corner-set hat (completed)
+
+- Preserved the successful **Warm Midnight Departure** homepage composition,
+  palette, transit ribbon, midnight burst, bounded sparks, greeting, card, and
+  administrator-owned card/icon output. This pass changed only New Year visual
+  markup, scoped styling, regression expectations, and this status record.
+- The pre-edit audit found that the hat was positioned `top: -29px; right:
+  -18px` and rotated `-5deg` inside the already `7deg`-rotated fixed square.
+  Its effective page angle was therefore only about two degrees, and nearly
+  the whole trim sat over the square instead of bearing on its corner.
+- Redrew the mandatory hat with a more curved crown, shaded fold, folded-tip
+  highlight, detailed pom-pom, sculpted trim, highlight stitching, and a small
+  contact shadow. It now uses a restrained `9deg` local rotation (about
+  sixteen degrees with the square), leans outward from the upper-right corner,
+  and overlaps only the square's top edge. Browser geometry confirmed that the
+  trim ends above the inner icon at desktop, tablet, 500px, and exact 320px;
+  the configured icon remains unobscured and unchanged.
+- Replaced the two-pixel header edge with a custom lower-left evergreen
+  cascade. Three reusable SVG spray geometries combine compound, long, and fan
+  branches with irregular scale, overlap, direction, and spacing. Four
+  coordinated pine tones, rounded needle layers, a fine organic stem, sparse
+  frost, six warm micro-lights, and one small burgundy glass ornament create
+  detail inside a deliberately bounded corner composition. The foliage stays
+  below the brand baseline and tapers before the central navigation zone.
+- Replaced the footer star trail with a distinct, darker top-right evergreen
+  composition. It reuses the needle language without mirroring the header,
+  changes branch direction and density, uses four quieter lights, one frosted
+  blue/champagne ornament, and occupies a dedicated padded band above all
+  footer headings and links.
+- Micro-lights use tiny warm-white cores, champagne halos, an integrated wire,
+  and independent 12.8–17.2 second opacity breathing. Durations and negative
+  delays are deliberately non-synchronized; the curve follows approximately
+  `0.72 -> 1 -> 0.82`. Effects-disabled output keeps the complete static
+  greenery and lights, while `prefers-reduced-motion` stops every light and
+  spark animation.
+- Tablet/mobile are separate simplifications rather than scaled desktop art.
+  The header reduces to two small corner sprays and two lights with no
+  ornament; the footer keeps four sprays and two lights; the hat remains
+  attached and proportionally scaled. Exact 320px emulation reported document
+  width 320, hat right edge 319.6, no horizontal overflow, no blocked control,
+  a clean open mobile menu, and zero animations under reduced motion.
+- Two browser-guided passes were completed. The composition pass corrected an
+  initially over-tall header drawing that crossed the brand, then lowered and
+  flattened the foliage into the safe edge lane. The detailing pass removed a
+  repeated-stamp rhythm, introduced the compound spray, softened white-header
+  needle weight, strengthened light cores, moved the glass ornament outside
+  the greeting lane, and reserved more footer clearance.
+- Final review covered 1920px, 1366px, 768px, 500px, exact 320px, the fixed
+  square and configurable icon, desktop submenu, mobile menu, full homepage,
+  interior content page, footer, manual Holiday Theme preview, and reduced
+  motion. Browser hit testing found no decoration-blocked controls and no
+  horizontal overflow at any audited width.
+- Updated renderer coverage verifies the new global compositions, reusable
+  SVG/light markers, effects-disabled static result, retired edge/trail
+  removal, unchanged navigation and footer links, fixed-square hat attachment,
+  configured inner-icon authority, reduced-motion guards, no-theme output, and
+  isolation from other Holiday Themes.
+- Verification passed focused Holiday Theme/template tests, `make check`, the
+  race-enabled `make test`, `make build`, the JavaScript syntax check, and
+  `git diff --check`.
+
 ## New Year final art-direction polish — Warm Midnight Departure (completed)
 
 - The pre-edit browser audit found ten remaining draft signals: the midnight
