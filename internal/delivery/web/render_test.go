@@ -765,7 +765,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 	}
 	body := response.Body.String()
 	for _, expected := range []string{
-		`href="/static/css/new-year.css?v=3"`,
+		`href="/static/css/new-year.css?v=4"`,
 		`class="new-year-footer-cityline" aria-hidden="true" data-holiday-decoration`,
 		`new-year-city-scene-medium new-year-city-lights-live`,
 		`class="new-year-city-art"`,
@@ -774,7 +774,7 @@ func TestNewYearVisualThemeComposition(t *testing.T) {
 		`class="new-year-city-ornament"`,
 		`class="new-year-snow-field"`,
 		`class="bus-chip bus-chip-with-new-year-hat" data-home-card-icon`,
-		`class="new-year-corner-hat"`,
+		`class="new-year-corner-hat" viewBox="0 0 116 94" aria-hidden="true" focusable="false" data-holiday-decoration data-home-card-decoration`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("New Year home output does not contain %q", expected)
@@ -912,12 +912,17 @@ func TestNewYearStylesHaveMotionAndInteractionGuards(t *testing.T) {
 	if !strings.Contains(sharedStylesheet, "[data-holiday-decoration] * {\n  pointer-events: none;") {
 		t.Error("shared decoration shell no longer makes holiday artwork non-interactive")
 	}
+	if !strings.Contains(sharedStylesheet, ".bus-chip {\n  position: absolute;") {
+		t.Error("fixed outer square no longer establishes the Santa hat positioning context")
+	}
 	for _, expected := range []string{
 		"@keyframes new-year-window-breathe",
 		"--new-year-midnight: #163449;",
 		"--new-year-warm-light: #ffe6ad;",
 		"--new-year-muted-red: #a93e3e;",
 		".bus-chip-with-new-year-hat {\n  overflow: visible;",
+		".bus-chip .new-year-corner-hat {\n  position: absolute;",
+		"filter: drop-shadow(0 2px 2px rgba(40, 25, 29, .14));",
 		".holiday-theme-new-year .main-nav {\n    position: fixed;\n    z-index: 6;",
 		"@media (prefers-reduced-motion: reduce)",
 		".holiday-theme-new-year .new-year-city-windows rect,",

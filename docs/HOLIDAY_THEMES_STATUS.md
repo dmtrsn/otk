@@ -1,6 +1,28 @@
 # Holiday Themes implementation status
 
-## New Year clean-sheet recreation — Quiet Winter City (current)
+## New Year Santa-hat corner positioning refinement (current)
+
+- Kept the **Quiet Winter City** composition and every non-hat visual decision
+  unchanged. This refinement touches only the New Year hat's anchored CSS,
+  focused regression assertions, and this status record.
+- The hat remains a decorative SVG sibling after the administrator-selected
+  icon inside the fixed, positioned `.bus-chip` outer square. Its width is now
+  64px against the unchanged 72px desktop square and 49px against the unchanged
+  55px narrow-mobile square, so it reads as an accent rather than a second hero
+  object. The icon's existing 58% size and 21% inset are untouched.
+- Refined upper-right offsets make the fur overlap the square surface while
+  ending before the inner icon inset. A five-degree local lean combines
+  naturally with the square's existing seven-degree rotation, and the previous
+  broad drop shadow is reduced to a two-pixel contact-scale shadow. The hat
+  remains `aria-hidden`, pointer-inert, New-Year-only, and moves with the square.
+- Browser review at 1920px, 1366px, 768px, 500px, and exact 320px confirmed
+  visible trim-to-square contact, a clear inner icon, no horizontal overflow,
+  and no blocked controls. The same upper-right relationship is retained by the
+  dedicated narrow-mobile size and offsets; the hat is never hidden.
+- Focused renderer/CSS regressions, `make check`, `make build`, and
+  `git diff --check` passed.
+
+## New Year clean-sheet recreation — Quiet Winter City (base design)
 
 - The previously shipped New Year visual system was intentionally treated as
   nonexistent during design. It was neither preserved nor used for palette,

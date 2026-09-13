@@ -295,15 +295,15 @@
 .bus-chip .new-year-corner-hat {
   position: absolute;
   z-index: 3;
-  top: -39px;
-  right: -7px;
+  top: -37px;
+  right: -6px;
   display: block;
-  width: 76px;
+  width: 64px;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 5px 5px rgba(40, 25, 29, .16));
-  transform: rotate(8deg);
-  transform-origin: 74% 86%;
+  filter: drop-shadow(0 2px 2px rgba(40, 25, 29, .14));
+  transform: rotate(5deg);
+  transform-origin: 72% 86%;
 }
 
 .new-year-hat-cloth-light { stop-color: #c6534f; }
@@ -505,10 +505,10 @@
   }
 
   .bus-chip .new-year-corner-hat {
-    top: -31px;
-    right: 0;
-    width: 59px;
-    transform: rotate(7deg);
+    top: -30px;
+    right: -1px;
+    width: 49px;
+    transform: rotate(5deg);
   }
 
   .holiday-theme-new-year .site-footer {
