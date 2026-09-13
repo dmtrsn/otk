@@ -154,7 +154,6 @@ func NewRenderer() (*Renderer, error) {
 		"navigationTargetLabel": navigationTargetLabel,
 		"navigationDestination": navigationDestination,
 		"seq":                   sequence,
-		"newYearSparkKind":      newYearSparkKind,
 		"statusLabel":           paymentStatusLabel,
 		"statusClass":           paymentStatusClass,
 		"roleLabel":             roleLabel,
@@ -337,16 +336,6 @@ func sequence(from, to int) []int {
 		result = append(result, value)
 	}
 	return result
-}
-
-func newYearSparkKind(position int) string {
-	if position == 5 || position == 17 {
-		return "new-year-spark-flare"
-	}
-	if position%4 == 2 {
-		return "new-year-spark-star"
-	}
-	return "new-year-spark-dust"
 }
 
 func paymentStatusLabel(status domain.PaymentStatus) string {

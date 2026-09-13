@@ -48,6 +48,7 @@ func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
 	for _, expected := range []string{
 		`<meta name="theme-color" content="#0B3B60">`,
 		`href="/holiday-theme.css?v=`,
+		`href="/static/css/new-year.css?v=3"`,
 		`class="holiday-theme holiday-theme-new-year" data-holiday-theme="new-year"`,
 		`aria-label="Праздничное поздравление"`,
 		`&lt;strong&gt;С Новым годом&lt;/strong&gt;`,

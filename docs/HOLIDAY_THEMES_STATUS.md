@@ -1,5 +1,81 @@
 # Holiday Themes implementation status
 
+## New Year clean-sheet recreation — Quiet Winter City (current)
+
+- The previously shipped New Year visual system was intentionally treated as
+  nonexistent during design. It was neither preserved nor used for palette,
+  composition, foliage, ornament, snow, light, or animation decisions. Only
+  after the replacement had passed its visual review was the retired New Year
+  markup and CSS inspected for safe removal. Older New Year status entries
+  below are retained as project history and are superseded by this section.
+- Integration lessons came from the successful **День знаний** and **День
+  весны** themes: attach artwork through the real holiday hooks, use the actual
+  transport-card stage instead of imagined wrappers, keep decoration at the
+  page edges and behind content, reduce it deliberately at responsive
+  breakpoints, and preserve a small static composition when motion is disabled.
+  Their artwork, palette, and compositions were not copied.
+- The new concept is **Quiet Winter City**: a modern winter-morning streetscape
+  behind the real homepage transport card. Layered pale-blue building
+  silhouettes, snow-softened rooflines, a restrained set of champagne-lit
+  windows, one partially cropped frosted-glass ornament, and sparse static snow
+  grains create the contrast of winter cold and warm civic light. The normal
+  OTK header, typography, content, calls to action, route card, and quick links
+  remain the visual foundation.
+- The homepage contains the only major scene. It is one asymmetric composition
+  inside the existing `.transport-card-stage`, with the card and fixed square
+  above it. The header receives no decorative object, so the logo, desktop
+  navigation, dropdown triggers, account controls, and mobile menu remain
+  completely clean. Interior pages receive only the theme palette, greeting,
+  and a quiet city-line echo at the far edge of the footer.
+- The mandatory Santa hat is a new lightweight internal SVG nested inside the
+  fixed outer `.bus-chip`, immediately after the administrator-selected inner
+  icon. Curved muted-red cloth, an asymmetric shaded fold, warm off-white fur,
+  a small pom-pom, and a contact shadow make the trim visibly rest on the
+  square's upper-right corner. The 72px outer square and 58% inner-icon geometry
+  remain unchanged; the hat neither replaces nor obscures the configured icon.
+- Transport-card backgrounds, images, labels, label visibility and colors, and
+  the adjacent square's inner icon are still produced exclusively by the
+  administrator configuration. The New Year stylesheet does not target the
+  card or inner icon for visual overrides. Every decorative root is
+  `aria-hidden` and pointer-inert through the shared decoration guard.
+- Desktop and laptop retain the complete city, glass ornament, warm windows,
+  sparse snow, and hat. Tablet rebalances the stage without moving the real
+  card. Narrow mobile keeps the hat and a simplified low city silhouette while
+  dropping the ornament, secondary building depth, most snow grains, and
+  animated windows. The mobile navigation remains a clean full-width fixed
+  panel; exact 320px review found no horizontal overflow.
+- Motion is limited to four selected windows using very slow, asynchronous
+  opacity breathing when the existing `light_twinkle` option is enabled. Snow
+  is static and no JavaScript, timers, canvas, or continuously created DOM
+  nodes are used. `prefers-reduced-motion` removes all decorative animation,
+  while the complete static artwork remains; forced-colors mode hides the
+  purely decorative layer.
+- Three browser-guided passes were completed. The composition pass replaced an
+  over-linear first skyline with layered filled architecture and protected the
+  stage's negative space. The artwork pass corrected inherited SVG strokes,
+  refined the glass, window light, snow shelf, and physically attached hat.
+  The polish pass tuned scale, opacity, shadows, mobile reduction, footer
+  restraint, dropdown/menu stacking, and responsive overflow.
+- Final visual review covered 1920px, 1366px, 768px, 500px, exact 320px,
+  desktop dropdown open, mobile navigation open and closed, the transport-card
+  area, full homepage, footer, an interior content page, the manual Holiday
+  Theme preview, and reduced motion. Hit testing found no decoration-blocked
+  controls; the hat remained attached and clear of the icon at every width.
+- The retired New Year header cascade, evergreen/garland system, midnight
+  ribbon, bursts, sparks, previous ornament and hat, responsive workarounds,
+  animation selectors, CSS variables, and renderer helper were removed rather
+  than left hidden below the replacement. Shared Holiday Theme infrastructure
+  and every other theme remain unchanged.
+- Renderer regression coverage now verifies New Year resolution and stylesheet
+  loading, homepage-only scene and hat behavior, attachment to the fixed outer
+  square, configured inner-icon and transport-card authority, unchanged
+  navigation structure, pointer safety, reduced-motion and forced-colors
+  guards, effects-disabled static artwork, retired-marker absence, no-theme
+  rendering, interior-page restraint, and isolation from other themes.
+- Final verification passed `make check`, the race-enabled `make test`, `make
+  build`, the JavaScript syntax check, focused Holiday Theme/template tests,
+  and `git diff --check`.
+
 ## New Year detail enrichment — evergreen framing and corner-set hat (completed)
 
 - Preserved the successful **Warm Midnight Departure** homepage composition,
