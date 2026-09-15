@@ -736,7 +736,7 @@ func hasAttribute(node *html.Node, key string) bool {
 	return ok
 }
 
-func TestNewYearVisualLayerIsReset(t *testing.T) {
+func TestNewYearHomepageContainsOnlySantaHat(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()
 	if err != nil {
@@ -772,7 +772,9 @@ func TestNewYearVisualLayerIsReset(t *testing.T) {
 		`class="holiday-theme holiday-theme-new-year" data-holiday-theme="new-year"`,
 		`aria-label="Праздничное поздравление"`,
 		`<p class="holiday-greeting-title">С Новым годом!</p>`,
-		`class="bus-chip" data-home-card-icon`,
+		`class="bus-chip new-year-hat-anchor" data-home-card-icon`,
+		`href="/static/css/new-year-hat.css?v=1"`,
+		`class="new-year-santa-hat"`,
 		`data-home-card-icon-fallback`,
 	} {
 		if !strings.Contains(body, expected) {
@@ -780,13 +782,104 @@ func TestNewYearVisualLayerIsReset(t *testing.T) {
 		}
 	}
 	for _, obsolete := range []string{
-		`/static/css/new-year.css`, `data-holiday-decoration`, `data-home-card-decoration`,
+		`/static/css/new-year.css`, `data-home-card-decoration`,
 		`bus-chip-with-new-year-hat`, `new-year-city-`, `new-year-corner-hat`,
 		`new-year-snow-`, `new-year-evergreen`, `new-year-garland`, `new-year-ornament`,
 	} {
 		if strings.Contains(body, obsolete) {
 			t.Errorf("obsolete New Year visual %q remains in rendered markup", obsolete)
 		}
+	}
+}
+
+// The renderer is shared by public requests and the development harness. Exercise
+// the ownership boundary here so callers cannot accidentally decorate a preview.
+func TestNewYearHatStaysAttachedWithoutReplacingConfiguredIcon(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name, page, active                 string
+		enabled, preview, effects, wantHat bool
+		key                                domain.HolidayThemeKey
+	}{
+		{name: "public", page: "home", enabled: true, effects: true, key: domain.HolidayThemeNewYear, wantHat: true},
+		{name: "effects off", page: "home", enabled: true, key: domain.HolidayThemeNewYear, wantHat: true},
+		{name: "disabled", page: "home", key: domain.HolidayThemeNewYear},
+		{name: "other theme", page: "home", enabled: true, key: domain.HolidayThemeSpring},
+		{name: "interior", page: "content", enabled: true, key: domain.HolidayThemeNewYear},
+		{name: "card preview", page: "home", enabled: true, preview: true, key: domain.HolidayThemeNewYear},
+		{name: "admin", page: "home", active: "admin", enabled: true, key: domain.HolidayThemeNewYear},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			for _, iconURL := range []string{"", "/uploads/custom-icon.png"} {
+				card := service.DefaultHomeTransportCard()
+				card.IconURL = iconURL
+				data := ViewData{
+					Active:                  test.active,
+					HomeTransportCardVisual: TransportCardVisualView{Card: card, Preview: test.preview, NewYearHat: true},
+					HolidayTheme: HolidayThemeView{Enabled: test.enabled, Key: test.key,
+						Effects: domain.HolidayThemeEffects{Enabled: test.effects}},
+				}
+				response := httptest.NewRecorder()
+				if err := renderer.Render(response, http.StatusOK, test.page, data); err != nil {
+					t.Fatal(err)
+				}
+				body := response.Body.String()
+				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css"} {
+					if strings.Contains(body, marker) != test.wantHat {
+						t.Errorf("%s presence = %v, want %v", marker, strings.Contains(body, marker), test.wantHat)
+					}
+				}
+				if !test.wantHat {
+					continue
+				}
+				document, err := html.Parse(strings.NewReader(body))
+				if err != nil {
+					t.Fatal(err)
+				}
+				var square, hat, icon *html.Node
+				var visit func(*html.Node)
+				visit = func(node *html.Node) {
+					if hasAttribute(node, "data-home-card-icon") {
+						square = node
+					}
+					if class, _ := attribute(node, "class"); class == "new-year-santa-hat" {
+						hat = node
+					}
+					if hasAttribute(node, "data-home-card-icon-image") || hasAttribute(node, "data-home-card-icon-fallback") {
+						icon = node
+					}
+					for child := node.FirstChild; child != nil; child = child.NextSibling {
+						visit(child)
+					}
+				}
+				visit(document)
+				if square == nil || hat == nil || icon == nil {
+					t.Fatal("missing square, hat or configured/fallback icon")
+				}
+				if hat.Parent != square || icon.Parent.Parent != square || hat.Parent == icon.Parent {
+					t.Fatal("hat must be square-local and independent of the clipped icon")
+				}
+				if class, _ := attribute(icon.Parent, "class"); class != "new-year-icon-clip" {
+					t.Fatal("icon lost its independent clip")
+				}
+				if src, _ := attribute(icon, "src"); src != iconURL {
+					t.Errorf("configured icon = %q, want %q", src, iconURL)
+				}
+				if hidden, _ := attribute(hat, "aria-hidden"); hidden != "true" || !hasAttribute(hat, "data-holiday-decoration") {
+					t.Fatal("hat lost decorative accessibility guards")
+				}
+				if alt, ok := attribute(hat, "alt"); !ok || alt != "" {
+					t.Fatal("hat must have empty alt text")
+				}
+				if strings.Count(body, "new-year-santa-hat") != 1 {
+					t.Fatal("hat must render exactly once")
+				}
+			}
+		})
 	}
 }
 
@@ -1046,7 +1139,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 		markers             []string
 		wantDecorationRoots int
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", nil, 0},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat"}, 1},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}, 3},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}, 3},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}, 3},

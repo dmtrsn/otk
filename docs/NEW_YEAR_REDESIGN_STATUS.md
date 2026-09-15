@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 2 — Clean old New Year visual layer
+Phase 3 — Santa hat
 
 ## Phase status
 
@@ -12,8 +12,9 @@ COMPLETE
 | --- | --- |
 | Phase 1 — Visual architecture / design brief | COMPLETE |
 | Phase 2 — Clean old New Year visual layer | COMPLETE |
-| Phase 3 — Santa hat | NOT STARTED |
-| Phases 4–10 | NOT STARTED |
+| Phase 3 — Santa hat | COMPLETE |
+| Phase 4 — Homepage composition | NOT STARTED |
+| Phases 5–10 | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -23,10 +24,62 @@ Follow the phase-gated New Year rebuild while preserving administrator
 configuration, shared Holiday Theme infrastructure, and every other theme.
 The authoritative visual specification is
 [NEW_YEAR_REDESIGN_DESIGN.md](NEW_YEAR_REDESIGN_DESIGN.md).
-Phase 2 is complete. Phase 3 is not started and requires a separate explicit
-request.
+Phase 3 is COMPLETE: the square visibly wears the separate Santa hat overlay.
+Phase 4 and all other seasonal artwork remain NOT STARTED.
 
 ## Completed
+
+- PASS 3 COMPLETE — inspected real homepage renders at 980/768/760/520/390/320
+  and custom-image crops at 1920/1366/768/390/320. The cuff stays seated on the
+  rounded corner at both square sizes, including the proportionally larger
+  mobile corner radius. Hat dimensions derive entirely from the square; no
+  guessed viewport offsets or extra mobile square/icon changes were needed.
+- Browser comparison of production-rendered custom-icon themed/neutral fixtures
+  at 1920/1366/1181/1180/1179/981/980/979/768/761/760/759/521/520/519/390/320
+  found identical square and icon bounds/transforms/object-fit, preserved
+  independent clipping, and no horizontal overflow. Five sampled cuff-to-rim
+  contact points all contain opaque artwork; the entire protected central
+  18–82% square area contains no hat pixels. Visual inspection confirms that
+  the square is wearing the hat, including at normal 320px page scale.
+- Reduced motion and no-JS retain the static hat; forced colors hides it.
+  200% equivalent emulation (384 CSS px / 2× device scale for a 768px display)
+  retains contact and no overflow. No running animation or hat-blocked control
+  was found. Native browser-zoom UI was not exercised; setting CSS `zoom`
+  alone is not an equivalent responsive-breakpoint test.
+- Custom-image browser fixture used an internal icon as configured `IconURL`,
+  plus a custom card brand and hidden title, through the real renderer; no
+  database settings were changed. Renderer regressions also exercise uploaded
+  `/uploads/custom-icon.png` URLs and fallback icons across public/effects-off,
+  disabled/other theme, interior, admin, and standalone preview cases.
+- PASS 3 evidence: `/tmp/ny-phase3-pass3.json`,
+  `/tmp/ny-phase3-acceptance.json`, matching page/hat and custom-image PNGs.
+
+- PASS 2 COMPLETE — inspected 1920 and 1366 full homepage renders and enlarged
+  corner crops. Refined only the SVG contact wash to make the cuff's weight
+  visible against the white square. The cuff bears continuously on the rounded
+  upper-left rim; crown and pom lean into the stage. The square immediately
+  reads as wearing the hat. No gap, meaningful icon overlap or geometry change.
+  Desktop square remains 72×72, fallback 33.5938×33.5938, rotation +7 degrees.
+  Evidence: `/tmp/ny-phase3-pass2.json` and matching page/hat PNGs.
+
+- PASS 1 COMPLETE — original path-only SVG silhouette rendered in Chrome on
+  the real homepage at 1366 and 320, inspected at normal size and 3× crops.
+  Curved cranberry fabric, a left-folding crown, warm irregular fur cuff and
+  asymmetric tufted pom remain legible at 64.8×51.1 and 49.5×39.05 CSS px.
+  Subtle local gradients/fold highlights avoid heavy outlines. No primitive
+  triangle/rectangle/circle, emoji, external artwork or raster generation.
+  Square and fallback icon bounds exactly match the pre-edit browser baseline.
+  Evidence: `/tmp/ny-phase3-pass1.json` and matching page/hat PNGs.
+
+- Phase 3 recovery: clean worktree/index at `de46eed`; full and staged diffs
+  empty, Phase 2 commit/status reconciled. Read all required architecture and
+  redesign documents. Historical artwork is not a design reference.
+- Restarted the stale development preview from recovered source before review.
+  Chrome inspected actual square DOM and screenshots at 1920/1366/768/390/320.
+  Confirmed 72px/55px square, constant 20px radius, +7-degree rotation, clipped
+  icon container and unchanged central fallback. No horizontal overflow.
+- Chosen integration: square-local hat image plus independently clipped inner
+  icon layer only on New Year home; retain square/card/icon geometry.
 
 - Recovered `AGENTS.md`, redesign plan/status, and Holiday Theme plan/status.
 - Inspected git status, full unstaged/staged diffs, and recent commit history.
@@ -77,7 +130,7 @@ request.
 
 ## In progress
 
-- None. Phase 2 is complete; stop before Phase 3.
+- None. Phase 3 is COMPLETE. STOP before Phase 4.
 
 ## Decisions
 
@@ -105,6 +158,16 @@ request.
 
 ## Files changed
 
+- Phase 3: `render_test.go` — only-hat expectations and DOM ownership/activation
+  regressions, including effects-off and configured/fallback icon cases.
+- Phase 3: `render.go` — derive homepage-only hat flag centrally, suppress it
+  for admin/standalone previews and disabled/other themes.
+- Phase 3: `templates/layout.gohtml`, `templates/transport-card-visual.gohtml` —
+  conditional hat stylesheet, square-local overlay and independent icon clip.
+- Phase 3: `static/css/new-year-hat.css`,
+  `static/img/holiday/new-year/santa-hat.svg` — original static artwork and
+  proportional attachment with reduced-motion/forced-colors handling.
+
 - Phase 1: `docs/NEW_YEAR_REDESIGN_DESIGN.md` — created authoritative visual specification.
 - Phase 1: `docs/NEW_YEAR_REDESIGN_STATUS.md` — updated during recovery, layout inspection,
   drafting, verification, and completion.
@@ -130,6 +193,20 @@ request.
 
 ## Tests/checks run
 
+- Phase 3 `make test` — passed (`go test -race ./...`).
+- Phase 3 `make build` — passed.
+- Phase 3 `git diff --check` and final scope audit — passed. No changes to
+  shared `app.css`, JavaScript, other theme implementations, card settings,
+  persistence, administrator controls, or any Phase 4–10 decoration.
+
+- Phase 3 focused New Year/configuration renderer tests — passed.
+- Phase 3 browser checks — all three passes and 17-width custom-icon matrix
+  passed; zero hat pixels in protected center, five contact samples passed at
+  each width, unchanged square/icon geometry, no overflow.
+- Phase 3 `make check` — passed (formatting, `go vet ./...`, `go test ./...`).
+- Original SVG is 3269 bytes; scoped CSS is 1060 bytes. No new JavaScript,
+  animation, filter, external asset or unbounded DOM.
+
 - Phase 1 `make check` — passed: formatting check, `go vet ./...`, `go test ./...`.
 - All 13 existing service palette contrast pairs checked for the proposed
   default mapping — passed; minimum 4.92:1 (required 4.5:1).
@@ -149,10 +226,11 @@ request.
 
 ## Known issues
 
-- No known Phase 2 defect remains. New Year intentionally has no dedicated
-  decorative template or stylesheet until later authorized phases.
-- These are baseline research results, not acceptance of future New Year art.
-  No new visual layer exists yet.
+- No known Santa-hat defect remains after three visual passes. Phase 3 adds
+  only the hat stylesheet/asset/attachment; every other New Year visual is
+  still deferred. This is not acceptance of Phases 4–10.
+- The screenshots/JSON under `/tmp/ny-phase3-*` are ephemeral; measured
+  attachment, geometry, accessibility and fixture limits are recorded above.
 - Preview fixtures have empty product/news/FAQ data. Saved database-backed
   custom branding/cards, logged-in states, and the production admin workflow
   were inspected structurally, not fully exercised in a live database session.
@@ -170,8 +248,9 @@ request.
 
 ## Next exact step
 
-STOP. Phase 2 is COMPLETE. Phase 3 — Santa hat is NOT STARTED and must not be
-implemented without a separate explicit request.
+STOP. Phase 3 — Santa hat is COMPLETE. Phase 4 — Homepage composition is
+NOT STARTED and requires a separate explicit request.
+Phase 3 commit message: `feat: add new year santa hat`.
 
 ## Do not redo
 
@@ -181,21 +260,18 @@ implemented without a separate explicit request.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Do not implement Phase 3's hat or any replacement visual during Phase 2.
+- Phase 3 authorizes only the hat; do not implement any Phase 4–10 visuals.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phase 1 COMPLETE; Phase 2 COMPLETE; Phase 3 NOT STARTED.
-- Recovery baseline: `e5d7800` (`docs: define new year visual direction`), with
-  a clean worktree and index before this status checkpoint.
-- Checkpoint sequence: Phase 2 recovery complete → legacy dependency inventory
-  complete → markup/integration removal complete → dedicated stylesheet removal
-  complete → focused regression update complete → full verification complete →
-  final scope audit complete.
-- Phase 2 commit message: `refactor: reset new year visual layer`.
-- Stop after the Phase 2 commit. Phase 3 remains NOT STARTED.
+- Date: 2026-09-15. Phase 1/2/3 COMPLETE; Phase 4 NOT STARTED.
+- Recovery baseline: `de46eed` (`refactor: reset new year visual layer`), clean.
+- Recovery → real DOM inspection → PASS 1 shapes → PASS 2 desktop contact →
+  PASS 3 tablet/mobile → regression/full/race/build checks → final scope audit: COMPLETE.
+- Commit: `feat: add new year santa hat`. Stop after this scoped commit.
+- Browser evidence: `/tmp/ny-phase3-baseline.json` and matching page/hat PNGs.
 
 ## Recovery protocol
 

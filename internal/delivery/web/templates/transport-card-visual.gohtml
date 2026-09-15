@@ -28,11 +28,15 @@
     <span class="chip-icon"><svg aria-hidden="true"><use href="/static/img/icons.svg#wallet"></use></svg></span>
     <span><small>Баланс карты</small><strong>1 240 ₽</strong></span>
   </div>
-  <div class="bus-chip" data-home-card-icon>
+  <div class="bus-chip{{if .NewYearHat}} new-year-hat-anchor{{end}}" data-home-card-icon>
+    {{if .NewYearHat}}<span class="new-year-icon-clip">{{end}}
     {{if .Card.IconURL}}
     <img class="bus-chip-image" src="{{.Card.IconURL}}" alt="" aria-hidden="true" data-home-card-icon-image>
     {{else}}
     <svg aria-hidden="true" data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>
+    {{end}}
+    {{if .NewYearHat}}</span>
+    <img class="new-year-santa-hat" src="/static/img/holiday/new-year/santa-hat.svg" width="90" height="71" alt="" aria-hidden="true" draggable="false" data-holiday-decoration>
     {{end}}
   </div>
 {{end}}

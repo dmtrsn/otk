@@ -51,8 +51,9 @@ type OfficeView struct {
 }
 
 type TransportCardVisualView struct {
-	Card    domain.HomeTransportCardSettings
-	Preview bool
+	Card       domain.HomeTransportCardSettings
+	Preview    bool
+	NewYearHat bool
 }
 
 type TransportCardLabelField struct {
@@ -219,6 +220,10 @@ func (r *Renderer) Render(w http.ResponseWriter, status int, name string, data V
 	if !ok {
 		return fmt.Errorf("неизвестный шаблон %q", name)
 	}
+	// Keep the square's seasonal overlay exclusive to the public homepage,
+	// including development renders, and out of administrator card previews.
+	data.HomeTransportCardVisual.NewYearHat = name == "home" && data.Active != "admin" &&
+		!data.HomeTransportCardVisual.Preview && data.HolidayTheme.Enabled && data.HolidayTheme.Key == domain.HolidayThemeNewYear
 	if data.HolidayTheme.Enabled {
 		if themedPages := r.holidayTemplates[data.HolidayTheme.Key]; themedPages != nil {
 			if themedView := themedPages[name]; themedView != nil {
