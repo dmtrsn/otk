@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 6 — Ornaments / static details
+Phase 7 — Header / footer garlands
 
 ## Phase status
 
@@ -16,8 +16,9 @@ COMPLETE
 | Phase 4 — Homepage composition | COMPLETE |
 | Phase 5 — Evergreen / tree artwork | COMPLETE |
 | Phase 6 — Ornaments / static details | COMPLETE |
-| Phase 7 — Header / footer garlands | NOT STARTED |
-| Phases 8–10 | NOT STARTED |
+| Phase 7 — Header / footer garlands | COMPLETE |
+| Phase 8 — Snow / lights / motion | NOT STARTED |
+| Phases 9–10 | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -32,9 +33,64 @@ Phase 4 is COMPLETE: scoped tokens, quiet field, empty bounded layers and
 responsive anchors establish the homepage composition. Phase 5 is COMPLETE:
 original layered evergreen and a mobile terminal-bough asset are integrated.
 Phase 6 is COMPLETE: two internal SVG baubles finish the low evergreen group.
-The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
+The existing composition, hat and foliage are preserved. Phase 7 is COMPLETE:
+separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
 
 ## Completed
+
+- Phase 7 PASS 4 COMPLETE: refined header into an unequal sweeping silhouette
+  with separate overlapping shoots; footer retains a distinct left-growing fan.
+  Shared evergreen depth/tip pigments and miniature ivory/champagne hardware
+  relate the three assets without mirroring or cloning a composition. No wire,
+  stamped symbols, baubles, global glow, filters or animation were added.
+- Interior pages receive the brief's quieter 112×22 one-lamp footer, reduced to
+  88×18 on small screens. Admin and standalone card previews emit neither new
+  art nor its stylesheet. Effects-disabled public views retain static artwork.
+- Final Chrome 21-width header/menu matrix and eight-width scrolled-footer
+  matrix pass: unchanged functional geometry, no overflow or blocked sampled
+  controls, 8px minimum header gutter clearance, 24/30/34px footer clearance,
+  exact container-left alignment at all sampled widths. Actual dropdown and
+  mobile menu screenshots, footer views and enlarged artwork were inspected.
+- Reduced motion and no-JS preserve the static fragments; forced colors hides
+  both roots. Interior and no-greeting interior screenshots retain readable
+  breadcrumb/content areas and quiet footer; long greeting, cookie-visible and
+  384px/2× device emulation pass. Zero running animations in static smoke cases.
+- `make check`, `make test` (race), `make build`, JS syntax and `git diff --check`
+  passed. Focused renderer tests cover activation/effects-off, disabled/other
+  themes, admin/preview exclusion, interior restraint and preserved navigation,
+  footer link targets and configured card/icon output.
+- Scope audit: accepted homepage template, hat, foliage, ornaments, composition
+  CSS, shared header/footer markup, shared CSS/JS, service/persistence and all
+  other theme artwork remain byte-identical to recovery baseline `00f5126`.
+  Temporary preview source removed; browser evidence remains only in `/tmp`.
+
+- Phase 7 PASS 3 COMPLETE: separate left-growing footer bough (160×28),
+  plus four-shoot compact SVG with one lamp (112×22, then 88×18). Two desktop
+  lamps share header pigments and small metal/ivory hardware; no baubles.
+  Actual scrolled footer inspected at 1920/1440/981/980/760/520/390/320.
+  Native height/content bounds unchanged, content clearance 24/30/34px;
+  loaded assets, pointer-inert descendants, no overflow or blocked links.
+  Matched the 14px container gutter at ≤760px after measuring its breakpoint.
+  Evidence: `/tmp/ny-phase7-footer-audit.json`, footer and isolated PNGs.
+
+- Phase 7 PASS 2 COMPLETE: Chrome 21-width matrix from 1920 to exact 320,
+  including 1560 gutter-fit threshold and all existing boundaries ±1. Actual
+  pointer input opens desktop/mobile dropdowns; Enter opens and Escape closes.
+  Control/menu/home/footer bounds match with new CSS disabled and art omitted.
+  No overflow, no blocked header controls; minimum gutter clearance 8px.
+  Desktop/mobile open-menu screenshots inspected. Evidence:
+  `/tmp/ny-phase7-pass2-audit.json` and matching menu PNGs.
+
+- Phase 7 PASS 1 COMPLETE: inspected actual Chrome header at 1920/1440/980/320.
+  Rows are 109px desktop / 71px mobile; desktop container max is 1240px.
+  Drew a separate 144×14 evergreen fragment with layered curved needle shoots
+  and two static shaped lamps. Anchored below the header, right 8px; show only
+  when the outer gutter is ≥160px (viewport ≥1560px). Header controls retain
+  measured positions, decoration z=0, content row z=1, no header clipping.
+
+- Phase 7 recovery: clean worktree/index at `00f5126`; unstaged/staged diffs
+  empty, history agrees with Phase 6 COMPLETE. Read all required documents.
+  User explicitly authorized header/footer only and four recorded passes.
 
 - Phase 6 PASS 3 COMPLETE: raised the smaller champagne bauble 4 SVG units;
   hanging centers are offset and one object is partly screened by needles.
@@ -222,9 +278,14 @@ The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
 
 ## In progress
 
-- None. Phase 6 COMPLETE. STOP before Phase 7.
+- None. Phase 7 COMPLETE. STOP before Phase 8.
 
 ## Decisions
+
+- Phase 7: use separate scoped CSS and hook file; original curved needle
+  language, fixed illustration pigments, static shaped lamps. Gutter-fit
+  threshold 1560px derives from actual 1240px container plus 160px each side.
+  Desktop-only row stacking preserves the mobile menu containing block.
 
 - Phase 6: only porcelain/champagne ornaments, rendered as internal SVG in the
   existing bough envelope. Two desktop, one below 980, none at ≤520. No new
@@ -265,6 +326,17 @@ The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 7 final: `static/img/holiday/new-year/header-garland.svg`,
+  `footer-bough.svg`, `footer-bough-compact.svg`; scoped
+  `static/css/new-year-garlands.css`; guarded header/footer hook definitions in
+  `templates/holiday/new-year-garlands.gohtml`; plugin registration in
+  `holiday_handlers.go`; conditional stylesheet in `templates/layout.gohtml`;
+  focused `render_test.go` expectations; both status documents.
+
+- Phase 7: new `new-year-garlands.gohtml`, `new-year-garlands.css`,
+  `header-garland.svg`; plugin template registration, conditional layout CSS,
+  and this status. No shared navigation or accepted home artwork changes.
 
 - Phase 6: composition template (two internal SVG illustrations), scoped CSS
   (shared art coordinates, stroke isolation, responsive visibility), layout
@@ -327,6 +399,20 @@ The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Phase 7 final: `make check` (gofmt/vet/unit tests), `make test` (race),
+  `make build`, `node --check internal/delivery/web/static/js/app.js`,
+  `git diff --check` — passed.
+- Phase 7 browser evidence: `/tmp/ny-phase7-final-audit.json` (21 widths),
+  `/tmp/ny-phase7-footer-audit.json` (8 scrolled widths),
+  `/tmp/ny-phase7-smoke.json` (8 modes), matching menu/footer/interior PNGs
+  and `/tmp/ny-phase7-isolated.png`. No overflow or blocked sampled controls;
+  CSS-on versus art-omitted/CSS-off functional bounds match.
+- Three new SVGs parse successfully, with bounded 49/45/27 element counts;
+  no scripts, animation elements, external images or cloned symbols.
+
+- Phase 7 PASS 1: actual header screenshots and measurements at
+  1920/1440/980/320, unchanged control bounds; production-rendered preview.
 
 - Phase 6: `make check`, `make test` (race), `make build`, and
   `git diff --check` passed. Go checks required execution outside the sandbox
@@ -400,6 +486,18 @@ The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
 
 ## Known issues
 
+- Phase 7 adds 29,248 bytes of SVG source (11,974 header; 11,049 footer;
+  6,225 compact footer), about 9,972 bytes combined when gzip-compressed in a
+  local measurement. Including the accepted Phase 6 illustrations totals
+  71,971 source bytes, exceeding the brief's existing 40KB target. The accepted
+  homepage artwork was preserved as instructed; this documents the budget
+  exception rather than silently changing the target. No server compression
+  behavior is implied by the local gzip measurement.
+- Phase 7 preview uses production SSR/assets with development fixtures, not a
+  live database. Browser greeting variants are DOM fixtures; 2× emulation is
+  not native browser zoom. Full saved-content/palette acceptance remains in
+  Phases 9/10. Header omission below 1560px is intentional gutter-fit behavior.
+
 - Phase 6 combined vector source is 42,723 bytes, exceeding the design's 40KB
   target (also 1,763 bytes above 40 KiB). This is a documented source-budget
   exception, not a changed target: accepted foliage remains untouched as
@@ -456,9 +554,9 @@ The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
 
 ## Next exact step
 
-STOP. Phase 6 — Ornaments / static details is COMPLETE.
-Phase 7 — Header / footer garlands is NOT STARTED and requires explicit authorization.
-Commit: `feat: add new year decorative details`.
+STOP. Phase 7 — Header / footer garlands is COMPLETE.
+Phase 8 — Snow / lights / motion is NOT STARTED; await explicit authorization.
+Commit: `feat: add new year header and footer artwork`.
 
 ## Do not redo
 
@@ -468,19 +566,19 @@ Commit: `feat: add new year decorative details`.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 6 authorizes static details only. Preserve accepted hat, foliage and
-  composition coordinates; do not implement Phase 7–10 work.
+- Phase 7 authorizes header/footer art only. Preserve accepted homepage, hat,
+  foliage and ornaments. Phase 8 remains NOT STARTED.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phases 1–6 COMPLETE; Phase 7 NOT STARTED.
-- Recovery baseline: clean `c0c7496` (`feat: add new year evergreen artwork`).
-- PASS 1 placement/hierarchy, PASS 2 art quality, PASS 3 spacing/color: COMPLETE.
-- Checks/race/build, responsive/static-mode review and scope audit: COMPLETE.
-- Commit: `feat: add new year decorative details`. STOP after commit.
-- No hat/foliage edits, extra seasonal motifs, garlands, snow, lights or motion.
+- Date: 2026-09-15. Phases 1–7 COMPLETE; Phase 8 NOT STARTED.
+- Recovery baseline: clean `00f5126` (`feat: add new year decorative details`).
+- PASS 1 header, PASS 2 interactions/responsive, PASS 3 footer,
+  PASS 4 combined polish/checks: COMPLETE.
+- Commit: `feat: add new year header and footer artwork`. STOP after commit.
+- Accepted homepage/hat/foliage/ornament files unchanged; no Phase 8 work.
 
 ## Recovery protocol
 

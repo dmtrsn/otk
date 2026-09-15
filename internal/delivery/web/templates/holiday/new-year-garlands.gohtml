@@ -1,0 +1,22 @@
+{{define "holiday-header-decoration"}}
+{{if and (ne .Active "admin") (not .HomeTransportCardVisual.Preview)}}
+<div class="new-year-header-art" data-holiday-decoration aria-hidden="true">
+  <img src="/static/img/holiday/new-year/header-garland.svg" width="144" height="14" alt="">
+</div>
+{{end}}
+{{end}}
+
+{{define "holiday-footer-decoration"}}
+{{if and (ne .Active "admin") (not .HomeTransportCardVisual.Preview)}}
+<div class="new-year-footer-art{{if not .HomeTransportCardVisual.NewYearHat}} new-year-footer-art-quiet{{end}}" data-holiday-decoration aria-hidden="true">
+  {{if .HomeTransportCardVisual.NewYearHat}}
+  <picture>
+    <source media="(max-width: 980px)" srcset="/static/img/holiday/new-year/footer-bough-compact.svg">
+    <img src="/static/img/holiday/new-year/footer-bough.svg" width="160" height="28" alt="">
+  </picture>
+  {{else}}
+  <img src="/static/img/holiday/new-year/footer-bough-compact.svg" width="112" height="22" alt="">
+  {{end}}
+</div>
+{{end}}
+{{end}}

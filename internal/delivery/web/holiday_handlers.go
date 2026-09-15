@@ -38,7 +38,7 @@ type holidayThemeFrontendPlugin struct {
 var holidayThemeFrontendPlugins = map[domain.HolidayThemeKey]holidayThemeFrontendPlugin{
 	domain.HolidayThemeNewYear: {
 		bodyClass:     "holiday-theme-new-year",
-		templateFiles: []string{"templates/holiday/new-year-composition.gohtml"},
+		templateFiles: []string{"templates/holiday/new-year-composition.gohtml", "templates/holiday/new-year-garlands.gohtml"},
 	},
 	domain.HolidayThemeSpring: {
 		bodyClass:     "holiday-theme-spring",

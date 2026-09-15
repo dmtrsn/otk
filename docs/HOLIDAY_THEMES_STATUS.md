@@ -1,5 +1,13 @@
 # Holiday Themes implementation status
 
+## Current New Year redesign checkpoint — Winter Atelier
+
+The authoritative current state is [NEW_YEAR_REDESIGN_STATUS.md](NEW_YEAR_REDESIGN_STATUS.md).
+Phase 7 header/footer artwork is COMPLETE; Phase 8 is NOT STARTED. All four
+passes and checks are recorded there. Accepted homepage artwork is unchanged.
+Earlier New Year entries below are historical and do not override the current
+[design brief](NEW_YEAR_REDESIGN_DESIGN.md).
+
 ## New Year Santa-hat corner positioning refinement (current)
 
 - Kept the **Quiet Winter City** composition and every non-hat visual decision

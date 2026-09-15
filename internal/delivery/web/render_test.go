@@ -736,7 +736,7 @@ func hasAttribute(node *html.Node, key string) bool {
 	return ok
 }
 
-func TestNewYearHomepageStaticDetailsDeferGarlandsAndMotion(t *testing.T) {
+func TestNewYearHomepageStaticArtworkDefersMotion(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()
 	if err != nil {
@@ -777,6 +777,9 @@ func TestNewYearHomepageStaticDetailsDeferGarlandsAndMotion(t *testing.T) {
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
 		`href="/static/css/new-year-composition.css?v=3"`,
+		`href="/static/css/new-year-garlands.css?v=1"`,
+		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
+		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
 		`<div class="new-year-composition-atmosphere"></div>`,
 		`<div class="new-year-composition-bough">`,
@@ -794,7 +797,7 @@ func TestNewYearHomepageStaticDetailsDeferGarlandsAndMotion(t *testing.T) {
 	for _, obsolete := range []string{
 		`/static/css/new-year.css`, `data-home-card-decoration`,
 		`bus-chip-with-new-year-hat`, `new-year-city-`, `new-year-corner-hat`,
-		`new-year-snow-`, `new-year-garland`, `new-year-ornament`,
+		`new-year-snow-`, `class="new-year-garland"`, `new-year-ornament`,
 	} {
 		if strings.Contains(body, obsolete) {
 			t.Errorf("obsolete New Year visual %q remains in rendered markup", obsolete)
@@ -838,6 +841,12 @@ func TestNewYearHatStaysAttachedWithoutReplacingConfiguredIcon(t *testing.T) {
 					t.Fatal(err)
 				}
 				body := response.Body.String()
+				wantGarlands := test.enabled && test.key == domain.HolidayThemeNewYear && test.active != "admin" && !test.preview
+				for _, marker := range []string{"new-year-header-art", "new-year-footer-art", "/static/css/new-year-garlands.css"} {
+					if got := strings.Contains(body, marker); got != wantGarlands {
+						t.Errorf("global artwork %q present = %v, want %v", marker, got, wantGarlands)
+					}
+				}
 				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg", "new-year-baubles"} {
 					if strings.Contains(body, marker) != test.wantHat {
 						t.Errorf("%s presence = %v, want %v", marker, strings.Contains(body, marker), test.wantHat)
@@ -910,8 +919,17 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		t.Fatal(err)
 	}
 	body := response.Body.String()
-	if strings.Contains(body, `data-holiday-decoration`) || strings.Contains(body, `/static/css/new-year.css`) {
-		t.Error("obsolete New Year visual layer remains on a non-home page")
+	if strings.Count(body, `data-holiday-decoration`) != 2 ||
+		!strings.Contains(body, `class="new-year-header-art"`) ||
+		!strings.Contains(body, `class="new-year-footer-art new-year-footer-art-quiet"`) ||
+		!strings.Contains(body, `src="/static/img/holiday/new-year/footer-bough-compact.svg"`) ||
+		!strings.Contains(body, `/static/css/new-year-garlands.css?v=1`) {
+		t.Error("interior page must retain only the header and quieter static footer")
+	}
+	for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-baubles", "new-year-snow-", "footer-bough.svg"} {
+		if strings.Contains(body, marker) {
+			t.Errorf("homepage artwork %q leaked into interior page", marker)
+		}
 	}
 
 	data.HolidayTheme = HolidayThemeView{
@@ -992,7 +1010,7 @@ func TestNewYearLegacyVisualFilesAndSelectorsAreRemoved(t *testing.T) {
 			t.Errorf("obsolete New Year visual file %q remains embedded", path)
 		}
 	}
-	if plugin := holidayThemeFrontendPlugins[domain.HolidayThemeNewYear]; plugin.bodyClass != "holiday-theme-new-year" || len(plugin.templateFiles) != 1 || plugin.templateFiles[0] != "templates/holiday/new-year-composition.gohtml" {
+	if plugin := holidayThemeFrontendPlugins[domain.HolidayThemeNewYear]; plugin.bodyClass != "holiday-theme-new-year" || len(plugin.templateFiles) != 2 || plugin.templateFiles[0] != "templates/holiday/new-year-composition.gohtml" || plugin.templateFiles[1] != "templates/holiday/new-year-garlands.gohtml" {
 		t.Errorf("New Year frontend registry = %#v, want active identity with no legacy template", plugin)
 	}
 	if strings.Contains(sharedStylesheet, "holiday-theme-new-year") || strings.Contains(sharedStylesheet, "new-year-") {
@@ -1149,7 +1167,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 		markers             []string
 		wantDecorationRoots int
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary"}, 2},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary", "new-year-header-art", "new-year-footer-art"}, 4},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}, 3},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}, 3},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}, 3},
