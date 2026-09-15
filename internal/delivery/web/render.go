@@ -224,6 +224,11 @@ func (r *Renderer) Render(w http.ResponseWriter, status int, name string, data V
 	// including development renders, and out of administrator card previews.
 	data.HomeTransportCardVisual.NewYearHat = name == "home" && data.Active != "admin" &&
 		!data.HomeTransportCardVisual.Preview && data.HolidayTheme.Enabled && data.HolidayTheme.Key == domain.HolidayThemeNewYear
+	if data.HomeTransportCardVisual.NewYearHat {
+		data.HolidayTheme.NewYearSnow = newYearSnowParticles(data.HolidayTheme.Effects, data.HolidayTheme.NewYear)
+	} else {
+		data.HolidayTheme.NewYearSnow = nil
+	}
 	if data.HolidayTheme.Enabled {
 		if themedPages := r.holidayTemplates[data.HolidayTheme.Key]; themedPages != nil {
 			if themedView := themedPages[name]; themedView != nil {

@@ -736,7 +736,7 @@ func hasAttribute(node *html.Node, key string) bool {
 	return ok
 }
 
-func TestNewYearHomepageStaticArtworkDefersMotion(t *testing.T) {
+func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()
 	if err != nil {
@@ -776,14 +776,19 @@ func TestNewYearHomepageStaticArtworkDefersMotion(t *testing.T) {
 		`href="/static/css/new-year-hat.css?v=1"`,
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
-		`href="/static/css/new-year-composition.css?v=3"`,
+		`href="/static/css/new-year-composition.css?v=4"`,
 		`href="/static/css/new-year-garlands.css?v=1"`,
 		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
-		`<div class="new-year-composition-atmosphere"></div>`,
+		`<div class="new-year-composition-atmosphere">`,
+		`<div class="new-year-snow-field">`,
+		`class="new-year-snow-particle new-year-snow-far"`,
+		`class="new-year-snow-particle new-year-snow-mid"`,
+		`class="new-year-snow-particle new-year-snow-near"`,
 		`<div class="new-year-composition-bough">`,
 		`class="new-year-evergreen"`,
+		`class="new-year-micro-lights new-year-micro-lights-breathing"`,
 		`class="new-year-baubles new-year-bauble-primary"`,
 		`class="new-year-baubles new-year-bauble-secondary"`,
 		`src="/static/img/holiday/new-year/evergreen-bough.svg?v=1" width="180" height="100" alt="" draggable="false"`,
@@ -797,11 +802,100 @@ func TestNewYearHomepageStaticArtworkDefersMotion(t *testing.T) {
 	for _, obsolete := range []string{
 		`/static/css/new-year.css`, `data-home-card-decoration`,
 		`bus-chip-with-new-year-hat`, `new-year-city-`, `new-year-corner-hat`,
-		`new-year-snow-`, `class="new-year-garland"`, `new-year-ornament`,
+		`class="new-year-garland"`, `new-year-ornament`,
 	} {
 		if strings.Contains(body, obsolete) {
 			t.Errorf("obsolete New Year visual %q remains in rendered markup", obsolete)
 		}
+	}
+	if count := strings.Count(body, `data-new-year-snow-particle=`); count != 12 {
+		t.Errorf("medium snow particle count = %d, want 12", count)
+	}
+	if count := strings.Count(body, `class="new-year-micro-light"`); count != 3 {
+		t.Errorf("hero micro-light count = %d, want 3", count)
+	}
+}
+
+func TestNewYearSnowParticlesAreCappedAndDepthBalanced(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name      string
+		effects   domain.HolidayThemeEffects
+		options   *domain.NewYearHolidayThemeOptions
+		wantCount int
+		wantDepth map[string]int
+	}{
+		{name: "effects off", options: &domain.NewYearHolidayThemeOptions{SnowDensity: 24}},
+		{name: "missing options", effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium}},
+		{name: "zero density", effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium}, options: &domain.NewYearHolidayThemeOptions{}},
+		{name: "configured upper bound", effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium}, options: &domain.NewYearHolidayThemeOptions{SnowDensity: 4}, wantCount: 4, wantDepth: map[string]int{"far": 3, "mid": 1}},
+		{name: "low cap", effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityLow}, options: &domain.NewYearHolidayThemeOptions{SnowDensity: 24}, wantCount: 6, wantDepth: map[string]int{"far": 4, "mid": 1, "near": 1}},
+		{name: "medium cap", effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium}, options: &domain.NewYearHolidayThemeOptions{SnowDensity: 24}, wantCount: 12, wantDepth: map[string]int{"far": 8, "mid": 3, "near": 1}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			particles := newYearSnowParticles(test.effects, test.options)
+			if len(particles) != test.wantCount {
+				t.Fatalf("particle count = %d, want %d", len(particles), test.wantCount)
+			}
+			depths := map[string]int{}
+			for index, particle := range particles {
+				if particle.Index != index+1 {
+					t.Errorf("particle index = %d, want %d", particle.Index, index+1)
+				}
+				depths[particle.Depth]++
+			}
+			for depth, want := range test.wantDepth {
+				if depths[depth] != want {
+					t.Errorf("%s depth count = %d, want %d", depth, depths[depth], want)
+				}
+			}
+		})
+	}
+}
+
+func TestNewYearEffectsAndTwinkleFlagsKeepStaticArtwork(t *testing.T) {
+	t.Parallel()
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name, intensity  string
+		effects, twinkle bool
+		wantSnow         int
+		wantBreathing    bool
+	}{
+		{name: "effects off", intensity: "medium"},
+		{name: "twinkle off", intensity: "medium", effects: true, wantSnow: 12},
+		{name: "low", intensity: "low", effects: true, twinkle: true, wantSnow: 6, wantBreathing: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			data := ViewData{
+				HomeTransportCardVisual: TransportCardVisualView{Card: service.DefaultHomeTransportCard()},
+				HolidayTheme: HolidayThemeView{
+					Enabled: true, Key: domain.HolidayThemeNewYear,
+					Effects: domain.HolidayThemeEffects{Enabled: test.effects, Intensity: domain.HolidayThemeIntensity(test.intensity)},
+					NewYear: &domain.NewYearHolidayThemeOptions{SnowDensity: 24, LightTwinkle: test.twinkle},
+				},
+			}
+			response := httptest.NewRecorder()
+			if err := renderer.Render(response, http.StatusOK, "home", data); err != nil {
+				t.Fatal(err)
+			}
+			body := response.Body.String()
+			if count := strings.Count(body, `data-new-year-snow-particle=`); count != test.wantSnow {
+				t.Errorf("snow count = %d, want %d", count, test.wantSnow)
+			}
+			if got := strings.Contains(body, "new-year-micro-lights-breathing"); got != test.wantBreathing {
+				t.Errorf("breathing class present = %v, want %v", got, test.wantBreathing)
+			}
+			for _, staticMarker := range []string{"new-year-evergreen", "new-year-bauble-primary", "new-year-micro-lights"} {
+				if !strings.Contains(body, staticMarker) {
+					t.Errorf("static artwork %q is missing", staticMarker)
+				}
+			}
+		})
 	}
 }
 
@@ -847,7 +941,7 @@ func TestNewYearHatStaysAttachedWithoutReplacingConfiguredIcon(t *testing.T) {
 						t.Errorf("global artwork %q present = %v, want %v", marker, got, wantGarlands)
 					}
 				}
-				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg", "new-year-baubles"} {
+				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg", "new-year-baubles", "new-year-micro-lights"} {
 					if strings.Contains(body, marker) != test.wantHat {
 						t.Errorf("%s presence = %v, want %v", marker, strings.Contains(body, marker), test.wantHat)
 					}
@@ -926,7 +1020,7 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		!strings.Contains(body, `/static/css/new-year-garlands.css?v=1`) {
 		t.Error("interior page must retain only the header and quieter static footer")
 	}
-	for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-baubles", "new-year-snow-", "footer-bough.svg"} {
+	for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-baubles", "new-year-snow-", "new-year-micro-light", "footer-bough.svg"} {
 		if strings.Contains(body, marker) {
 			t.Errorf("homepage artwork %q leaked into interior page", marker)
 		}
@@ -1015,6 +1109,46 @@ func TestNewYearLegacyVisualFilesAndSelectorsAreRemoved(t *testing.T) {
 	}
 	if strings.Contains(sharedStylesheet, "holiday-theme-new-year") || strings.Contains(sharedStylesheet, "new-year-") {
 		t.Error("obsolete New Year implementation remains hidden in the shared stylesheet")
+	}
+}
+
+func TestNewYearMotionStylesAreBoundedAndReducedMotionSafe(t *testing.T) {
+	t.Parallel()
+	contents, err := assets.ReadFile("static/css/new-year-composition.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheet := string(contents)
+	for _, expected := range []string{
+		"@keyframes new-year-snow-fall",
+		"transform: translate3d(var(--ny-snow-drift), 410px, 0);",
+		"@keyframes new-year-light-breathe",
+		"animation: new-year-light-breathe 12.4s ease-in-out -3.7s infinite;",
+		"animation: new-year-light-breathe 13.7s ease-in-out -9.2s infinite;",
+		".new-year-home .new-year-snow-particle:nth-child(n + 7)",
+		".new-year-home .new-year-snow-particle:nth-child(n + 5)",
+		"@media (prefers-reduced-motion: reduce)",
+		".new-year-home .new-year-snow-field {\n    display: none;",
+		".new-year-home .new-year-micro-light {\n    animation: none;\n    opacity: .94;",
+	} {
+		if !strings.Contains(stylesheet, expected) {
+			t.Errorf("New Year motion stylesheet does not contain %q", expected)
+		}
+	}
+	if strings.Count(stylesheet, ".new-year-home .new-year-snow-particle:nth-child(") != 14 {
+		t.Error("snow placement must remain a fixed 12-slot field plus two responsive caps")
+	}
+	reducedStart := strings.Index(stylesheet, "@media (prefers-reduced-motion: reduce)")
+	forcedColorsStart := strings.Index(stylesheet, "@media (forced-colors: active)")
+	if reducedStart < 0 || forcedColorsStart <= reducedStart {
+		t.Fatal("could not isolate New Year reduced-motion rules")
+	}
+	reduced := stylesheet[reducedStart:forcedColorsStart]
+	if strings.Contains(reduced, "transform: none") {
+		t.Error("reduced motion must not reset accepted artwork placement transforms")
+	}
+	if strings.Contains(stylesheet, "will-change") {
+		t.Error("tiny continuous effects must not reserve long-lived compositor layers")
 	}
 }
 
@@ -1167,7 +1301,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 		markers             []string
 		wantDecorationRoots int
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary", "new-year-header-art", "new-year-footer-art"}, 4},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary", "new-year-micro-lights", "new-year-snow-field", "new-year-header-art", "new-year-footer-art"}, 4},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}, 3},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}, 3},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}, 3},
@@ -1230,7 +1364,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 				t.Errorf("theme replaced configured adjacent icon: %s", iconSlot)
 			}
 			if test.key == domain.HolidayThemeNewYear {
-				for _, obsolete := range []string{"/static/css/new-year.css", "new-year-city-", "new-year-corner-hat", "new-year-snow-", "bus-chip-with-new-year-hat"} {
+				for _, obsolete := range []string{"/static/css/new-year.css", "new-year-city-", "new-year-corner-hat", "bus-chip-with-new-year-hat"} {
 					if strings.Contains(body, obsolete) {
 						t.Errorf("New Year clean canvas contains obsolete visual %q", obsolete)
 					}

@@ -4,7 +4,13 @@
        Keep this root free of stacking contexts: card/square/balance own 2/3/4.
        The only foreground decoration is the accepted square-local hat. */}}
   <div class="new-year-composition" aria-hidden="true" data-holiday-decoration>
-    <div class="new-year-composition-atmosphere"></div>
+    <div class="new-year-composition-atmosphere">
+      {{with .HolidayTheme.NewYearSnow}}
+      <div class="new-year-snow-field">
+        {{range .}}<i class="new-year-snow-particle new-year-snow-{{.Depth}}" data-new-year-snow-particle="{{.Index}}"></i>{{end}}
+      </div>
+      {{end}}
+    </div>
     <div class="new-year-composition-bough">
       {{/* Rear champagne ornament is partly screened by the original needles. */}}
       <svg class="new-year-baubles new-year-bauble-secondary" viewBox="0 0 180 100" preserveAspectRatio="xMinYMax meet" width="180" height="100" fill="none" focusable="false" aria-hidden="true">
@@ -25,6 +31,11 @@
         <source media="(max-width: 520px)" srcset="/static/img/holiday/new-year/evergreen-tip.svg?v=1">
         <img src="/static/img/holiday/new-year/evergreen-bough.svg?v=1" width="180" height="100" alt="" draggable="false">
       </picture>
+      <div class="new-year-micro-lights{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear .HolidayTheme.NewYear.LightTwinkle}} new-year-micro-lights-breathing{{end}}">
+        <i class="new-year-micro-light"></i>
+        <i class="new-year-micro-light"></i>
+        <i class="new-year-micro-light"></i>
+      </div>
       <svg class="new-year-baubles new-year-bauble-primary" viewBox="0 0 180 100" preserveAspectRatio="xMinYMax meet" width="180" height="100" fill="none" focusable="false" aria-hidden="true">
         <defs>
           <radialGradient id="ny-porcelain" cx=".3" cy=".24" r=".8">

@@ -23,7 +23,37 @@ type HolidayThemeView struct {
 	Palette       domain.HolidayThemePalette
 	Effects       domain.HolidayThemeEffects
 	NewYear       *domain.NewYearHolidayThemeOptions
+	NewYearSnow   []NewYearSnowParticleView
 	Spring        *domain.SpringHolidayThemeOptions
+}
+
+type NewYearSnowParticleView struct {
+	Index int
+	Depth string
+}
+
+var newYearSnowDepths = [...]string{
+	"far", "mid", "far", "far", "far", "near",
+	"mid", "far", "far", "mid", "far", "far",
+}
+
+func newYearSnowParticles(effects domain.HolidayThemeEffects, options *domain.NewYearHolidayThemeOptions) []NewYearSnowParticleView {
+	if !effects.Enabled || options == nil || options.SnowDensity <= 0 {
+		return nil
+	}
+	limit := 6
+	if effects.Intensity == domain.HolidayThemeIntensityMedium {
+		limit = len(newYearSnowDepths)
+	}
+	count := min(options.SnowDensity, limit)
+	particles := make([]NewYearSnowParticleView, 0, count)
+	for index := range count {
+		particles = append(particles, NewYearSnowParticleView{
+			Index: index + 1,
+			Depth: newYearSnowDepths[index],
+		})
+	}
+	return particles
 }
 
 // holidayThemeFrontendPlugin is the frontend extension boundary. A visual

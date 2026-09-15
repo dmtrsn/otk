@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 7 — Header / footer garlands
+Phase 8 — Snow / lights / motion
 
 ## Phase status
 
@@ -17,8 +17,9 @@ COMPLETE
 | Phase 5 — Evergreen / tree artwork | COMPLETE |
 | Phase 6 — Ornaments / static details | COMPLETE |
 | Phase 7 — Header / footer garlands | COMPLETE |
-| Phase 8 — Snow / lights / motion | NOT STARTED |
-| Phases 9–10 | NOT STARTED |
+| Phase 8 — Snow / lights / motion | COMPLETE |
+| Phase 9 — Responsive / interior pages / preview | NOT STARTED |
+| Phase 10 — Final visual acceptance | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -34,10 +35,47 @@ responsive anchors establish the homepage composition. Phase 5 is COMPLETE:
 original layered evergreen and a mobile terminal-bough asset are integrated.
 Phase 6 is COMPLETE: two internal SVG baubles finish the low evergreen group.
 The existing composition, hat and foliage are preserved. Phase 7 is COMPLETE:
-separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
+separate static header/footer artwork is integrated. Phase 8 is COMPLETE:
+bounded snow, hero micro-lights, reduced motion and the scoped performance
+review are implemented. Phase 9 is NOT STARTED.
 
 ## Completed
 
+- Phase 8 snow COMPLETE: the homepage atmosphere now emits a server-bounded
+  particle slice only when effects are enabled. Low intensity caps at six and
+  medium at twelve regardless of a larger saved density; the configured value
+  remains the upper bound. The 12-slot depth plan contains eight far, three mid
+  and one near particle, with slow staggered transform/opacity travel.
+- Snow remains inside the clipped `.hero-visual` atmosphere below the card.
+  Existing 980/760/520 breakpoints cap visible particles at 6/4/0; exact small
+  mobile therefore retains the complete accepted static art without moving snow.
+  No JavaScript, timer, canvas or runtime DOM creation was added.
+- Phase 8 lights COMPLETE: three 2×4px ivory/champagne physical bulbs attach to
+  the accepted hero foliage using muted metal sockets and short attachments.
+  Only two bulbs breathe between 0.82 and 1 opacity over unequal 12.4/13.7s
+  cycles with negative delays; the third and every header/footer lamp are static.
+- Responsive light count is 3/2/1 at desktop/tablet/narrow widths. The sole
+  narrow light is explicitly steady. Effects-off and `light_twinkle=false`
+  retain all applicable bulbs without animation; no accepted SVG was edited.
+- Phase 8 reduced motion COMPLETE: the theme-scoped media query removes the
+  moving snow field and cancels every hero-bulb animation while preserving its
+  steady opacity and all accepted hat, foliage, ornament and garland artwork.
+  Placement transforms are not reset. Forced-colors behavior remains unchanged.
+- Focused renderer/CSS tests pass for effects-off, twinkle-off, low/medium caps,
+  depth balance, responsive selectors and explicit reduced-motion guards.
+  Chrome at 1440 and 760 reports zero running animations with reduced motion,
+  no overflow and no blocked visible controls; the reduced screenshot retains
+  the complete static composition.
+- Phase 8 performance review COMPLETE: maximum emitted motion cost is 12 snow
+  nodes plus two breathing bulbs (the third bulb is static). One snow wrapper
+  and three bulb nodes add 16 bounded homepage-only elements at the maximum;
+  decoration-root count remains four. All new nodes are absolute and therefore
+  cause no layout shift; the snow paint is stage-clipped and paint-contained.
+- Keyframes animate only transform/opacity. No `will-change` reservation,
+  animated shadow/filter, JavaScript change, runtime creation, timer, canvas,
+  new asset or network request was added. Existing SVG source budget is
+  unchanged. Normal Chrome metrics are 14/4/0 holiday animations at 1440/760/
+  520, with zero under reduced motion.
 - Phase 7 PASS 4 COMPLETE: refined header into an unequal sweeping silhouette
   with separate overlapping shoots; footer retains a distinct left-growing fan.
   Shared evergreen depth/tip pigments and miniature ivory/champagne hardware
@@ -278,7 +316,7 @@ separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
 
 ## In progress
 
-- None. Phase 7 COMPLETE. STOP before Phase 8.
+- None. Phase 8 COMPLETE. Phase 9 NOT STARTED.
 
 ## Decisions
 
@@ -326,6 +364,17 @@ separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 8 snow: `holiday_handlers.go` derives a capped presentation-only snow
+  slice; `render.go` limits it to the public New Year homepage; the composition
+  template/CSS render and animate the bounded depth field; layout cache version
+  advanced. Accepted SVG artwork is unchanged.
+- Phase 8 lights: the composition template adds exactly three bounded hero bulb
+  nodes; its scoped CSS supplies physical detail, asynchronous opacity-only
+  breathing and responsive reductions. Header/footer asset files are unchanged.
+- Phase 8 final: focused renderer tests cover snow derivation/counts/depths,
+  effect/twinkle gates, static-art retention and CSS motion/performance guards;
+  this status and the Holiday Theme status record the completed phase.
 
 - Phase 7 final: `static/img/holiday/new-year/header-garland.svg`,
   `footer-bough.svg`, `footer-bough-compact.svg`; scoped
@@ -399,6 +448,20 @@ separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Phase 8 focused New Year renderer/CSS tests pass. Chrome production-rendered
+  review: 1440 normal has 12 snow + 2 light animations; 760 normal has four
+  snow animations and one steady bulb; 520 has no holiday animation. Reduced
+  motion at 1440/760 has zero animations. All sampled views report no overflow
+  or blocked visible controls. Screenshots: `/tmp/ny-phase8-1440.png`,
+  `/tmp/ny-phase8-760.png`, `/tmp/ny-phase8-1440-reduced.png`.
+- Phase 8 final `make check`, `make build`, JS syntax check, focused New Year /
+  Holiday Theme renderer tests and `git diff --check` pass.
+
+- Phase 8 snow focused renderer run currently reaches the expected obsolete
+  Phase 7 assertions for the intentionally new stylesheet version/particle
+  markers. Production code compiles; focused expectations and bounded-count
+  cases will be updated with the completed Phase 8 behavior.
 
 - Phase 7 final: `make check` (gofmt/vet/unit tests), `make test` (race),
   `make build`, `node --check internal/delivery/web/static/js/app.js`,
@@ -486,6 +549,12 @@ separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
 
 ## Known issues
 
+- Phase 8 browser review is deliberately scoped to the motion/performance
+  behavior authorized here. Full breakpoint-boundary, exact-320, interior and
+  saved-preview acceptance belongs to Phase 9 and remains NOT STARTED.
+- The performance pass adds no assets, so the Phase 7 source-budget exception
+  below is unchanged rather than enlarged.
+
 - Phase 7 adds 29,248 bytes of SVG source (11,974 header; 11,049 footer;
   6,225 compact footer), about 9,972 bytes combined when gzip-compressed in a
   local measurement. Including the accepted Phase 6 illustrations totals
@@ -554,9 +623,9 @@ separate static header/footer artwork is integrated. Phase 8 is NOT STARTED.
 
 ## Next exact step
 
-STOP. Phase 7 — Header / footer garlands is COMPLETE.
-Phase 8 — Snow / lights / motion is NOT STARTED; await explicit authorization.
-Commit: `feat: add new year header and footer artwork`.
+STOP after the Phase 8 verification and commit. Phase 8 — Snow / lights / motion
+is COMPLETE. Phase 9 — Responsive / interior pages / preview is NOT STARTED and
+requires separate explicit authorization.
 
 ## Do not redo
 
@@ -566,19 +635,18 @@ Commit: `feat: add new year header and footer artwork`.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 7 authorizes header/footer art only. Preserve accepted homepage, hat,
-  foliage and ornaments. Phase 8 remains NOT STARTED.
+- Phase 8 is complete. Do not begin Phase 9 responsive/interior/preview work
+  without separate explicit authorization. Preserve all accepted artwork.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phases 1–7 COMPLETE; Phase 8 NOT STARTED.
-- Recovery baseline: clean `00f5126` (`feat: add new year decorative details`).
-- PASS 1 header, PASS 2 interactions/responsive, PASS 3 footer,
-  PASS 4 combined polish/checks: COMPLETE.
-- Commit: `feat: add new year header and footer artwork`. STOP after commit.
-- Accepted homepage/hat/foliage/ornament files unchanged; no Phase 8 work.
+- Date: 2026-09-15. Phases 1–8 COMPLETE; Phase 9 NOT STARTED.
+- Recovery baseline: clean `54c1772` (`feat: add new year header and footer artwork`).
+- Snow, hero lights, reduced motion and performance review: COMPLETE. Accepted
+  static artwork and every SVG asset remain unchanged.
+- Final required checks pass. Commit: `feat: add new year atmosphere`. STOP.
 
 ## Recovery protocol
 

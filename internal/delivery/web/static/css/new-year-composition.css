@@ -40,6 +40,76 @@
   inset: 0;
   z-index: var(--ny-layer-background);
   overflow: hidden;
+  contain: paint;
+}
+
+/* A server-bounded field: low intensity emits at most six particles, medium
+   at most twelve. All travel stays inside the stage and behind card content. */
+.new-year-home .new-year-snow-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.new-year-home .new-year-snow-particle {
+  --ny-snow-drift: 10px;
+  --ny-snow-opacity: .18;
+  position: absolute;
+  top: -8px;
+  left: 10%;
+  width: 1px;
+  height: 1px;
+  border-radius: 55% 45% 60% 40%;
+  background: #FFFFFF;
+  opacity: 0;
+  animation: new-year-snow-fall 22s linear infinite;
+}
+
+.new-year-home .new-year-snow-far {
+  --ny-snow-opacity: .17;
+}
+
+.new-year-home .new-year-snow-mid {
+  --ny-snow-opacity: .27;
+  width: 2px;
+  height: 2px;
+  background: #F8FCFD;
+  animation-duration: 19s;
+}
+
+.new-year-home .new-year-snow-near {
+  --ny-snow-opacity: .34;
+  width: 3.5px;
+  height: 3px;
+  background: #FFFFFF;
+  animation-duration: 16.5s;
+}
+
+.new-year-home .new-year-snow-particle:nth-child(1) { left: 7%; --ny-snow-drift: 12px; animation-delay: -7.1s; animation-duration: 23.5s; }
+.new-year-home .new-year-snow-particle:nth-child(2) { left: 18%; --ny-snow-drift: -10px; animation-delay: -14.2s; }
+.new-year-home .new-year-snow-particle:nth-child(3) { left: 29%; --ny-snow-drift: 8px; animation-delay: -18.6s; animation-duration: 21.8s; }
+.new-year-home .new-year-snow-particle:nth-child(4) { left: 41%; --ny-snow-drift: -14px; animation-delay: -4.8s; animation-duration: 24s; }
+.new-year-home .new-year-snow-particle:nth-child(5) { left: 53%; --ny-snow-drift: 15px; animation-delay: -11.7s; animation-duration: 22.7s; }
+.new-year-home .new-year-snow-particle:nth-child(6) { left: 65%; --ny-snow-drift: -18px; animation-delay: -9.4s; }
+.new-year-home .new-year-snow-particle:nth-child(7) { left: 78%; --ny-snow-drift: 13px; animation-delay: -16.3s; animation-duration: 18.2s; }
+.new-year-home .new-year-snow-particle:nth-child(8) { left: 91%; --ny-snow-drift: -9px; animation-delay: -2.9s; animation-duration: 23.2s; }
+.new-year-home .new-year-snow-particle:nth-child(9) { left: 12%; --ny-snow-drift: 19px; animation-delay: -20.1s; animation-duration: 22.3s; }
+.new-year-home .new-year-snow-particle:nth-child(10) { left: 36%; --ny-snow-drift: -12px; animation-delay: -6.6s; animation-duration: 20.4s; }
+.new-year-home .new-year-snow-particle:nth-child(11) { left: 72%; --ny-snow-drift: 9px; animation-delay: -13.5s; animation-duration: 23.8s; }
+.new-year-home .new-year-snow-particle:nth-child(12) { left: 86%; --ny-snow-drift: -16px; animation-delay: -19.2s; animation-duration: 21.4s; }
+
+@keyframes new-year-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  12%, 82% {
+    opacity: var(--ny-snow-opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ny-snow-drift), 410px, 0);
+  }
 }
 
 /* Midground: one low group, leftmost 40%, behind the card (z=2).
@@ -81,6 +151,77 @@
   position: relative;
 }
 
+/* Three foliage-attached ivory bulbs complete the static composition. Only the
+   first two may breathe; the bulb, socket and local halo remain one tiny object. */
+.new-year-home .new-year-micro-lights {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.new-year-home .new-year-micro-light {
+  position: absolute;
+  width: 2px;
+  height: 4px;
+  border-radius: 45% 45% 60% 60%;
+  background: #FFE6BC;
+  box-shadow: 0 0 7px rgba(255, 230, 188, .14);
+  opacity: .94;
+  transform: rotate(8deg);
+  transform-origin: 50% -2px;
+}
+
+.new-year-home .new-year-micro-light::before {
+  content: "";
+  position: absolute;
+  left: -.5px;
+  top: -2px;
+  width: 3px;
+  height: 2px;
+  border-radius: 1px 1px 0 0;
+  background: #9A825D;
+}
+
+.new-year-home .new-year-micro-light::after {
+  content: "";
+  position: absolute;
+  left: .75px;
+  bottom: 100%;
+  width: .5px;
+  height: 3px;
+  background: #779184;
+}
+
+.new-year-home .new-year-micro-light:nth-child(1) {
+  left: 31%;
+  top: 59%;
+}
+
+.new-year-home .new-year-micro-light:nth-child(2) {
+  left: 56%;
+  top: 45%;
+  transform: rotate(-10deg);
+}
+
+.new-year-home .new-year-micro-light:nth-child(3) {
+  left: 80%;
+  top: 66%;
+  transform: rotate(5deg);
+}
+
+.new-year-home .new-year-micro-lights-breathing .new-year-micro-light:nth-child(1) {
+  animation: new-year-light-breathe 12.4s ease-in-out -3.7s infinite;
+}
+
+.new-year-home .new-year-micro-lights-breathing .new-year-micro-light:nth-child(2) {
+  animation: new-year-light-breathe 13.7s ease-in-out -9.2s infinite;
+}
+
+@keyframes new-year-light-breathe {
+  0%, 100% { opacity: .82; }
+  48% { opacity: 1; }
+}
+
 @media (max-width: 1180px) {
   .holiday-theme-new-year .new-year-home {
     --ny-bough-width: 160px;
@@ -88,7 +229,15 @@
 }
 
 @media (max-width: 980px) {
+  .new-year-home .new-year-snow-particle:nth-child(n + 7) {
+    display: none;
+  }
+
   .new-year-home .new-year-bauble-secondary {
+    display: none;
+  }
+
+  .new-year-home .new-year-micro-light:nth-child(3) {
     display: none;
   }
 
@@ -99,6 +248,19 @@
 }
 
 @media (max-width: 760px) {
+  .new-year-home .new-year-snow-particle:nth-child(n + 5) {
+    display: none;
+  }
+
+  .new-year-home .new-year-micro-light:nth-child(n + 2) {
+    display: none;
+  }
+
+  .new-year-home .new-year-micro-lights-breathing .new-year-micro-light:first-child {
+    animation: none;
+    opacity: .94;
+  }
+
   .holiday-theme-new-year .new-year-home {
     --ny-bough-width: 105px;
     --ny-bough-height: 65px;
@@ -107,6 +269,10 @@
 }
 
 @media (max-width: 520px) {
+  .new-year-home .new-year-snow-field {
+    display: none;
+  }
+
   .new-year-home .new-year-baubles {
     display: none;
   }
@@ -121,6 +287,15 @@
 
 /* Static foundation; later motion must stay in its own bounded layer. */
 @media (prefers-reduced-motion: reduce) {
+  .new-year-home .new-year-snow-field {
+    display: none;
+  }
+
+  .new-year-home .new-year-micro-light {
+    animation: none;
+    opacity: .94;
+  }
+
   .new-year-home .new-year-composition,
   .new-year-home .new-year-composition * {
     animation: none;

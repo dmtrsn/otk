@@ -3,10 +3,32 @@
 ## Current New Year redesign checkpoint — Winter Atelier
 
 The authoritative current state is [NEW_YEAR_REDESIGN_STATUS.md](NEW_YEAR_REDESIGN_STATUS.md).
-Phase 7 header/footer artwork is COMPLETE; Phase 8 is NOT STARTED. All four
-passes and checks are recorded there. Accepted homepage artwork is unchanged.
+Phase 8 snow/lights/motion is COMPLETE; Phase 9 is NOT STARTED. The bounded
+snow, micro-light, reduced-motion and performance checkpoints are recorded
+there. Accepted static artwork is unchanged.
 Earlier New Year entries below are historical and do not override the current
 [design brief](NEW_YEAR_REDESIGN_DESIGN.md).
+
+## New Year Phase 8 — restrained atmosphere (completed)
+
+- Added only the approved Winter Atelier atmosphere: server-bounded snow inside
+  the homepage stage and three tiny foliage-attached warm bulbs. Low/medium
+  snow caps are 6/12 with far/mid/near depth variation; responsive visible caps
+  are 6/4/0 at 980/760/520. No snow reaches headers, greetings, content or footer.
+- Only two desktop/tablet hero bulbs breathe, asynchronously over 12.4/13.7
+  seconds and only when effects plus light twinkle are enabled. The third hero
+  bulb and all header/footer bulbs remain static; narrow mobile keeps one steady
+  hero bulb. There is no flash, swing, bounce, spin or scale animation.
+- Reduced motion removes moving snow and stops light breathing while retaining
+  the complete static hat, foliage, ornaments, garlands, snow deposits and
+  steady bulbs. Effects-off likewise remains a complete static composition.
+- Performance is bounded to at most 12 snow animations and two opacity breaths;
+  keyframes use only transform/opacity. Absolute positioning prevents layout
+  shift. No JavaScript, timers, canvas, runtime DOM creation, assets or network
+  requests were added, and no long-lived `will-change` layers are reserved.
+- Focused renderer/theme tests and browser checks cover counts, depth balance,
+  flags, motion guards, 1440/760/520 behavior, reduced motion, overflow and hit
+  safety. Final repository checks are recorded in the redesign status.
 
 ## New Year Santa-hat corner positioning refinement (current)
 
