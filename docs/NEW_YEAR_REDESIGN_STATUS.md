@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 3 — Santa hat
+Phase 4 — Homepage composition
 
 ## Phase status
 
@@ -13,8 +13,9 @@ COMPLETE
 | Phase 1 — Visual architecture / design brief | COMPLETE |
 | Phase 2 — Clean old New Year visual layer | COMPLETE |
 | Phase 3 — Santa hat | COMPLETE |
-| Phase 4 — Homepage composition | NOT STARTED |
-| Phases 5–10 | NOT STARTED |
+| Phase 4 — Homepage composition | COMPLETE |
+| Phase 5 — Evergreen / tree artwork | NOT STARTED |
+| Phases 6–10 | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -25,9 +26,34 @@ configuration, shared Holiday Theme infrastructure, and every other theme.
 The authoritative visual specification is
 [NEW_YEAR_REDESIGN_DESIGN.md](NEW_YEAR_REDESIGN_DESIGN.md).
 Phase 3 is COMPLETE: the square visibly wears the separate Santa hat overlay.
-Phase 4 and all other seasonal artwork remain NOT STARTED.
+Phase 4 is COMPLETE: scoped tokens, quiet field, empty bounded layers and
+responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
 
 ## Completed
+
+- Phase 4 PASS 3 COMPLETE: Chrome breakpoint matrix 1179/981/980/979/768/761/
+  760/759/521/520/519/390/320 has no horizontal overflow or changed UI bounds.
+  Inspected 760 and exact-320 envelope screenshots. Group becomes 140×80 at
+  (0,270), 105×65 at (0,236), then 72×40 at (0,225); smallest balance gap 40px.
+  Copy-first order, native stage heights/gaps and square-local hat are retained.
+  Evidence: `/tmp/ny-phase4-pass3-audit.json` and envelope PNGs.
+
+- Phase 4 PASS 2 COMPLETE: inspected 1920/1440/1366/1181/1180 envelope overlays
+  (browser-only debug paint, never shipped). Desktop group is x=0–180, y=250–350;
+  at 1180 width becomes 160. Balance clearance is at least 116px in this sample.
+  Card hides the upper-right part of the future group; left/bottom tips remain
+  available. Copy, column gap, hat-to-group space and quick actions stay clear.
+  All measured functional bounds match with composition CSS on/off; root has
+  z-index:auto, opacity:1, transform:none, isolation:auto. No overflow.
+  Evidence: `/tmp/ny-phase4-pass2-audit.json` and envelope PNGs.
+
+- Phase 4 PASS 1 COMPLETE: inspected current 1440/1366 Chrome homepage renders.
+  Quiet field removes the large background halo/ring; retained routes are subdued.
+  Empty stage-local atmosphere (z=0) and 180×100 bough envelope at (0,250)
+  (z=1) stay below existing card/square/balance layers 2/3/4.
+  Evidence: `/tmp/ny-phase4-pass1.json` and matching page PNGs.
+- Phase 4 focused renderer tests passed, including configured icon and neutral
+  admin/interior/standalone preview boundaries; accepted hat files untouched.
 
 - PASS 3 COMPLETE — inspected real homepage renders at 980/768/760/520/390/320
   and custom-image crops at 1920/1366/768/390/320. The cuff stays seated on the
@@ -130,9 +156,16 @@ Phase 4 and all other seasonal artwork remain NOT STARTED.
 
 ## In progress
 
-- None. Phase 3 is COMPLETE. STOP before Phase 4.
+- None. Phase 4 COMPLETE. STOP before Phase 5.
 
 ## Decisions
+
+- Phase 4: preserve native content spacing and hierarchy. Only remove the large
+  hero halo/ring and soften existing routes; palette aliases inherit saved values.
+  No new palette defaults, card styles, artwork pigments, JS or motion.
+- Composition root adds no stacking context. Background clips to stage; the
+  midground clips only its own envelope. Foreground remains the accepted hat
+  inside the square. No global foreground overlay or seasonal spacer.
 
 - **Winter Atelier** is the single authoritative art direction: OTK blue and
   light winter surfaces, muted natural evergreen, porcelain/champagne objects,
@@ -157,6 +190,16 @@ Phase 4 and all other seasonal artwork remain NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 4: `static/css/new-year-composition.css` — field/route/layer/envelope
+  tokens, bounded placement, existing-breakpoint reductions, accessibility guards.
+- Phase 4: `templates/holiday/new-year-composition.gohtml`, `holiday_handlers.go`
+  — guarded home hook with two empty art envelopes.
+- Phase 4: `templates/home.gohtml`, `templates/layout.gohtml` — homepage-only
+  scope and stylesheet using the existing normalized homepage activation guard.
+- Phase 4: `render_test.go` — composition and deferred-art assertions, existing
+  configured-icon/neutral-page matrix extended to composition markers.
+- Phase 4: design/status docs — measured anchors, pass checkpoints and handoff.
 
 - Phase 3: `render_test.go` — only-hat expectations and DOM ownership/activation
   regressions, including effects-off and configured/fallback icon cases.
@@ -193,6 +236,18 @@ Phase 4 and all other seasonal artwork remain NOT STARTED.
 
 ## Tests/checks run
 
+- Phase 4 `make check`, `make test` (race), `make build`, `git diff --check` — passed.
+- Phase 4 Chrome: 18 widths (1920 through 320, existing boundaries ±1),
+  unchanged measured functional bounds, no overflow, no blocked visible controls.
+- Phase 4 smoke: actual desktop submenu/mobile-menu toggles opened, empty/long
+  greeting DOM fixtures reflowed, cookie-dismissed controls remained usable.
+  Reduced motion and no-JS kept static composition/hat; forced colors hid art.
+  Zero running animations under reduced motion. Desktop menu opening retains
+  existing UI transitions; no holiday animation was introduced.
+  Evidence: `/tmp/ny-phase4-smoke.json`, `/tmp/ny-phase4-mobile-static.png`.
+- Phase 4 scope audit: accepted hat SVG/CSS and transport-card template unchanged;
+  shared CSS/JS, service/persistence, CMS and other theme files unchanged.
+
 - Phase 3 `make test` — passed (`go test -race ./...`).
 - Phase 3 `make build` — passed.
 - Phase 3 `git diff --check` and final scope audit — passed. No changes to
@@ -226,6 +281,22 @@ Phase 4 and all other seasonal artwork remain NOT STARTED.
 
 ## Known issues
 
+- Additional scrolled Chrome check: at an emulated 320px outer viewport with
+  classic 15px scrollbars, clientWidth is 305 and scrollWidth is 320 in both
+  neutral and themed pages (shared body min-width:320px). The width matrix
+  reports overflow relative to innerWidth; it proves no additional composition
+  overflow, not removal of this pre-existing scrollbar constraint. Shared layout
+  is unchanged. At 320 available content pixels, the anchors fit the stage.
+
+- Phase 4 has no known composition defect. Empty envelopes are intentional;
+  foliage/ornament silhouettes, garlands and snow remain future-phase work.
+- Phase 4 browser evidence uses production templates with development fixtures,
+  not a live database. Configured card/icon preservation is covered by renderer
+  regressions; full saved-palette/preview reconciliation and final responsive
+  acceptance remain Phases 9/10. Greeting smoke variants used DOM text changes.
+- `/tmp/ny-phase4-*` screenshots/JSON are ephemeral. Exact measured envelopes,
+  layer ownership and native spacing are recorded in the design handoff.
+
 - No known Santa-hat defect remains after three visual passes. Phase 3 adds
   only the hat stylesheet/asset/attachment; every other New Year visual is
   still deferred. This is not acceptance of Phases 4–10.
@@ -248,9 +319,9 @@ Phase 4 and all other seasonal artwork remain NOT STARTED.
 
 ## Next exact step
 
-STOP. Phase 3 — Santa hat is COMPLETE. Phase 4 — Homepage composition is
-NOT STARTED and requires a separate explicit request.
-Phase 3 commit message: `feat: add new year santa hat`.
+STOP. Phase 4 — Homepage composition is COMPLETE.
+Phase 5 — Evergreen / tree artwork is NOT STARTED and requires explicit authorization.
+Commit: `feat: establish new year homepage composition`.
 
 ## Do not redo
 
@@ -260,18 +331,19 @@ Phase 3 commit message: `feat: add new year santa hat`.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 3 authorizes only the hat; do not implement any Phase 4–10 visuals.
+- Phase 4 authorizes composition only. Preserve accepted hat byte-for-byte;
+  do not implement Phase 5–10 artwork or motion.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phase 1/2/3 COMPLETE; Phase 4 NOT STARTED.
-- Recovery baseline: `de46eed` (`refactor: reset new year visual layer`), clean.
-- Recovery → real DOM inspection → PASS 1 shapes → PASS 2 desktop contact →
-  PASS 3 tablet/mobile → regression/full/race/build checks → final scope audit: COMPLETE.
-- Commit: `feat: add new year santa hat`. Stop after this scoped commit.
-- Browser evidence: `/tmp/ny-phase3-baseline.json` and matching page/hat PNGs.
+- Date: 2026-09-15. Phases 1–4 COMPLETE; Phase 5 NOT STARTED.
+- Recovery baseline: clean `39de91a` (`feat: add new year santa hat`).
+- Recovery → current DOM → PASS 1 desktop → PASS 2 negative space → PASS 3
+  tablet/mobile → smoke/full/race/build checks → scope audit: COMPLETE.
+- Commit: `feat: establish new year homepage composition`. STOP after commit.
+- Accepted Santa hat preserved; only composition and its regression/docs changed.
 
 ## Recovery protocol
 

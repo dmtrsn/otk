@@ -1,0 +1,102 @@
+/* Phase 4: composition only. Art belongs in the bounded empty envelopes.
+   UI colors inherit the validated administrator palette; illustration pigments
+   and detailed assets belong to their later phases. */
+.holiday-theme-new-year .new-year-home {
+  --ny-field-start: var(--theme-hero-background-start, #F4F7F6);
+  --ny-field-end: var(--theme-hero-background-end, #F4F7F6);
+  --ny-route: #9DB9C7;
+  --ny-route-opacity: .45;
+  --ny-layer-background: 0;
+  --ny-layer-midground: 1;
+  --ny-bough-width: 180px;
+  --ny-bough-height: 100px;
+  --ny-bough-bottom: 40px;
+  --ny-balance-reserve: 205px;
+  --ny-object-clearance: 16px;
+  background: linear-gradient(135deg, var(--ny-field-start), var(--ny-field-end));
+}
+
+/* Quiet background: retain the two real routes; remove the broad UI halo/ring
+   from this homepage only. Copy, grid gaps and quick-action overlap stay native. */
+.holiday-theme-new-year .new-year-home::before {
+  content: none;
+}
+
+.new-year-home .route-line {
+  border-color: var(--ny-route);
+  opacity: var(--ny-route-opacity);
+}
+
+/* Do not clip the stage or hat, and do not lift the home hook above the card.
+   No z-index, isolation, opacity, filter or transform on this root. */
+.new-year-home .new-year-composition {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.new-year-home .new-year-composition-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ny-layer-background);
+  overflow: hidden;
+}
+
+/* Midground: one low group, leftmost 40%, behind the card (z=2).
+   Reserve the balance chip's width plus clearance even on the smallest stage.
+   Ornaments will attach inside this group; no separate foreground canvas. */
+.new-year-home .new-year-composition-bough {
+  position: absolute;
+  left: 0;
+  bottom: var(--ny-bough-bottom);
+  z-index: var(--ny-layer-midground);
+  width: min(var(--ny-bough-width), 40%, calc(100% - var(--ny-balance-reserve) - var(--ny-object-clearance)));
+  height: var(--ny-bough-height);
+  overflow: hidden;
+}
+
+@media (max-width: 1180px) {
+  .holiday-theme-new-year .new-year-home {
+    --ny-bough-width: 160px;
+  }
+}
+
+@media (max-width: 980px) {
+  .holiday-theme-new-year .new-year-home {
+    --ny-bough-width: 140px;
+    --ny-bough-height: 80px;
+  }
+}
+
+@media (max-width: 760px) {
+  .holiday-theme-new-year .new-year-home {
+    --ny-bough-width: 105px;
+    --ny-bough-height: 65px;
+    --ny-bough-bottom: 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .holiday-theme-new-year .new-year-home {
+    --ny-bough-width: 72px;
+    --ny-bough-height: 40px;
+    --ny-bough-bottom: 20px;
+    --ny-balance-reserve: 180px;
+  }
+}
+
+/* Static foundation; later motion must stay in its own bounded layer. */
+@media (prefers-reduced-motion: reduce) {
+  .new-year-home .new-year-composition,
+  .new-year-home .new-year-composition * {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .new-year-home .new-year-composition {
+    display: none;
+  }
+}

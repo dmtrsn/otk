@@ -736,7 +736,7 @@ func hasAttribute(node *html.Node, key string) bool {
 	return ok
 }
 
-func TestNewYearHomepageContainsOnlySantaHat(t *testing.T) {
+func TestNewYearHomepageCompositionDefersDetailedArtwork(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()
 	if err != nil {
@@ -775,6 +775,11 @@ func TestNewYearHomepageContainsOnlySantaHat(t *testing.T) {
 		`class="bus-chip new-year-hat-anchor" data-home-card-icon`,
 		`href="/static/css/new-year-hat.css?v=1"`,
 		`class="new-year-santa-hat"`,
+		`class="hero new-year-home"`,
+		`href="/static/css/new-year-composition.css?v=1"`,
+		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
+		`<div class="new-year-composition-atmosphere"></div>`,
+		`<div class="new-year-composition-bough"></div>`,
 		`data-home-card-icon-fallback`,
 	} {
 		if !strings.Contains(body, expected) {
@@ -828,7 +833,7 @@ func TestNewYearHatStaysAttachedWithoutReplacingConfiguredIcon(t *testing.T) {
 					t.Fatal(err)
 				}
 				body := response.Body.String()
-				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css"} {
+				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home"} {
 					if strings.Contains(body, marker) != test.wantHat {
 						t.Errorf("%s presence = %v, want %v", marker, strings.Contains(body, marker), test.wantHat)
 					}
@@ -982,7 +987,7 @@ func TestNewYearLegacyVisualFilesAndSelectorsAreRemoved(t *testing.T) {
 			t.Errorf("obsolete New Year visual file %q remains embedded", path)
 		}
 	}
-	if plugin := holidayThemeFrontendPlugins[domain.HolidayThemeNewYear]; plugin.bodyClass != "holiday-theme-new-year" || len(plugin.templateFiles) != 0 {
+	if plugin := holidayThemeFrontendPlugins[domain.HolidayThemeNewYear]; plugin.bodyClass != "holiday-theme-new-year" || len(plugin.templateFiles) != 1 || plugin.templateFiles[0] != "templates/holiday/new-year-composition.gohtml" {
 		t.Errorf("New Year frontend registry = %#v, want active identity with no legacy template", plugin)
 	}
 	if strings.Contains(sharedStylesheet, "holiday-theme-new-year") || strings.Contains(sharedStylesheet, "new-year-") {
@@ -1139,7 +1144,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 		markers             []string
 		wantDecorationRoots int
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat"}, 1},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition"}, 2},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}, 3},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}, 3},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}, 3},

@@ -444,3 +444,53 @@ Acceptance for later implementation:
 
 **Phase 1 exit:** visual decisions recorded; no production design implemented.
 Phase 2 remains **NOT STARTED** until explicitly requested.
+
+
+## Phase 4 composition implementation / handoff
+
+Implemented against the real production-rendered homepage, 2026-09-15.
+The accepted Phase 3 hat SVG, attachment stylesheet, square and icon template
+are unchanged. This section records placement; it does not authorize Phase 5.
+
+- `.hero.new-year-home` owns the composition tokens. Field aliases inherit
+  the validated palette; fallback winter base is `#F4F7F6`. Existing routes use
+  cool `#9DB9C7` at 0.45 opacity. The broad background halo/ring is removed.
+  Saved palette/default reconciliation remains a later-phase responsibility.
+- Existing `.hero-visual` is the coordinate origin. The empty home-hook root
+  fills it without establishing a stacking context. Its atmosphere child fills
+  and clips to the stage at z=0; no snow is instantiated. Existing routes and
+  the bounded bough slot are z=1, below the unchanged card/square/balance 2/3/4.
+- The bough slot is the only future secondary object group. Ornaments will
+  attach within that group after foliage exists; no independent floating
+  ornament anchors or foreground canvas are created. The hat remains the only
+  foreground art, anchored to the square's upper-left rim by Phase 3 geometry.
+
+| Existing breakpoint | Stage height | Bough origin (x,y) | Maximum envelope | Bottom clearance |
+| --- | --- | --- | --- | --- |
+| >1180 | 390 | 0,250 | 180×100 | 40 |
+| 981–1180 | 390 | 0,250 | 160×100 | 40 |
+| 761–980 | 390 | 0,270 | 140×80 | 40 |
+| 521–760 | 325 | 0,236 | 105×65 | 24 |
+| 320–520 | 285 | 0,225 | 72×40 | 20 |
+
+All coordinates are stage-local CSS pixels. Width is additionally capped at
+40% of the stage and at stage width minus the native balance minimum width
+(205px, 180px at ≤520) minus 16px clearance. At exact 320 the measured balance
+gap is 40px. The card occludes the group's upper-right part on larger stages;
+later foliage must use the visible left/bottom area. The envelope itself is
+empty and invisible; temporary browser debug rectangles are not shipped.
+
+Spacing/hierarchy intentionally keeps the existing 80px desktop column gap,
+32px gap at ≤1180, native hero padding, copy/action/note spacing and quick-action
+overlap (40px desktop, 25px at ≤760). No seasonal vertical spacer, content
+reordering, typography change, header/footer anchor or decoration is added.
+Keep the copy column, greeting, hat-to-bough interval, quick actions and every
+following content section free of new seasonal objects.
+
+Chrome passes inspected desktop composition, negative space and responsive
+placement; measured functional bounds were identical with composition CSS
+on/off across 18 widths from 1920 to exact 320. This validates the empty
+composition envelopes, not final foliage silhouettes or later-phase artwork.
+With classic scrollbars, a 320px outer viewport leaves 305px client width; the
+shared 320px body minimum causes the same 15px scroll range on neutral and themed
+pages. Composition introduces no additional overflow; see status limitations.
