@@ -161,7 +161,7 @@ func (s *Server) holidayThemeCSS(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	_, _ = io.WriteString(w, holidayThemeStylesheet(theme.Palette))
+	_, _ = io.WriteString(w, HolidayThemeStylesheet(theme.Palette))
 }
 
 func holidayThemeETag(theme domain.ActiveHolidayTheme) string {
@@ -178,9 +178,10 @@ func requestETagMatches(header, etag string) bool {
 	return false
 }
 
-// holidayThemeStylesheet deliberately emits a fixed declaration allowlist.
-// Palette keys and CSS property names never come from persisted data.
-func holidayThemeStylesheet(palette domain.HolidayThemePalette) string {
+// HolidayThemeStylesheet renders the shared public/review palette CSS using a
+// fixed declaration allowlist. Palette keys and property names never come from
+// persisted data; values must be normalized and validated by the theme service.
+func HolidayThemeStylesheet(palette domain.HolidayThemePalette) string {
 	return fmt.Sprintf(`:root {
   --blue-900: %s;
   --blue-800: %s;

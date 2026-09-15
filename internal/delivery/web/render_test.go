@@ -777,7 +777,7 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
 		`href="/static/css/new-year-composition.css?v=4"`,
-		`href="/static/css/new-year-garlands.css?v=1"`,
+		`href="/static/css/new-year-garlands.css?v=2"`,
 		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
@@ -1017,7 +1017,7 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		!strings.Contains(body, `class="new-year-header-art"`) ||
 		!strings.Contains(body, `class="new-year-footer-art new-year-footer-art-quiet"`) ||
 		!strings.Contains(body, `src="/static/img/holiday/new-year/footer-bough-compact.svg"`) ||
-		!strings.Contains(body, `/static/css/new-year-garlands.css?v=1`) {
+		!strings.Contains(body, `/static/css/new-year-garlands.css?v=2`) {
 		t.Error("interior page must retain only the header and quieter static footer")
 	}
 	for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-baubles", "new-year-snow-", "new-year-micro-light", "footer-bough.svg"} {
@@ -1036,6 +1036,41 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 	}
 	if strings.Contains(response.Body.String(), "new-year-") {
 		t.Error("New Year visual markup leaked into the Spring theme")
+	}
+}
+
+// Exercise every interior template with busy settings and a stale homepage flag.
+// The renderer owns scene isolation.
+func TestNewYearInteriorTemplatesStayQuiet(t *testing.T) {
+	renderer, err := NewRenderer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, page := range []string{"news-list", "cards", "tariffs", "faq", "contacts", "content"} {
+		t.Run(page, func(t *testing.T) {
+			data := ViewData{
+				Title: "Пассажирам", Page: domain.Page{Title: "Пассажирам", BodyHTML: "<p>Информация о поездках.</p>"},
+				Form: map[string]string{}, Errors: map[string]string{},
+				HomeTransportCardVisual: TransportCardVisualView{NewYearHat: true},
+				HolidayTheme: HolidayThemeView{Enabled: true, Key: domain.HolidayThemeNewYear,
+					BodyClass: "holiday-theme-new-year", HasGreeting: true, GreetingTitle: "С Новым годом!",
+					Effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium},
+					NewYear: &domain.NewYearHolidayThemeOptions{SnowDensity: 24, LightTwinkle: true}},
+			}
+			response := httptest.NewRecorder()
+			if err := renderer.Render(response, http.StatusOK, page, data); err != nil {
+				t.Fatal(err)
+			}
+			body := response.Body.String()
+			for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-snow-", "new-year-micro-light", "footer-bough.svg"} {
+				if strings.Contains(body, marker) {
+					t.Errorf("homepage artwork %q leaked into %s", marker, page)
+				}
+			}
+			if strings.Count(body, "data-holiday-decoration") != 2 || !strings.Contains(body, "new-year-footer-art-quiet") || !strings.Contains(body, "С Новым годом!") {
+				t.Error("interior must keep the greeting and quiet static edge artwork")
+			}
+		})
 	}
 }
 

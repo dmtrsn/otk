@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 8 — Snow / lights / motion
+Phase 9 — Responsive / interior pages / preview
 
 ## Phase status
 
@@ -18,7 +18,7 @@ COMPLETE
 | Phase 6 — Ornaments / static details | COMPLETE |
 | Phase 7 — Header / footer garlands | COMPLETE |
 | Phase 8 — Snow / lights / motion | COMPLETE |
-| Phase 9 — Responsive / interior pages / preview | NOT STARTED |
+| Phase 9 — Responsive / interior pages / preview | COMPLETE |
 | Phase 10 — Final visual acceptance | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
@@ -37,9 +37,69 @@ Phase 6 is COMPLETE: two internal SVG baubles finish the low evergreen group.
 The existing composition, hat and foliage are preserved. Phase 7 is COMPLETE:
 separate static header/footer artwork is integrated. Phase 8 is COMPLETE:
 bounded snow, hero micro-lights, reduced motion and the scoped performance
-review are implemented. Phase 9 is NOT STARTED.
+review are implemented. Phase 9 is COMPLETE: responsive integration, quiet
+interiors and faithful production-rendered preview are verified. Phase 10 is
+NOT STARTED.
 
 ## Completed
+
+- Phase 9 final group COMPLETE: 15-width breakpoint matrix at 1920/1366/
+  1181/1180/1179/981/980/979/761/760/759/521/520/519/320 with the original
+  multiline greeting passes strict clientWidth overflow, footer hit checks,
+  Enter/Escape dropdown and mobile-menu checks. Effects-off/no-greeting/solid
+  custom-card variants pass at 1920/768/320. After native menu transitions
+  settle, reduced motion has zero running animations at 1920/760/320 and
+  retains the complete static composition. No accepted artwork was altered.
+- Phase 9 final checks pass: `make check` (format/vet/tests), `make test`
+  (race), `make build`, JS syntax and `git diff --check`. Direct installed Go
+  binaries were used with a temporary build cache to avoid snap confinement.
+  Browser/server checks used local sandbox escalation; no database writes.
+
+- Phase 9 preview/CMS group: corrected preview uses production New Year
+  defaults, embedded assets/hooks and the actual generated theme/card CSS.
+  At 1920/1366/768/390/320, custom icon and background image load, computed
+  card/brand colors match #35594C/#FFF9ED, custom label remains and title is
+  omitted. Hat remains separate and clear of the configured icon. No overflow
+  or blocked sampled controls. Enter opens dropdowns and Escape closes them.
+  Admin copy now explains that Open site reflects saved active settings.
+
+- Phase 9 preview/CMS inspection found missing generated card-color CSS in the
+  development harness. Shared the existing production palette/card CSS
+  generators and connected the card fixture stylesheet; saved CMS settings
+  and production generation behavior remain unchanged. Recheck next.
+
+- Phase 9 interiors: all six actual templates (News, Cards, Tariffs, FAQ,
+  Contacts, Pages/content) reviewed at 1920/1366/768/320 with populated fixture
+  content. All 24 cases have zero homepage objects/animations, quiet footer,
+  no horizontal overflow and no blocked sampled controls/footer links.
+  Renderer regression also rejects stale homepage flags on each interior.
+
+- Phase 9 narrow-mobile group: 520/390/exact 320 rechecked after the scoped
+  body-minimum fix. scrollWidth equals clientWidth, including 305px content
+  width inside the 320px classic-scrollbar window. Hat is visible, icon clear,
+  terminal foliage is 72×40, no baubles/snow, one steady bulb. Real mobile menu
+  and keyboard submenu work; footer clearance 34px, no blocked sampled links.
+  The 320px content reflow is intentional; other sampled UI bounds stay native.
+
+- Phase 9 mobile inspection found a baseline 320px body minimum overflowing
+  the 305px content viewport with classic scrollbars. Added a New-Year-only
+  minimum-width reset; no clipping/overflow hiding. Tightened browser checks
+  to compare scrollWidth with clientWidth. Mobile recheck is next.
+
+- Phase 9 tablet group: 980/768/760 retain copy-first layout, 140×80 then
+  105×65 bough, one bauble, 6/4 snow and 2/1 bulbs. Real mobile menu and
+  keyboard dropdown open; desktop keyboard dropdown also verified with focus
+  emulation. No overflow or blocked sampled controls; footer gap 30px.
+  Reduced motion has zero animations and a visible hat at every sampled width.
+
+- Phase 9 desktop/laptop group: inspected 1920/1366 homepage and footer. Hat
+  remains attached, fallback icon clear, two baubles and three bulbs bounded;
+  no horizontal overflow or blocked sampled content/footer controls. Functional
+  bounds match with seasonal CSS removed; footer content clearance is 24px.
+  Reduced motion retains the hat and reports zero running animations.
+
+- Phase 9 recovery: clean worktree/index at `42a023a`; history and Phase 8
+  completion agree. Accepted Winter Atelier artwork will be preserved.
 
 - Phase 8 snow COMPLETE: the homepage atmosphere now emits a server-bounded
   particle slice only when effects are enabled. Low intensity caps at six and
@@ -316,9 +376,18 @@ review are implemented. Phase 9 is NOT STARTED.
 
 ## In progress
 
-- None. Phase 8 COMPLETE. Phase 9 NOT STARTED.
+- None. Phase 9 COMPLETE; Phase 10 NOT STARTED.
 
 ## Decisions
+
+- Phase 9 preserves Winter Atelier exactly. Existing responsive composition
+  already supplies separate terminal foliage and density reductions; the only
+  production layout correction is a scoped body minimum-width reset for classic
+  scrollbars. Do not replace artwork or hide overflow to conceal defects.
+- Preview palette/effect defaults now come from the production service registry;
+  existing saved/default palettes were not recolored. Public and review CSS
+  generators are shared. Development fixtures do not read or write production
+  CMS data; admin Open site remains the real saved-active-settings preview.
 
 - Phase 7: use separate scoped CSS and hook file; original curved needle
   language, fixed illustration pigments, static shaped lamps. Gutter-fit
@@ -364,6 +433,15 @@ review are implemented. Phase 9 is NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 9 final: New Year garland stylesheet (scoped narrow-body fix), layout
+  cache version, development review command and tests, shared exported palette/
+  card CSS generators (unchanged output), admin preview explanation, interior
+  renderer regressions, existing generator test call, and both status documents.
+
+- Phase 9: `cmd/holidayreview/main.go` resolves New Year defaults through the
+  production service, renders real interior templates and configured card/icon
+  fixtures, and removes script-forced menu states. No accepted artwork changed.
 
 - Phase 8 snow: `holiday_handlers.go` derives a capped presentation-only snow
   slice; `render.go` limits it to the public New Year homepage; the composition
@@ -448,6 +526,20 @@ review are implemented. Phase 9 is NOT STARTED.
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Phase 9: `make check`, `make test`, `make build`,
+  `node --check internal/delivery/web/static/js/app.js`, `git diff --check`: PASS.
+- Browser evidence (ephemeral): `/tmp/ny9-results-boundaries.json` (15 widths),
+  `/tmp/ny9-results-interior.json` (24 interior cases),
+  `/tmp/ny9-results-cms-final.json` (5 configured-card/icon widths),
+  `/tmp/ny9-results-static.json`, `/tmp/ny9-results-motion-settled.json`, matching
+  page/stage/menu/footer screenshots. Earlier desktop/tablet/mobile checkpoint
+  files use `/tmp/ny9-*`; only the post-fix files use strict clientWidth overflow.
+- Reproduce fixtures with `go run ./cmd/holidayreview`, then visit
+  `http://127.0.0.1:18086/new-year`. Optional query fields: `page=news-list|cards|
+  tariffs|faq|contacts|content`, `card=custom`, `image=on`, `intensity=medium`,
+  `effects=off`, `twinkle=off`, `greeting=off`. Default effects use the production
+  registry; medium is an explicit stress fixture. Menus use native site JS.
 
 - Phase 8 focused New Year renderer/CSS tests pass. Chrome production-rendered
   review: 1440 normal has 12 snow + 2 light animations; 760 normal has four
@@ -549,82 +641,26 @@ review are implemented. Phase 9 is NOT STARTED.
 
 ## Known issues
 
-- Phase 8 browser review is deliberately scoped to the motion/performance
-  behavior authorized here. Full breakpoint-boundary, exact-320, interior and
-  saved-preview acceptance belongs to Phase 9 and remains NOT STARTED.
-- The performance pass adds no assets, so the Phase 7 source-budget exception
-  below is unchanged rather than enlarged.
-
-- Phase 7 adds 29,248 bytes of SVG source (11,974 header; 11,049 footer;
-  6,225 compact footer), about 9,972 bytes combined when gzip-compressed in a
-  local measurement. Including the accepted Phase 6 illustrations totals
-  71,971 source bytes, exceeding the brief's existing 40KB target. The accepted
-  homepage artwork was preserved as instructed; this documents the budget
-  exception rather than silently changing the target. No server compression
-  behavior is implied by the local gzip measurement.
-- Phase 7 preview uses production SSR/assets with development fixtures, not a
-  live database. Browser greeting variants are DOM fixtures; 2× emulation is
-  not native browser zoom. Full saved-content/palette acceptance remains in
-  Phases 9/10. Header omission below 1560px is intentional gutter-fit behavior.
-
-- Phase 6 combined vector source is 42,723 bytes, exceeding the design's 40KB
-  target (also 1,763 bytes above 40 KiB). This is a documented source-budget
-  exception, not a changed target: accepted foliage remains untouched as
-  requested. Later garland work must account for this existing overage.
-- Phase 6 browser checks use production templates with development fixtures;
-  live saved-palette/content reconciliation remains in Phases 9/10. Greeting
-  variants are DOM fixtures and 200% check is device-scale emulation. Evidence
-  under `/tmp` is ephemeral; this is not full-site final acceptance.
-
-- Phase 5 has no known foliage defect after three visual passes. Browser review
-  uses production templates with development fixtures; live database-backed
-  branding/palette reconciliation and full-site acceptance remain Phases 9/10.
-  Zoom check is device emulation, not native browser zoom UI. Greeting variants
-  are DOM fixtures. `/tmp/ny-phase5-*` evidence is ephemeral.
-- Historical Phase 5 source total: 40,317 bytes for hat and responsive foliage.
-  Current Phase 6 total and source-budget exception are recorded above.
-
-- Additional scrolled Chrome check: at an emulated 320px outer viewport with
-  classic 15px scrollbars, clientWidth is 305 and scrollWidth is 320 in both
-  neutral and themed pages (shared body min-width:320px). The width matrix
-  reports overflow relative to innerWidth; it proves no additional composition
-  overflow, not removal of this pre-existing scrollbar constraint. Shared layout
-  is unchanged. At 320 available content pixels, the anchors fit the stage.
-
-- Historical Phase 4 checkpoint: empty envelopes were intentional. Phase 5
-  filled the bough slot; Phase 6 now adds ornaments there. Garlands and snow
-  remain deferred.
-- Phase 4 browser evidence uses production templates with development fixtures,
-  not a live database. Configured card/icon preservation is covered by renderer
-  regressions; full saved-palette/preview reconciliation and final responsive
-  acceptance remain Phases 9/10. Greeting smoke variants used DOM text changes.
-- `/tmp/ny-phase4-*` screenshots/JSON are ephemeral. Exact measured envelopes,
-  layer ownership and native spacing are recorded in the design handoff.
-
-- No known Santa-hat defect remains after three visual passes. Phase 3 adds
-  only the hat stylesheet/asset/attachment; every other New Year visual is
-  still deferred. This is not acceptance of Phases 4–10.
-- The screenshots/JSON under `/tmp/ny-phase3-*` are ephemeral; measured
-  attachment, geometry, accessibility and fixture limits are recorded above.
-- Preview fixtures have empty product/news/FAQ data. Saved database-backed
-  custom branding/cards, logged-in states, and the production admin workflow
-  were inspected structurally, not fully exercised in a live database session.
-- The Spring 1440 sample reported one covered quick-action center with the
-  cookie notice visible in that region. Future hit checks must identify the
-  covering element and separate cookie-visible/dismissed states. No Spring
-  defect was established or fixed in this phase.
-- The baseline exact-320 open mobile menu is a narrow centered panel. Do not
-  hallucinate a full-width menu or refactor shared navigation during this work.
-- The Holiday Theme admin form opens the saved active public site; it does not
-  contain an unsaved live theme iframe. The development harness has independent
-  fixture palette/options which must be reconciled in a later authorized phase.
-- Browser captures under `/tmp/ny-phase1-*` are ephemeral. Durable observations
-  and source references are recorded in the design document.
+- No known Phase 9 integration defect remains. Browser checks use the production
+  renderer and generated CSS with representative fixtures, not a live CMS
+  database or logged-in production admin session. Saved-setting behavior is
+  covered by existing handler/service tests; no production settings were changed.
+- Screenshots/JSON under `/tmp` are ephemeral. Native browser zoom and a real
+  mobile device were not exercised in this phase. Full final acceptance belongs
+  to Phase 10 and is NOT STARTED.
+- Existing accepted artwork totals 71,971 SVG source bytes, above the design's
+  40KB target (recorded in Phase 7). Phase 9 adds no asset and preserves that
+  existing exception. No compression or asset redesign was attempted.
+- The historical exact-320 classic-scrollbar overflow is now fixed for New Year;
+  shared/other-theme body styling remains unchanged. The native mobile menu
+  remains its existing centered panel. Header omission below 1560px is deliberate.
+- The admin preview opens the saved active site. The development harness now
+  shares service defaults and actual CSS/assets; it is not an unsaved editor.
 
 ## Next exact step
 
-STOP after the Phase 8 verification and commit. Phase 8 — Snow / lights / motion
-is COMPLETE. Phase 9 — Responsive / interior pages / preview is NOT STARTED and
+STOP after committing `fix: complete new year responsive integration`.
+Phase 9 is COMPLETE. Phase 10 — Final visual acceptance is NOT STARTED and
 requires separate explicit authorization.
 
 ## Do not redo
@@ -635,18 +671,18 @@ requires separate explicit authorization.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 8 is complete. Do not begin Phase 9 responsive/interior/preview work
-  without separate explicit authorization. Preserve all accepted artwork.
+- Phase 9 is authorized. Preserve all accepted artwork; do not begin Phase 10.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phases 1–8 COMPLETE; Phase 9 NOT STARTED.
-- Recovery baseline: clean `54c1772` (`feat: add new year header and footer artwork`).
-- Snow, hero lights, reduced motion and performance review: COMPLETE. Accepted
-  static artwork and every SVG asset remain unchanged.
-- Final required checks pass. Commit: `feat: add new year atmosphere`. STOP.
+- Date: 2026-09-15. Phases 1–9 COMPLETE; Phase 10 NOT STARTED.
+- Recovery baseline: clean `42a023a` (`feat: add new year atmosphere`).
+- Desktop, laptop, tablet, narrow mobile, interior, preview/CMS and motion
+  groups complete. Accepted SVGs, hat, hero composition, shared navigation/JS
+  and other theme implementations unchanged. All required checks pass.
+- Commit: `fix: complete new year responsive integration`. STOP.
 
 ## Recovery protocol
 

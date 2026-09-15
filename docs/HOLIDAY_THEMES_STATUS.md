@@ -3,11 +3,29 @@
 ## Current New Year redesign checkpoint — Winter Atelier
 
 The authoritative current state is [NEW_YEAR_REDESIGN_STATUS.md](NEW_YEAR_REDESIGN_STATUS.md).
-Phase 8 snow/lights/motion is COMPLETE; Phase 9 is NOT STARTED. The bounded
-snow, micro-light, reduced-motion and performance checkpoints are recorded
-there. Accepted static artwork is unchanged.
+Phase 9 responsive/interior/preview integration is COMPLETE; Phase 10 is
+NOT STARTED. Viewport, CMS/preview, navigation and reduced-motion checkpoints
+are recorded there. Accepted static artwork is unchanged.
 Earlier New Year entries below are historical and do not override the current
 [design brief](NEW_YEAR_REDESIGN_DESIGN.md).
+
+## New Year Phase 9 — responsive integration (completed)
+
+- Preserved the accepted Winter Atelier artwork and mobile recomposition: hat,
+  dedicated small bough, one steady bulb, no narrow-mobile ornaments/snow.
+- Fixed the New-Year-only body minimum so exact 320px windows with classic
+  scrollbars reflow without horizontal overflow; no clipping workaround.
+- Verified 1920/1366/tablet/narrow mobile and breakpoint boundaries, real
+  dropdown/mobile navigation, footer and reduced motion. All six real interior
+  templates retain only quiet edge art/greeting; no homepage scene or motion.
+- Preview now resolves New Year defaults through the production service and
+  shares actual palette/card CSS generation plus embedded assets and templates.
+  Removed script-forced menu states; added populated interior and custom CMS
+  card/icon fixtures. Admin copy clarifies saved-active preview semantics.
+- CMS custom icon, background image/color, label text/color and hidden title
+  verified across five widths. No live database settings were modified.
+- `make check`, race-enabled `make test`, `make build`, JS syntax and diff
+  checks passed. Phase 10 remains NOT STARTED; stop after the Phase 9 commit.
 
 ## New Year Phase 8 — restrained atmosphere (completed)
 

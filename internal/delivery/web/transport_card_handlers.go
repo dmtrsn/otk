@@ -49,7 +49,7 @@ func (s *Server) homeTransportCardCSS(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	_, _ = io.WriteString(w, homeTransportCardStylesheet(card))
+	_, _ = io.WriteString(w, HomeTransportCardStylesheet(card))
 }
 
 func (s *Server) homeTransportCardPreviewCSS(w http.ResponseWriter, r *http.Request) {
@@ -68,12 +68,12 @@ func (s *Server) homeTransportCardPreviewCSS(w http.ResponseWriter, r *http.Requ
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
-	_, _ = io.WriteString(w, homeTransportCardStylesheet(validated))
+	_, _ = io.WriteString(w, HomeTransportCardStylesheet(validated))
 }
 
-// homeTransportCardStylesheet emits only fixed selectors and properties. All
+// HomeTransportCardStylesheet emits only fixed selectors and properties. All
 // substitutions are service-normalized #RRGGBB values.
-func homeTransportCardStylesheet(card domain.HomeTransportCardSettings) string {
+func HomeTransportCardStylesheet(card domain.HomeTransportCardSettings) string {
 	background := card.BackgroundColor
 	if card.BackgroundStyle == "gradient" {
 		background = fmt.Sprintf("linear-gradient(120deg, rgba(255, 255, 255, .16), transparent 50%%), linear-gradient(135deg, %s, %s)",

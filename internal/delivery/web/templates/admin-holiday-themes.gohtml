@@ -24,6 +24,8 @@
     {{end}}
   </div>
 
+  <p class="data-note">«Открыть сайт» показывает сохранённую активную тему. Несохранённые изменения и выбор редактируемой темы не меняют оформление сайта.</p>
+
   <form class="editor-layout holiday-theme-form" method="post" action="/admin/holiday-themes" data-submit-state>
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="theme" value="{{.EditHolidayTheme.Definition.Key}}">

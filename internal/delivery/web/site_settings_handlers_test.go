@@ -299,7 +299,7 @@ func TestHomepageIconPreviewAndPublicRenderingShareFixedContainer(t *testing.T) 
 }
 
 func TestHomepageTransportCardDefaultStylesheetPreservesEstablishedGradient(t *testing.T) {
-	css := homeTransportCardStylesheet(service.DefaultHomeTransportCard())
+	css := HomeTransportCardStylesheet(service.DefaultHomeTransportCard())
 	for _, expected := range []string{
 		"linear-gradient(120deg, rgba(255, 255, 255, .16), transparent 50%)",
 		"linear-gradient(135deg, #0B73B6, #084975)",

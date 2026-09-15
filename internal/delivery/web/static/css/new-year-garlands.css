@@ -1,3 +1,9 @@
+/* At a 320px window, classic scrollbars leave less than 320px for content.
+   Let this theme reflow into that space instead of clipping the hat or menus. */
+body.holiday-theme-new-year {
+  min-width: 0;
+}
+
 /* Winter Atelier edge artwork. The actual header rows remain content-only.
    A 144px fragment needs a 160px outer gutter (1240 + 2 × 160 = 1560).
    This is an artwork fit threshold, not a new navigation/layout breakpoint. */

@@ -1,14 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
-	"net/http/httptest"
-	"strings"
 	"time"
 
 	"github.com/sotk/site/internal/core/domain"
+	"github.com/sotk/site/internal/core/ports"
 	"github.com/sotk/site/internal/core/service"
 	"github.com/sotk/site/internal/delivery/web"
 )
@@ -26,7 +26,14 @@ func main() {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(static))))
 	mux.HandleFunc("GET /holiday-theme-new-year.css", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/css")
-		_, _ = fmt.Fprint(w, paletteCSS(newYearPalette()))
+		_, _ = fmt.Fprint(w, web.HolidayThemeStylesheet(newYearPalette()))
+	})
+	mux.HandleFunc("GET /review-transport-card.css", func(w http.ResponseWriter, r *http.Request) {
+		data := reviewData("new-year")
+		r.SetPathValue("theme", "new-year")
+		reviewPage(r, &data)
+		w.Header().Set("Content-Type", "text/css")
+		_, _ = fmt.Fprint(w, web.HomeTransportCardStylesheet(data.HomeTransportCardVisual.Card))
 	})
 	mux.HandleFunc("GET /holiday-theme-spring.css", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/css")
@@ -42,24 +49,11 @@ func main() {
 	}
 	mux.HandleFunc("GET /{theme}", func(w http.ResponseWriter, r *http.Request) {
 		data := reviewData(r.PathValue("theme"))
-		templateName := "home"
-		if r.PathValue("theme") == "new-year" && r.URL.Query().Get("page") == "content" {
-			templateName = "content"
-			data.Page = domain.Page{
-				Title: "Пассажирам",
-				Lead:  "Полезная информация о транспортных картах и поездках.",
-				BodyHTML: `<h2>Как пользоваться картой</h2><p>Приложите карту к терминалу при посадке. ` +
-					`Сохраняйте её до конца поездки и проверяйте актуальные тарифы перед маршрутом.</p>`,
-			}
-		}
-		response := httptest.NewRecorder()
-		if err := renderer.Render(response, http.StatusOK, templateName, data); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		body := strings.Replace(response.Body.String(), "</body>", metricsScript+"</body>", 1)
+		templateName := reviewPage(r, &data)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = fmt.Fprint(w, body)
+		if err := renderer.Render(w, http.StatusOK, templateName, data); err != nil {
+			log.Printf("render review: %v", err)
+		}
 	})
 	log.Fatal(http.ListenAndServe("127.0.0.1:18086", mux))
 }
@@ -90,14 +84,13 @@ func reviewData(theme string) web.ViewData {
 	}
 	switch theme {
 	case "new-year":
+		theme := newYearDefaults()
 		data.HolidayTheme = web.HolidayThemeView{
-			Enabled: true, Key: domain.HolidayThemeNewYear,
+			Enabled: true, Key: theme.Key,
 			BodyClass: "holiday-theme-new-year", StylesheetURL: "/holiday-theme-new-year.css",
 			GreetingTitle: "С Новым годом и добрыми зимними праздниками!",
 			GreetingText:  "Желаем спокойных дорог, тёплых встреч и приятных поездок по всей Самарской области.\nПусть каждый маршрут приводит к хорошим событиям.",
-			HasGreeting:   true, Palette: newYearPalette(),
-			Effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium},
-			NewYear: &domain.NewYearHolidayThemeOptions{SnowDensity: 24, LightTwinkle: true},
+			HasGreeting:   true, Palette: theme.Palette, Effects: theme.Effects, NewYear: theme.NewYear,
 		}
 	case "spring":
 		data.HolidayTheme = web.HolidayThemeView{
@@ -173,12 +166,72 @@ var additionalReviewThemes = map[string]additionalReviewTheme{
 	},
 }
 
-func newYearPalette() domain.HolidayThemePalette {
-	return domain.HolidayThemePalette{
-		Primary: "#174F73", PrimaryDark: "#071F35", Accent: "#C99C46",
-		AccentSoft: "#EDE4C7", HeroBackground: "#E8F0F4",
-		FooterBackground: "#071F35", Surface: "#FFFFFF", Text: "#152536",
+// Resolve registry defaults through the production service; this read-only
+// fixture has no database and never changes saved administrator settings.
+type reviewThemeRepository struct{ ports.HolidayThemeRepository }
+
+func (reviewThemeRepository) HolidayThemeState(context.Context) (domain.HolidayThemeState, error) {
+	return domain.HolidayThemeState{Enabled: true, ActiveThemeKey: domain.HolidayThemeNewYear}, nil
+}
+func (reviewThemeRepository) HolidayThemeConfig(context.Context, domain.HolidayThemeKey) (domain.HolidayThemeConfig, error) {
+	return domain.HolidayThemeConfig{}, domain.ErrNotFound
+}
+func newYearDefaults() domain.ActiveHolidayTheme {
+	theme, err := service.NewHolidayThemes(reviewThemeRepository{}, nil, nil).Active(context.Background())
+	if err != nil {
+		panic(err)
 	}
+	return theme
+}
+func newYearPalette() domain.HolidayThemePalette { return newYearDefaults().Palette }
+
+// Every review uses the real templates/assets. Query variants are fixture data,
+// not an unsaved CMS preview. Production's “Open site” shows saved active settings.
+func reviewPage(r *http.Request, data *web.ViewData) string {
+	if r.PathValue("theme") != "new-year" {
+		return "home"
+	}
+	q := r.URL.Query()
+	data.TransportCardStylesheetURL = "/review-transport-card.css?" + q.Encode()
+	if q.Get("intensity") == "medium" {
+		data.HolidayTheme.Effects.Intensity = domain.HolidayThemeIntensityMedium
+	}
+	if q.Get("effects") == "off" {
+		data.HolidayTheme.Effects.Enabled = false
+	}
+	if q.Get("twinkle") == "off" {
+		data.HolidayTheme.NewYear.LightTwinkle = false
+	}
+	if q.Get("greeting") == "off" {
+		data.HolidayTheme.HasGreeting = false
+	}
+	if q.Get("card") == "custom" {
+		card := &data.HomeTransportCardVisual.Card
+		card.IconURL = "/static/img/logo.svg"
+		card.BackgroundStyle = "solid"
+		card.BackgroundColor = "#35594C"
+		card.Brand.Text = "МОЯ КАРТА"
+		card.Brand.Color = "#FFF9ED"
+		card.Title.Enabled = false
+		if q.Get("image") == "on" {
+			card.BackgroundImageURL = "/static/img/logo.svg"
+			card.BackgroundImageMode = "contain"
+		}
+	}
+	page := q.Get("page")
+	titles := map[string]string{"news-list": "Новости", "cards": "Карты", "tariffs": "Тарифы", "faq": "Вопросы и ответы", "contacts": "Контакты", "content": "Пассажирам"}
+	title, ok := titles[page]
+	if !ok {
+		return "home"
+	}
+	data.Title = title
+	data.Page = domain.Page{Title: title, Lead: "Информация о транспортных картах и поездках по Самарской области.", BodyHTML: "<h2>Как пользоваться картой</h2><p>Приложите карту к терминалу при посадке. Сохраняйте её до конца поездки.</p>"}
+	data.Cities = []domain.City{{Name: "Самара"}}
+	data.Products = []domain.CardProduct{{Name: "Единая транспортная карта", City: "Самара", Audience: "Для всех пассажиров", Description: "<p>Удобная оплата поездок в городском транспорте.</p>"}}
+	data.Tariffs = []domain.Tariff{{Name: "Городской проездной", City: "Самара", Description: "<p>Поездки по городским маршрутам.</p>", PriceKopeks: 150000, Period: "месяц"}}
+	data.FAQs = []domain.FAQ{{Question: "Как пополнить транспортную карту?", Answer: "<p>Воспользуйтесь личным кабинетом или обратитесь в пункт обслуживания.</p>"}}
+	data.NewsPage = domain.NewsPage{Items: []domain.NewsItem{{Slug: "review", Title: "Работа транспорта в праздничные дни", Excerpt: "Проверяйте расписание перед поездкой.", PublishedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}}}
+	return page
 }
 
 func springPalette() domain.HolidayThemePalette {
@@ -201,51 +254,3 @@ func paletteCSS(p domain.HolidayThemePalette) string {
 		p.HeroBackground, p.Text, p.Text, p.Surface, p.Accent, p.AccentSoft,
 		p.HeroBackground, p.HeroBackground, p.FooterBackground)
 }
-
-const metricsScript = `<pre id="review-metrics" hidden>pending</pre><script>
-const reviewMenu = new URLSearchParams(location.search).get('menu');
-setTimeout(() => {
-  if (reviewMenu === 'mobile') {
-    const menu = document.querySelector('[data-menu]');
-    menu?.classList.add('open');
-    if (menu) menu.style.display = 'block';
-    document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'true');
-  }
-  if (reviewMenu === 'submenu') {
-    const submenuItem = document.querySelector('.has-submenu');
-    const submenu = submenuItem?.querySelector('.submenu');
-    submenuItem?.classList.add('submenu-open');
-    if (submenu) {
-      submenu.style.visibility = 'visible';
-      submenu.style.opacity = '1';
-      submenu.style.transform = 'none';
-    }
-    document.querySelector('.submenu-toggle')?.setAttribute('aria-expanded', 'true');
-  }
-  requestAnimationFrame(() => {
-  const visibleControls = [...document.querySelectorAll('a,button,input,select,textarea')].filter((node) => {
-    const rect = node.getBoundingClientRect();
-    const style = getComputedStyle(node);
-    return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= innerWidth &&
-      rect.top >= 0 && rect.bottom <= innerHeight && style.visibility !== 'hidden' && style.display !== 'none';
-  });
-  const blocked = visibleControls.filter((node) => {
-    const rect = node.getBoundingClientRect();
-    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return hit && hit !== node && !node.contains(hit);
-  });
-  document.querySelector('#review-metrics').textContent = JSON.stringify({
-    innerWidth, innerHeight, documentWidth: document.documentElement.scrollWidth,
-    bodyWidth: document.body.scrollWidth,
-    horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
-    decorations: document.querySelectorAll('[data-holiday-decoration]').length,
-    animations: document.getAnimations().filter((item) => item.playState === 'running').length,
-    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-    visibleControls: visibleControls.length, blockedControls: blocked.length,
-    blockedControlLabels: blocked.map((node) => (node.getAttribute('aria-label') || node.textContent || node.tagName).trim().slice(0, 80))
-  });
-  });
-}, 50);
-</script>`
-
-var _ = time.Now
