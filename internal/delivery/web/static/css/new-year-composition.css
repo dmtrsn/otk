@@ -44,7 +44,7 @@
 
 /* Midground: one low group, leftmost 40%, behind the card (z=2).
    Reserve the balance chip's width plus clearance even on the smallest stage.
-   Ornaments will attach inside this group; no separate foreground canvas. */
+   Ornaments attach inside this group; no separate foreground canvas. */
 .new-year-home .new-year-composition-bough {
   position: absolute;
   left: 0;
@@ -66,6 +66,21 @@
   object-position: left bottom;
 }
 
+/* Share the foliage's 180×100 coordinates and bottom-aligned aspect ratio.
+   The small champagne object sits behind needles; porcelain is the main detail. */
+.new-year-home .new-year-baubles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: none;
+}
+
+.new-year-home .new-year-evergreen {
+  position: relative;
+}
+
 @media (max-width: 1180px) {
   .holiday-theme-new-year .new-year-home {
     --ny-bough-width: 160px;
@@ -73,6 +88,10 @@
 }
 
 @media (max-width: 980px) {
+  .new-year-home .new-year-bauble-secondary {
+    display: none;
+  }
+
   .holiday-theme-new-year .new-year-home {
     --ny-bough-width: 140px;
     --ny-bough-height: 80px;
@@ -88,6 +107,10 @@
 }
 
 @media (max-width: 520px) {
+  .new-year-home .new-year-baubles {
+    display: none;
+  }
+
   .holiday-theme-new-year .new-year-home {
     --ny-bough-width: 72px;
     --ny-bough-height: 40px;

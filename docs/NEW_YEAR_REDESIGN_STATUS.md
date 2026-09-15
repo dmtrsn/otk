@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 — Evergreen / tree artwork
+Phase 6 — Ornaments / static details
 
 ## Phase status
 
@@ -15,8 +15,9 @@ COMPLETE
 | Phase 3 — Santa hat | COMPLETE |
 | Phase 4 — Homepage composition | COMPLETE |
 | Phase 5 — Evergreen / tree artwork | COMPLETE |
-| Phase 6 — Ornaments / static details | NOT STARTED |
-| Phases 7–10 | NOT STARTED |
+| Phase 6 — Ornaments / static details | COMPLETE |
+| Phase 7 — Header / footer garlands | NOT STARTED |
+| Phases 8–10 | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -30,9 +31,40 @@ Phase 3 is COMPLETE: the square visibly wears the separate Santa hat overlay.
 Phase 4 is COMPLETE: scoped tokens, quiet field, empty bounded layers and
 responsive anchors establish the homepage composition. Phase 5 is COMPLETE:
 original layered evergreen and a mobile terminal-bough asset are integrated.
-The existing composition and hat are preserved. Phase 6 is NOT STARTED.
+Phase 6 is COMPLETE: two internal SVG baubles finish the low evergreen group.
+The existing composition, hat and foliage are preserved. Phase 7 is NOT STARTED.
 
 ## Completed
+
+- Phase 6 PASS 3 COMPLETE: raised the smaller champagne bauble 4 SVG units;
+  hanging centers are offset and one object is partly screened by needles.
+  Porcelain is 24px wide at the full envelope, champagne 16px. Above-left satin
+  highlights, curved silhouettes, fine threads, ribbed caps and restrained
+  lower shading remain legible without dark icon outlines.
+- Final Chrome matrix at 1920/1440/1366/1181/1180/1179/981/980/979/768/761/
+  760/759/521/520/519/390/320: correct 2/1/0 bauble counts, unchanged functional
+  bounds, no added overflow or blocked visible controls, minimum balance gap
+  40px. All SVGs pointer-inert, aria-hidden and non-focusable.
+- Static smoke: desktop and mobile menus open; desktop reduced-motion/no-JS
+  preserve the baubles, forced colors hides the art root, zero running
+  animations under reduced motion. Greeting DOM variants and 2× device-scale
+  mobile emulation pass. Existing desktop menu transitions remain native.
+- PASS 3 retained the approved pigments and spacing after page/stage review;
+  no extra motifs were needed. No hat, foliage, card, header/footer, service,
+  persistence, CMS, JavaScript, shared CSS or other-theme changes.
+
+- Phase 6 PASS 2 COMPLETE: reviewed corrected satin porcelain and champagne
+  gradients, upper-left reflection, lower reflected edge and ribbed caps at
+  desktop and compact sizes. No inherited icon outline remains.
+
+- Phase 6 PASS 1 COMPLETE: Chrome at 1440/980/760/520 confirms bounded
+  placement, unchanged functional geometry and no covered controls or overflow.
+  Champagne is partly screened by needles; porcelain remains the larger detail.
+- PASS 2 found inherited shared SVG icon outlines; neutralize stroke only on
+  the two artwork roots, preserving their explicit fine attachment/highlights.
+
+- Phase 6 recovery: clean worktree/index at `c0c7496`; prior commit and status
+  agree. Read architecture, workflow, status and accepted design.
 
 - Phase 5 PASS 3 COMPLETE: integrated the two-bough SVG below the card using
   the unchanged Phase 4 envelope and z-order. Rejected a hard-edged mobile crop;
@@ -190,9 +222,13 @@ The existing composition and hat are preserved. Phase 6 is NOT STARTED.
 
 ## In progress
 
-- None. Phase 5 COMPLETE. STOP before Phase 6.
+- None. Phase 6 COMPLETE. STOP before Phase 7.
 
 ## Decisions
+
+- Phase 6: only porcelain/champagne ornaments, rendered as internal SVG in the
+  existing bough envelope. Two desktop, one below 980, none at ≤520. No new
+  frost/snowflake motif; lights and snow stay in Phase 8. Preserve hat/foliage.
 
 - Phase 5: original embedded bough SVG with a dedicated mobile tip; no raster,
   symbols, cloned branch stamps, external artwork or runtime generation.
@@ -229,6 +265,10 @@ The existing composition and hat are preserved. Phase 6 is NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 6: composition template (two internal SVG illustrations), scoped CSS
+  (shared art coordinates, stroke isolation, responsive visibility), layout
+  stylesheet cache version, renderer expectations, this status.
 
 - Phase 5: `static/img/holiday/new-year/evergreen-tip.svg` — complete mobile
   terminal foliage; full bough and tip share the same original needle language.
@@ -288,6 +328,20 @@ The existing composition and hat are preserved. Phase 6 is NOT STARTED.
 
 ## Tests/checks run
 
+- Phase 6: `make check`, `make test` (race), `make build`, and
+  `git diff --check` passed. Go checks required execution outside the sandbox
+  because the installed snap launcher cannot run under its confinement.
+- Existing renderer activation/effects-off/custom-icon/neutral-page matrix now
+  includes the baubles. No additional decoration root or runtime dependency.
+- Both internal SVGs parse as XML and contain no circle primitives, raster,
+  external references, filters, script or animation. Inline vector source is
+  2,406 bytes; combined with accepted hat/foliage source: 42,723 bytes.
+- Scope audit: accepted hat/foliage, square/card template, shared stylesheet/JS
+  and header/footer partial are byte-identical to recovery commit `c0c7496`.
+- Browser evidence: `/tmp/ny-phase6-final-audit.json`,
+  `/tmp/ny-phase6-smoke.json`, and matching page/stage PNGs. The first capture
+  script's stale cookie selector was corrected and all widths recaptured.
+
 - Phase 5 final `make check`, `make test` (race), `make build` and
   `git diff --check` — passed.
 - Phase 5 asset audit: valid self-contained SVG; no external references, raster,
@@ -346,14 +400,22 @@ The existing composition and hat are preserved. Phase 6 is NOT STARTED.
 
 ## Known issues
 
+- Phase 6 combined vector source is 42,723 bytes, exceeding the design's 40KB
+  target (also 1,763 bytes above 40 KiB). This is a documented source-budget
+  exception, not a changed target: accepted foliage remains untouched as
+  requested. Later garland work must account for this existing overage.
+- Phase 6 browser checks use production templates with development fixtures;
+  live saved-palette/content reconciliation remains in Phases 9/10. Greeting
+  variants are DOM fixtures and 200% check is device-scale emulation. Evidence
+  under `/tmp` is ephemeral; this is not full-site final acceptance.
+
 - Phase 5 has no known foliage defect after three visual passes. Browser review
   uses production templates with development fixtures; live database-backed
   branding/palette reconciliation and full-site acceptance remain Phases 9/10.
   Zoom check is device emulation, not native browser zoom UI. Greeting variants
   are DOM fixtures. `/tmp/ny-phase5-*` evidence is ephemeral.
-- Vector budget is nearly used: 40,317 bytes including hat and both responsive
-  foliage assets. Later garlands must account for the design's combined source
-  target; do not change accepted foliage merely to add later-phase artwork here.
+- Historical Phase 5 source total: 40,317 bytes for hat and responsive foliage.
+  Current Phase 6 total and source-budget exception are recorded above.
 
 - Additional scrolled Chrome check: at an emulated 320px outer viewport with
   classic 15px scrollbars, clientWidth is 305 and scrollWidth is 320 in both
@@ -363,7 +425,8 @@ The existing composition and hat are preserved. Phase 6 is NOT STARTED.
   is unchanged. At 320 available content pixels, the anchors fit the stage.
 
 - Historical Phase 4 checkpoint: empty envelopes were intentional. Phase 5
-  now fills only the bough slot; ornaments, garlands and snow remain deferred.
+  filled the bough slot; Phase 6 now adds ornaments there. Garlands and snow
+  remain deferred.
 - Phase 4 browser evidence uses production templates with development fixtures,
   not a live database. Configured card/icon preservation is covered by renderer
   regressions; full saved-palette/preview reconciliation and final responsive
@@ -393,9 +456,9 @@ The existing composition and hat are preserved. Phase 6 is NOT STARTED.
 
 ## Next exact step
 
-STOP. Phase 5 — Evergreen / tree artwork is COMPLETE.
-Phase 6 — Ornaments / static details is NOT STARTED and requires explicit authorization.
-Commit: `feat: add new year evergreen artwork`.
+STOP. Phase 6 — Ornaments / static details is COMPLETE.
+Phase 7 — Header / footer garlands is NOT STARTED and requires explicit authorization.
+Commit: `feat: add new year decorative details`.
 
 ## Do not redo
 
@@ -405,19 +468,19 @@ Commit: `feat: add new year evergreen artwork`.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 5 authorizes evergreen artwork only. Preserve accepted hat and all
-  composition coordinates; do not implement Phase 6–10 details or motion.
+- Phase 6 authorizes static details only. Preserve accepted hat, foliage and
+  composition coordinates; do not implement Phase 7–10 work.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phases 1–5 COMPLETE; Phase 6 NOT STARTED.
-- Recovery baseline: clean `1528660` (`feat: establish new year homepage composition`).
-- PASS 1 silhouette (redesigned), PASS 2 depth, PASS 3 integration: COMPLETE.
-- Checks/race/build and scope audit: COMPLETE.
-- Commit: `feat: add new year evergreen artwork`. STOP after commit.
-- Phase 6 NOT STARTED. No hat, composition, header/footer or snow/motion changes.
+- Date: 2026-09-15. Phases 1–6 COMPLETE; Phase 7 NOT STARTED.
+- Recovery baseline: clean `c0c7496` (`feat: add new year evergreen artwork`).
+- PASS 1 placement/hierarchy, PASS 2 art quality, PASS 3 spacing/color: COMPLETE.
+- Checks/race/build, responsive/static-mode review and scope audit: COMPLETE.
+- Commit: `feat: add new year decorative details`. STOP after commit.
+- No hat/foliage edits, extra seasonal motifs, garlands, snow, lights or motion.
 
 ## Recovery protocol
 

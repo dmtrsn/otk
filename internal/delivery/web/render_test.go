@@ -736,7 +736,7 @@ func hasAttribute(node *html.Node, key string) bool {
 	return ok
 }
 
-func TestNewYearHomepageEvergreenDefersOrnamentsAndMotion(t *testing.T) {
+func TestNewYearHomepageStaticDetailsDeferGarlandsAndMotion(t *testing.T) {
 	t.Parallel()
 	renderer, err := NewRenderer()
 	if err != nil {
@@ -776,11 +776,13 @@ func TestNewYearHomepageEvergreenDefersOrnamentsAndMotion(t *testing.T) {
 		`href="/static/css/new-year-hat.css?v=1"`,
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
-		`href="/static/css/new-year-composition.css?v=2"`,
+		`href="/static/css/new-year-composition.css?v=3"`,
 		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
 		`<div class="new-year-composition-atmosphere"></div>`,
 		`<div class="new-year-composition-bough">`,
 		`class="new-year-evergreen"`,
+		`class="new-year-baubles new-year-bauble-primary"`,
+		`class="new-year-baubles new-year-bauble-secondary"`,
 		`src="/static/img/holiday/new-year/evergreen-bough.svg?v=1" width="180" height="100" alt="" draggable="false"`,
 		`<source media="(max-width: 520px)" srcset="/static/img/holiday/new-year/evergreen-tip.svg?v=1">`,
 		`data-home-card-icon-fallback`,
@@ -836,7 +838,7 @@ func TestNewYearHatStaysAttachedWithoutReplacingConfiguredIcon(t *testing.T) {
 					t.Fatal(err)
 				}
 				body := response.Body.String()
-				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg"} {
+				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg", "new-year-baubles"} {
 					if strings.Contains(body, marker) != test.wantHat {
 						t.Errorf("%s presence = %v, want %v", marker, strings.Contains(body, marker), test.wantHat)
 					}
@@ -1147,7 +1149,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 		markers             []string
 		wantDecorationRoots int
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen"}, 2},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary"}, 2},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}, 3},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}, 3},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}, 3},
