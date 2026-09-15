@@ -6,13 +6,14 @@ Phase 2 — Clean old New Year visual layer
 
 ## Phase status
 
-NOT STARTED
+COMPLETE
 
 | Phase | State |
 | --- | --- |
 | Phase 1 — Visual architecture / design brief | COMPLETE |
-| Phase 2 — Clean old New Year visual layer | NOT STARTED |
-| Phases 3–10 | NOT STARTED |
+| Phase 2 — Clean old New Year visual layer | COMPLETE |
+| Phase 3 — Santa hat | NOT STARTED |
+| Phases 4–10 | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -22,7 +23,8 @@ Follow the phase-gated New Year rebuild while preserving administrator
 configuration, shared Holiday Theme infrastructure, and every other theme.
 The authoritative visual specification is
 [NEW_YEAR_REDESIGN_DESIGN.md](NEW_YEAR_REDESIGN_DESIGN.md).
-Phase 1 is finished. Phase 2 requires an explicit user request before work.
+Phase 2 is complete. Phase 3 is not started and requires a separate explicit
+request.
 
 ## Completed
 
@@ -42,10 +44,40 @@ Phase 1 is finished. Phase 2 requires an explicit user request before work.
   decisions, responsive budgets, accessibility, preview limits, and acceptance
   criteria for later phases.
 - Completed Phase 1 without implementing or removing production visuals.
+- Recovered Phase 2 from the clean `e5d7800` baseline: the worktree and index
+  had no changes, Phase 1's design commit exists, and the status agrees with
+  repository history.
+- Re-read the accepted Winter Atelier specification and both Holiday Theme
+  architecture/status documents. Historical New Year visuals are deletion
+  inventory only and have no design authority.
+- Completed the legacy dependency inventory. Active obsolete presentation is
+  limited to `templates/holiday/new-year.gohtml`, `static/css/new-year.css`,
+  its conditional layout link, the `NewYearHat` view flag and server/preview
+  assignments, the hat branch in the shared transport-card template, and
+  visual-only renderer assertions.
+- Confirmed there is no New-Year-only JavaScript and no New Year image asset.
+  The similarly named shared falling/ornament CSS primitives are used by other
+  holidays and must remain untouched.
+- Completed removal group 1: detached the New Year template from the frontend
+  plugin without removing its body-class registry entry, removed the legacy
+  hook template and conditional dedicated stylesheet link, and removed the old
+  hat flag/assignments/SVG from the shared transport-card path. New Year still
+  resolves through the public shell; the shared card and icon markup are clean.
+- Completed removal group 2: deleted the unreferenced New-Year-only stylesheet,
+  including legacy city/ornament/snow/hat/footer styling, window animation,
+  theme-specific mobile navigation override, and abandoned responsive rules.
+  Shared `app.css`, JavaScript, and every other theme remain unchanged.
+- Completed removal group 3: replaced obsolete artwork-presence assertions with
+  clean-canvas regressions. Tests now require New Year activation, generated
+  palette CSS, greeting, stable body identity, and unchanged card/icon/nav while
+  rejecting the deleted template, stylesheet, hat, city, ornament, and snow.
+- Completed the final scope audit and verification. The diff contains only the
+  Phase 2 status, obsolete New Year visual removals/detachment, and focused test
+  updates; other Holiday Theme implementations are byte-for-byte unchanged.
 
 ## In progress
 
-- None. Phase 1 is complete; stop after its documentation commit.
+- None. Phase 2 is complete; stop before Phase 3.
 
 ## Decisions
 
@@ -67,28 +99,58 @@ Phase 1 is finished. Phase 2 requires an explicit user request before work.
   theme/effect controls remain authoritative. No new preview UI is authorized.
 - Historical New Year visual descriptions do not override the new design brief.
 - Do not copy Spring/Knowledge Day artwork or modify their implementation.
+- Phase 2 leaves New Year activatable through the existing registry, service,
+  generated palette, greeting, public hooks, and preview infrastructure, but
+  emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
 
-- `docs/NEW_YEAR_REDESIGN_DESIGN.md` — created authoritative visual specification.
-- `docs/NEW_YEAR_REDESIGN_STATUS.md` — updated during recovery, layout inspection,
+- Phase 1: `docs/NEW_YEAR_REDESIGN_DESIGN.md` — created authoritative visual specification.
+- Phase 1: `docs/NEW_YEAR_REDESIGN_STATUS.md` — updated during recovery, layout inspection,
   drafting, verification, and completion.
-- No production files changed. A temporary neutral-interior rendering helper
+- Phase 1: no production files changed. A temporary neutral-interior rendering helper
   was removed after inspection; browser artifacts remain outside git in `/tmp`.
+- `docs/NEW_YEAR_REDESIGN_STATUS.md` — Phase 2 recovery and pre-inventory
+  checkpoint recorded.
+- `internal/delivery/web/holiday_handlers.go` — New Year registry identity kept;
+  obsolete visual template attachment removed.
+- `internal/delivery/web/render.go`, `internal/delivery/web/server.go`, and
+  `cmd/holidayreview/main.go` — legacy hat-only view flag/assignments removed.
+- `internal/delivery/web/templates/layout.gohtml` — obsolete New Year stylesheet
+  link removed while the generated palette stylesheet link remains.
+- `internal/delivery/web/templates/transport-card-visual.gohtml` — old hat SVG
+  and conditional class removed; administrator card/icon output preserved.
+- `internal/delivery/web/templates/holiday/new-year.gohtml` — obsolete city,
+  ornament, snow, and footer artwork removed.
+- `internal/delivery/web/static/css/new-year.css` — obsolete New-Year-only
+  visual, motion, and responsive layer removed in full.
+- `internal/delivery/web/render_test.go` and
+  `internal/delivery/web/holiday_handlers_test.go` — legacy artwork expectations
+  replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
 
-- `make check` — passed: formatting check, `go vet ./...`, `go test ./...`.
+- Phase 1 `make check` — passed: formatting check, `go vet ./...`, `go test ./...`.
 - All 13 existing service palette contrast pairs checked for the proposed
   default mapping — passed; minimum 4.92:1 (required 4.5:1).
 - Required design section coverage 1–15 — passed.
 - Sampled home renders reported no horizontal overflow, including exact 320px.
 - Neutral interior rendered successfully through `web.NewRenderer` and Chrome.
-- `git diff --check` — passed.
+- Phase 1 `git diff --check` — passed.
 - Documentation-only scope inspected; no new production tests were necessary.
+- Focused `go test ./internal/delivery/web ./internal/core/service` — passed
+  after rerunning outside sandbox because the sandboxed Go launcher was blocked
+  by snap confinement.
+- Phase 2 `make check` — passed (`gofmt`, `go vet ./...`, `go test ./...`).
+- Phase 2 `make build` — passed.
+- Phase 2 `node --check internal/delivery/web/static/js/app.js` — passed; no
+  New-Year-only JavaScript existed or was changed.
+- Phase 2 `git diff --check` — passed.
 
 ## Known issues
 
+- No known Phase 2 defect remains. New Year intentionally has no dedicated
+  decorative template or stylesheet until later authorized phases.
 - These are baseline research results, not acceptance of future New Year art.
   No new visual layer exists yet.
 - Preview fixtures have empty product/news/FAQ data. Saved database-backed
@@ -108,11 +170,8 @@ Phase 1 is finished. Phase 2 requires an explicit user request before work.
 
 ## Next exact step
 
-STOP. Await an explicit Phase 2 request. In that session, perform the recovery
-protocol, read the design brief, then inventory only obsolete New Year-specific
-visual markup, CSS, assets, and focused tests. Remove/isolate them within Phase 2
-while preserving the shared card/icon contract, hooks, registry, saved settings,
-and other themes. Do not implement the hat or any replacement artwork yet.
+STOP. Phase 2 is COMPLETE. Phase 3 — Santa hat is NOT STARTED and must not be
+implemented without a separate explicit request.
 
 ## Do not redo
 
@@ -122,18 +181,21 @@ and other themes. Do not implement the hat or any replacement artwork yet.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Do not start Phase 2 without an explicit request; do not combine phases.
+- Do not implement Phase 3's hat or any replacement visual during Phase 2.
+- Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
+  for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phase 1 COMPLETE; Phase 2 NOT STARTED.
-- Recovery baseline: `42ad315` (`docs: add new year redesign workflow`).
-- Checkpoint sequence: clean-state recovery → real layout/preview inspection →
-  browser evidence → design draft → contrast/coverage/checks → completion.
-- Phase 1 commit message: `docs: define new year visual direction`.
-- If interrupted before commit, recover the two scoped files using git status
-  and staged/unstaged diffs; the new design file may be untracked. If the commit
-  exists, preserve it and stop until Phase 2 is requested.
+- Date: 2026-09-15. Phase 1 COMPLETE; Phase 2 COMPLETE; Phase 3 NOT STARTED.
+- Recovery baseline: `e5d7800` (`docs: define new year visual direction`), with
+  a clean worktree and index before this status checkpoint.
+- Checkpoint sequence: Phase 2 recovery complete → legacy dependency inventory
+  complete → markup/integration removal complete → dedicated stylesheet removal
+  complete → focused regression update complete → full verification complete →
+  final scope audit complete.
+- Phase 2 commit message: `refactor: reset new year visual layer`.
+- Stop after the Phase 2 commit. Phase 3 remains NOT STARTED.
 
 ## Recovery protocol
 

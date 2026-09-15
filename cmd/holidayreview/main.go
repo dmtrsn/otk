@@ -120,7 +120,6 @@ func reviewData(theme string) web.ViewData {
 			Effects: domain.HolidayThemeEffects{Enabled: true, Intensity: domain.HolidayThemeIntensityMedium},
 		}
 	}
-	data.HomeTransportCardVisual.NewYearHat = data.HolidayTheme.Key == domain.HolidayThemeNewYear
 	return data
 }
 

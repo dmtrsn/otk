@@ -30,12 +30,9 @@ func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
 	if data.HolidayTheme.NewYear == nil || data.HolidayTheme.NewYear.SnowDensity != 12 {
 		t.Fatalf("public effect metadata = %#v", data.HolidayTheme.NewYear)
 	}
-	if data.HomeTransportCardVisual.NewYearHat {
-		t.Fatal("New Year hat was enabled outside the homepage transport-card composition")
-	}
 	homeData := server.baseData(httptest.NewRequest(http.MethodGet, "/", nil), "ОТК", "Описание", "home")
-	if !homeData.HomeTransportCardVisual.NewYearHat {
-		t.Fatal("New Year hat was not attached to the homepage outer icon square")
+	if !homeData.HolidayTheme.Enabled || homeData.HolidayTheme.Key != domain.HolidayThemeNewYear {
+		t.Fatalf("homepage holiday view = %#v", homeData.HolidayTheme)
 	}
 
 	data.Status = http.StatusOK
@@ -48,7 +45,6 @@ func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
 	for _, expected := range []string{
 		`<meta name="theme-color" content="#0B3B60">`,
 		`href="/holiday-theme.css?v=`,
-		`href="/static/css/new-year.css?v=4"`,
 		`class="holiday-theme holiday-theme-new-year" data-holiday-theme="new-year"`,
 		`aria-label="Праздничное поздравление"`,
 		`&lt;strong&gt;С Новым годом&lt;/strong&gt;`,
@@ -58,14 +54,16 @@ func TestHolidayThemePublicShellIsActiveOnlyOnPublicPages(t *testing.T) {
 			t.Fatalf("active public output does not contain %q: %s", expected, body)
 		}
 	}
+	for _, obsolete := range []string{"/static/css/new-year.css", "new-year-city-", "new-year-corner-hat", "new-year-snow-"} {
+		if strings.Contains(body, obsolete) {
+			t.Fatalf("active New Year shell still contains obsolete visual %q: %s", obsolete, body)
+		}
+	}
 
 	adminRequest := httptest.NewRequest(http.MethodGet, "/admin/holiday-themes", nil)
 	adminData := server.baseData(adminRequest, "CMS", "", "admin")
 	if adminData.HolidayTheme.Enabled {
 		t.Fatalf("admin holiday view = %#v, want disabled", adminData.HolidayTheme)
-	}
-	if adminData.HomeTransportCardVisual.NewYearHat {
-		t.Fatal("New Year hat leaked into the neutral admin preview")
 	}
 }
 

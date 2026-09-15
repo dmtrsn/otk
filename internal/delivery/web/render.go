@@ -51,9 +51,8 @@ type OfficeView struct {
 }
 
 type TransportCardVisualView struct {
-	Card       domain.HomeTransportCardSettings
-	Preview    bool
-	NewYearHat bool
+	Card    domain.HomeTransportCardSettings
+	Preview bool
 }
 
 type TransportCardLabelField struct {
