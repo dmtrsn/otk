@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 4 — Homepage composition
+Phase 5 — Evergreen / tree artwork
 
 ## Phase status
 
@@ -14,8 +14,9 @@ COMPLETE
 | Phase 2 — Clean old New Year visual layer | COMPLETE |
 | Phase 3 — Santa hat | COMPLETE |
 | Phase 4 — Homepage composition | COMPLETE |
-| Phase 5 — Evergreen / tree artwork | NOT STARTED |
-| Phases 6–10 | NOT STARTED |
+| Phase 5 — Evergreen / tree artwork | COMPLETE |
+| Phase 6 — Ornaments / static details | NOT STARTED |
+| Phases 7–10 | NOT STARTED |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -27,9 +28,42 @@ The authoritative visual specification is
 [NEW_YEAR_REDESIGN_DESIGN.md](NEW_YEAR_REDESIGN_DESIGN.md).
 Phase 3 is COMPLETE: the square visibly wears the separate Santa hat overlay.
 Phase 4 is COMPLETE: scoped tokens, quiet field, empty bounded layers and
-responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
+responsive anchors establish the homepage composition. Phase 5 is COMPLETE:
+original layered evergreen and a mobile terminal-bough asset are integrated.
+The existing composition and hat are preserved. Phase 6 is NOT STARTED.
 
 ## Completed
+
+- Phase 5 PASS 3 COMPLETE: integrated the two-bough SVG below the card using
+  the unchanged Phase 4 envelope and z-order. Rejected a hard-edged mobile crop;
+  replaced it with a small asset containing complete terminal sprays, selected
+  by `<picture>` at ≤520px. Native 72×40 foliage has no rectangular cut.
+- Chrome matrix: 1920/1440/1366/1181/1180/1179/981/980/979/768/761/760/759/
+  521/520/519/390/320. All functional bounds unchanged with composition CSS
+  enabled/disabled, artwork loaded, no added overflow or blocked visible controls.
+  Minimum balance clearance 40px. Inspected desktop/tablet/mobile stage captures.
+- Smoke: actual desktop/mobile menus open; reduced motion and no-JS retain
+  static foliage; forced colors hides it. Empty/long greeting DOM fixtures and
+  384 CSS px at 2× device scale pass. No holiday animations; desktop menu uses
+  existing UI transitions. Evidence: `/tmp/ny-phase5-final-audit.json`,
+  `/tmp/ny-phase5-smoke.json`, matching stage/page PNGs and mobile-static PNG.
+  Final full/mobile artwork also inspected on white:
+  `/tmp/ny-phase5-accepted-isolated.png`.
+
+- Phase 5 PASS 2 COMPLETE: added fine curved needle highlights over separately
+  layered shadow, middle and front foliage. Inspected 5× and native sizes on
+  white; dense masses remain legible with small gaps and no exposed skeleton.
+  Evidence: `/tmp/ny-phase5-pass2-isolated.png`. SVG is 35,013 bytes at this pass.
+
+- Phase 5 PASS 1 COMPLETE: rejected the first skeletal/feather-like draft,
+  rebuilt dense overlapping needle masses and varied the shoot directions.
+  Two connected unequal boughs now form a low asymmetric silhouette with small
+  gaps and concealed stems. Inspected on white at 900/180/105/72px widths.
+  Evidence: `/tmp/ny-phase5-pass1-final-isolated.png`.
+
+- Phase 5 recovery: clean worktree/index at `1528660`; full/staged diffs empty.
+  Read all required architecture, workflow, status and design documents.
+  Approved strategy is two connected, unequal low boughs, never a tree.
 
 - Phase 4 PASS 3 COMPLETE: Chrome breakpoint matrix 1179/981/980/979/768/761/
   760/759/521/520/519/390/320 has no horizontal overflow or changed UI bounds.
@@ -156,9 +190,14 @@ responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
 
 ## In progress
 
-- None. Phase 4 COMPLETE. STOP before Phase 5.
+- None. Phase 5 COMPLETE. STOP before Phase 6.
 
 ## Decisions
+
+- Phase 5: original embedded bough SVG with a dedicated mobile tip; no raster,
+  symbols, cloned branch stamps, external artwork or runtime generation.
+  Keep both boughs inside the existing
+  Phase 4 slot. Snow deposits, ornaments and lights remain deferred.
 
 - Phase 4: preserve native content spacing and hierarchy. Only remove the large
   hero halo/ring and soften existing routes; palette aliases inherit saved values.
@@ -190,6 +229,19 @@ responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 5: `static/img/holiday/new-year/evergreen-tip.svg` — complete mobile
+  terminal foliage; full bough and tip share the same original needle language.
+- Phase 5: `templates/holiday/new-year-composition.gohtml` — one decorative
+  responsive picture inside the existing bough slot; empty atmosphere retained.
+- Phase 5: `static/css/new-year-composition.css` — image containment only;
+  all composition tokens, anchors, breakpoints and motion guards unchanged.
+- Phase 5: `templates/layout.gohtml` — composition stylesheet cache version only.
+- Phase 5: `render_test.go` — updated foliage expectations and existing
+  activation/effects-off/custom-icon/neutral-page matrix.
+
+- Phase 5: `static/img/holiday/new-year/evergreen-bough.svg` — original foliage
+  silhouette; `docs/NEW_YEAR_REDESIGN_STATUS.md` — recovery and pass checkpoints.
 
 - Phase 4: `static/css/new-year-composition.css` — field/route/layer/envelope
   tokens, bounded placement, existing-breakpoint reductions, accessibility guards.
@@ -236,6 +288,19 @@ responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
 
 ## Tests/checks run
 
+- Phase 5 final `make check`, `make test` (race), `make build` and
+  `git diff --check` — passed.
+- Phase 5 asset audit: valid self-contained SVG; no external references, raster,
+  `<use>` stamps, straight branch lines, polygon tree, filters or animation.
+  Full bough 29,207 bytes / 77 paths; tip 7,841 bytes / 20 paths. Including the
+  accepted hat, current vector source is 40,317 bytes (under 40 KiB).
+- Phase 5 scope audit: hat SVG/CSS, square/card template, homepage composition
+  markup, shared CSS/JS and header/footer partial byte-identical to `1528660`.
+  No service, persistence, CMS or other-theme changes.
+
+- Phase 5 PASS 1: Chrome isolated renders at enlarged and actual delivery sizes;
+  initial rejected draft is retained only in ephemeral `/tmp` review evidence.
+
 - Phase 4 `make check`, `make test` (race), `make build`, `git diff --check` — passed.
 - Phase 4 Chrome: 18 widths (1920 through 320, existing boundaries ±1),
   unchanged measured functional bounds, no overflow, no blocked visible controls.
@@ -281,6 +346,15 @@ responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
 
 ## Known issues
 
+- Phase 5 has no known foliage defect after three visual passes. Browser review
+  uses production templates with development fixtures; live database-backed
+  branding/palette reconciliation and full-site acceptance remain Phases 9/10.
+  Zoom check is device emulation, not native browser zoom UI. Greeting variants
+  are DOM fixtures. `/tmp/ny-phase5-*` evidence is ephemeral.
+- Vector budget is nearly used: 40,317 bytes including hat and both responsive
+  foliage assets. Later garlands must account for the design's combined source
+  target; do not change accepted foliage merely to add later-phase artwork here.
+
 - Additional scrolled Chrome check: at an emulated 320px outer viewport with
   classic 15px scrollbars, clientWidth is 305 and scrollWidth is 320 in both
   neutral and themed pages (shared body min-width:320px). The width matrix
@@ -288,8 +362,8 @@ responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
   overflow, not removal of this pre-existing scrollbar constraint. Shared layout
   is unchanged. At 320 available content pixels, the anchors fit the stage.
 
-- Phase 4 has no known composition defect. Empty envelopes are intentional;
-  foliage/ornament silhouettes, garlands and snow remain future-phase work.
+- Historical Phase 4 checkpoint: empty envelopes were intentional. Phase 5
+  now fills only the bough slot; ornaments, garlands and snow remain deferred.
 - Phase 4 browser evidence uses production templates with development fixtures,
   not a live database. Configured card/icon preservation is covered by renderer
   regressions; full saved-palette/preview reconciliation and final responsive
@@ -319,9 +393,9 @@ responsive anchors establish the homepage composition. Phase 5 is NOT STARTED.
 
 ## Next exact step
 
-STOP. Phase 4 — Homepage composition is COMPLETE.
-Phase 5 — Evergreen / tree artwork is NOT STARTED and requires explicit authorization.
-Commit: `feat: establish new year homepage composition`.
+STOP. Phase 5 — Evergreen / tree artwork is COMPLETE.
+Phase 6 — Ornaments / static details is NOT STARTED and requires explicit authorization.
+Commit: `feat: add new year evergreen artwork`.
 
 ## Do not redo
 
@@ -331,19 +405,19 @@ Commit: `feat: establish new year homepage composition`.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 4 authorizes composition only. Preserve accepted hat byte-for-byte;
-  do not implement Phase 5–10 artwork or motion.
+- Phase 5 authorizes evergreen artwork only. Preserve accepted hat and all
+  composition coordinates; do not implement Phase 6–10 details or motion.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phases 1–4 COMPLETE; Phase 5 NOT STARTED.
-- Recovery baseline: clean `39de91a` (`feat: add new year santa hat`).
-- Recovery → current DOM → PASS 1 desktop → PASS 2 negative space → PASS 3
-  tablet/mobile → smoke/full/race/build checks → scope audit: COMPLETE.
-- Commit: `feat: establish new year homepage composition`. STOP after commit.
-- Accepted Santa hat preserved; only composition and its regression/docs changed.
+- Date: 2026-09-15. Phases 1–5 COMPLETE; Phase 6 NOT STARTED.
+- Recovery baseline: clean `1528660` (`feat: establish new year homepage composition`).
+- PASS 1 silhouette (redesigned), PASS 2 depth, PASS 3 integration: COMPLETE.
+- Checks/race/build and scope audit: COMPLETE.
+- Commit: `feat: add new year evergreen artwork`. STOP after commit.
+- Phase 6 NOT STARTED. No hat, composition, header/footer or snow/motion changes.
 
 ## Recovery protocol
 

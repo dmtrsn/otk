@@ -1,6 +1,5 @@
-/* Phase 4: composition only. Art belongs in the bounded empty envelopes.
-   UI colors inherit the validated administrator palette; illustration pigments
-   and detailed assets belong to their later phases. */
+/* Accepted composition bounds. UI colors inherit the validated administrator
+   palette; the evergreen's pigments are contained in its vector asset. */
 .holiday-theme-new-year .new-year-home {
   --ny-field-start: var(--theme-hero-background-start, #F4F7F6);
   --ny-field-end: var(--theme-hero-background-end, #F4F7F6);
@@ -54,6 +53,17 @@
   width: min(var(--ny-bough-width), 40%, calc(100% - var(--ny-balance-reserve) - var(--ny-object-clearance)));
   height: var(--ny-bough-height);
   overflow: hidden;
+}
+
+/* Preserve the illustration's proportions inside the existing clipped slot.
+   Small screens receive a closer view of the terminal foliage via <picture>. */
+.new-year-home .new-year-evergreen,
+.new-year-home .new-year-evergreen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
 }
 
 @media (max-width: 1180px) {

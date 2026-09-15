@@ -1,11 +1,16 @@
 {{define "holiday-home-decoration"}}
   {{if .HomeTransportCardVisual.NewYearHat}}
-  {{/* Empty art envelopes for later phases, in real stage coordinates.
+  {{/* Foliage stays inside the accepted envelope in real stage coordinates.
        Keep this root free of stacking contexts: card/square/balance own 2/3/4.
        The only foreground decoration is the accepted square-local hat. */}}
   <div class="new-year-composition" aria-hidden="true" data-holiday-decoration>
     <div class="new-year-composition-atmosphere"></div>
-    <div class="new-year-composition-bough"></div>
+    <div class="new-year-composition-bough">
+      <picture class="new-year-evergreen">
+        <source media="(max-width: 520px)" srcset="/static/img/holiday/new-year/evergreen-tip.svg?v=1">
+        <img src="/static/img/holiday/new-year/evergreen-bough.svg?v=1" width="180" height="100" alt="" draggable="false">
+      </picture>
+    </div>
   </div>
   {{end}}
 {{end}}
