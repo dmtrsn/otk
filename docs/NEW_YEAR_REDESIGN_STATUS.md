@@ -2,11 +2,11 @@
 
 ## Current phase
 
-Homepage composition completion (user-authorized art-direction follow-up)
+Final header / page-continuity refinement (user-authorized follow-up)
 
 ## Phase status
 
-COMPLETE
+IN PROGRESS
 
 | Phase | State |
 | --- | --- |
@@ -47,6 +47,39 @@ review are implemented. Phase 9 is COMPLETE: responsive integration, quiet
 interiors and faithful production-rendered preview are verified. Phase 10 is
 COMPLETE: two fresh visual passes, scoped cleanup audit and final checks are recorded
 in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
+
+## Final refinement checkpoints — 2026-09-16
+
+- Recovery COMPLETE: clean worktree/index at `4779e81`; required documents,
+  production implementation, history and diffs reviewed. User explicitly unlocks
+  header recomposition and restrained supporting details, preserving accepted art.
+- Before-code review COMPLETE: fresh production renderer at 1920/1440/1366/
+  1180/980/768/520/390/320; interior 1920/1366/768/320; real desktop dropdown,
+  mobile menu, full pages/footer. Evidence: `/tmp/ny-refine-refine-before-*`,
+  `/tmp/ny10-edge-refine-before-*`, `/tmp/ny-edge-refine-before-audit.json`.
+- Critique: thin near-horizontal header spine and wispy hanging ends read as an
+  isolated branch; its sparse attachment does not establish a corner. Hero's
+  hat/card/bough/gifts/crystal already work. Seasonal continuity disappears
+  between hero and footer, but empty fixture content is not space to fill.
+- PASS 1 COMPLETE: purpose-built three-shoot corner and independent compact
+  version; one pale frost accent beside the news transition, confined to gutters.
+  Compact fit is derived from the 1240px container, with clearance for scrollbars;
+  mobile/narrow desktop stay clean. No layout height or navigation changes.
+- Do not redo: hero template/artwork/CSS, hat, card, gifts, snow, ornaments,
+  palette, footer assets, administrator configuration and other themes.
+- PASS 1 review: 1920/1560/1440/1366/390 actual renders pass safe geometry,
+  clearance and menus. Rejected the rough block-in's sawtooth edges.
+- PASS 2 COMPLETE: preserved the three gestures, replaced hard edges with
+  individually curved needle lobes, deeper overlaps and selected fine highlights.
+  Native renders show stronger corner attachment. Frost remains one quiet accent.
+- Final polish: narrowed the leaf-like first details into curved needles, broke
+  the repeated spacing, strengthened the root overlap and added one tiny satin
+  ivory ornament inside the wide corner (about 13px high at full display size).
+  Compact version retains one steady lamp and no ornament. No new animation.
+- PASS 3 IN PROGRESS: 21-width browser matrix compares native content geometry
+  to the baseline CSS; verifies pointer/keyboard menus, gutters and reduced motion.
+- Next exact step: finish the width matrix, populated interior/configuration/
+  accessibility checks, required project checks, and final scope documentation.
 
 ## Homepage composition checkpoints — 2026-09-16
 

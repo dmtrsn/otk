@@ -1,7 +1,10 @@
 {{define "holiday-header-decoration"}}
 {{if and (ne .Active "admin") (not .HomeTransportCardVisual.Preview)}}
 <div class="new-year-header-art" data-holiday-decoration aria-hidden="true">
-  <img src="/static/img/holiday/new-year/header-garland.svg?v=2" width="240" height="96" alt="" draggable="false">
+  <picture>
+    <source media="(min-width: 1560px)" srcset="/static/img/holiday/new-year/header-garland.svg?v=3" width="260" height="104">
+    <img src="/static/img/holiday/new-year/header-corner-compact.svg?v=1" width="80" height="96" alt="" draggable="false">
+  </picture>
 </div>
 {{end}}
 {{end}}

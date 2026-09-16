@@ -776,8 +776,8 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`href="/static/css/new-year-hat.css?v=1"`,
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
-		`href="/static/css/new-year-composition.css?v=6"`,
-		`href="/static/css/new-year-garlands.css?v=3"`,
+		`href="/static/css/new-year-composition.css?v=7"`,
+		`href="/static/css/new-year-garlands.css?v=4"`,
 		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
@@ -940,12 +940,12 @@ func TestNewYearHatStaysAttachedWithoutReplacingConfiguredIcon(t *testing.T) {
 				}
 				body := response.Body.String()
 				wantGarlands := test.enabled && test.key == domain.HolidayThemeNewYear && test.active != "admin" && !test.preview
-				for _, marker := range []string{"new-year-header-art", "new-year-footer-art", "/static/css/new-year-garlands.css"} {
+				for _, marker := range []string{"new-year-header-art", "header-corner-compact.svg", "/static/img/holiday/new-year/header-garland.svg", "new-year-footer-art", "/static/css/new-year-garlands.css"} {
 					if got := strings.Contains(body, marker); got != wantGarlands {
 						t.Errorf("global artwork %q present = %v, want %v", marker, got, wantGarlands)
 					}
 				}
-				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg", "new-year-baubles", "new-year-micro-lights"} {
+				for _, marker := range []string{"new-year-santa-hat", "new-year-hat-anchor", "new-year-icon-clip", "/static/css/new-year-hat.css", "new-year-composition", "new-year-home", "new-year-evergreen", "evergreen-bough.svg", "new-year-baubles", "new-year-micro-lights", "new-year-section-frost"} {
 					if strings.Contains(body, marker) != test.wantHat {
 						t.Errorf("%s presence = %v, want %v", marker, strings.Contains(body, marker), test.wantHat)
 					}
@@ -1021,7 +1021,7 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 		!strings.Contains(body, `class="new-year-header-art"`) ||
 		!strings.Contains(body, `class="new-year-footer-art new-year-footer-art-quiet"`) ||
 		!strings.Contains(body, `src="/static/img/holiday/new-year/footer-bough-compact.svg?v=2"`) ||
-		!strings.Contains(body, `/static/css/new-year-garlands.css?v=3`) {
+		!strings.Contains(body, `/static/css/new-year-garlands.css?v=4`) {
 		t.Error("interior page must retain only the header and quieter static footer")
 	}
 	for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-baubles", "new-year-snow-", "new-year-micro-light", "footer-bough.svg"} {
@@ -1340,7 +1340,7 @@ func TestHolidayThemesPreserveHomepageConfiguration(t *testing.T) {
 		markers             []string
 		wantDecorationRoots int
 	}{
-		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary", "new-year-micro-lights", "new-year-snow-field", "new-year-header-art", "new-year-footer-art"}, 4},
+		{domain.HolidayThemeNewYear, "holiday-theme-new-year", []string{"new-year-santa-hat", "new-year-composition", "new-year-evergreen", "new-year-bauble-primary", "new-year-bauble-secondary", "new-year-micro-lights", "new-year-snow-field", "new-year-header-art", "new-year-footer-art", "new-year-section-frost"}, 5},
 		{domain.HolidayThemeDefendersDay, "holiday-theme-defenders-day", []string{"defenders-header-band", "defenders-hero-decoration", "defenders-footer-line"}, 3},
 		{domain.HolidayThemeWomensDay, "holiday-theme-womens-day", []string{"womens-day-header-flowers", "womens-day-hero-decoration", "womens-day-hero-botanical", "womens-day-footer-flowers"}, 3},
 		{domain.HolidayThemeVictoryDay, "holiday-theme-victory-day", []string{"victory-day-header-ribbon", "victory-day-hero-decoration", "victory-day-carnation-cluster", "victory-day-footer-memorial"}, 3},
