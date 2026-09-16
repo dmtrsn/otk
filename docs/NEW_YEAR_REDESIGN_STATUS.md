@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 10 — Final visual acceptance
+Mobile evergreen responsive correction (user-authorized follow-up)
 
 ## Phase status
 
@@ -43,6 +43,38 @@ COMPLETE: two fresh visual passes, scoped cleanup audit and final checks are rec
 in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Completed
+
+- Mobile evergreen correction COMPLETE, 2026-09-16: removed only the ≤520
+  picture-source switch so mobile uses the same approved connected bough.
+  The existing breakpoint now caps width at 112px and derives height from
+  `aspect-ratio: 180 / 100`; existing stage/balance clearance may reduce width
+  further (96px at 320). Bottom remains 20px. No SVG, viewBox, path, color,
+  rotation, hat attachment, desktop rule, ornament or snow implementation changed.
+- PASS 1: 390×844 Chrome mobile emulation shows a horizontal connected branch
+  emerging beneath the card's lower-left edge, with complete exposed terminal
+  sprays. Content and balance stay clear; the hat remains attached. No overflow.
+- PASS 2: 375/414/430×844 show the same deliberate composition. The branch
+  retains its original proportions; no important exposed cluster is clipped.
+- PASS 3: 520/521 boundary and 760/768/980 tablet, 1366/1920 desktop inspected.
+  All geometry outside mobile foliage is unchanged; above 520 the foliage
+  geometry/source and artwork match the baseline. Stage images at 521/760/980/
+  1920 are pixel-identical; 768/1366 differ only at a 2px atmospheric particle
+  outside the foliage. Hat-region pixels match at every comparison width.
+- Additional 320/375/390/414/430 configured-card/icon and reduced-motion views
+  pass: no horizontal overflow, zero running animations, pointer-inert foliage.
+  SVG assets and the hat stylesheet remain byte-identical to `0277d17`.
+
+
+- Mobile recovery: clean worktree/index at `0277d17`; accepted phases 1–10
+  preserved. Actual Chrome stage captures at 375/390/414/430/520/521/760/768/
+  980/1366/1920 show that ≤520 selects the separate four-spray tip, detached
+  below the card in a 72×40 slot. This is perceived cropping/poor composition,
+  not nonuniform scaling or page-edge clipping. The tip viewBox is
+  `2 32 104 57.8`, default `xMidYMid meet`; the full bough is `0 0 180 100`.
+  Images use contain/left-bottom; no foliage/ancestor transform is applied.
+  The absolute slot belongs to the stage-filling composition; stage overflow
+  is visible, slot overflow hidden, hero overflow hidden beyond the artwork.
+
 
 - Recovery verification COMPLETE, 2026-09-16: rebuilt the production-template
   preview; repeated required home/menu/footer/interior/configured-preview views,
@@ -411,10 +443,15 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## In progress
 
-- None. Both recovery visual passes and final checks are complete; ready for
-  the requested Phase 10 commit. No further redesign phase is pending.
+- None. The mobile evergreen correction and all requested checks are complete.
 
 ## Decisions
+
+- This user-authorized follow-up supersedes only the earlier ≤520 terminal-tip
+  composition. Preserve the approved full bough and hat; use a single existing
+  mobile breakpoint and proportional sizing. Keep the old unreferenced tip
+  asset intact to avoid unrelated asset cleanup. No further phase is authorized.
+
 
 - Phase 10: both visual passes found no concrete defect warranting an artwork
   or layout adjustment. Preserve the accepted concept and fine-polish values;
@@ -473,6 +510,11 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Mobile correction: `new-year-composition.css` (≤520 proportional envelope),
+  composition template (remove mobile tip source), layout (composition CSS cache
+  version only), existing renderer expectations, and this status document.
+
 
 - Phase 10: `new-year-composition.css` (stale comment only),
   `NEW_YEAR_REDESIGN_ACCEPTANCE.md`, this status and Holiday Theme status.
@@ -569,6 +611,16 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Mobile correction: `make check` (format/vet/tests), `make build`, and
+  `git diff --check` PASS. Used installed Go binaries through
+  `/snap/go/current/bin` and temporary cache `/tmp/ny-acceptance-go-cache`.
+- Actual production-template preview: `go run ./cmd/holidayreview`, then
+  `/new-year` in Chrome at 844px height. Evidence: `/tmp/ny-mobile-before-*`,
+  `/tmp/ny-mobile-after-*`, `/tmp/ny-mobile-smoke-*` PNGs and matching JSON.
+  Local browser/server required sandbox escalation. These are browser-emulated
+  checks, not a physical iPhone or Safari test; no production CMS writes.
+
 
 - Phase 10: `make check`, `make test` (race), `make build`, JS syntax and
   `git diff --check`: PASS. Browser navigation JS and both visual passes pass.
@@ -706,10 +758,15 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Next exact step
 
-Commit `fix: complete new year redesign acceptance` and STOP.
-All ten phases are COMPLETE; no further redesign phase is pending.
+Commit `fix: refine mobile new year evergreen composition` and STOP.
+No next implementation phase is authorized; header/footer work is NOT STARTED
+in this follow-up and must not begin.
 
 ## Do not redo
+
+- This follow-up locks the approved Santa hat and desktop evergreen/composition.
+  No header/footer, ornaments, snow, other themes or SVG artwork changes.
+
 
 - Do not recreate the workflow or redo the Phase 1 art-direction decision.
 - Do not derive artwork, colors, composition, placement, or animation from
@@ -717,19 +774,19 @@ All ten phases are COMPLETE; no further redesign phase is pending.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 10 is authorized. Preserve the accepted concept; stop after its commit.
+- Only this mobile correction is authorized. Preserve accepted work; stop after its commit.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-16. Phases 1–10 COMPLETE.
-- Recovery baseline: `7c28190` plus the preserved uncommitted Phase 10 report
-  and cleanup. Repeated both visual passes and final checks successfully.
-- Corrected the recovered cleanup: retain live durations for snow particles
-  2 and 6. Only the stale pre-motion comment changes in production code.
-- Accepted art/concept, shared infrastructure and other themes unchanged.
-- Commit: `fix: complete new year redesign acceptance`. STOP.
+- Date: 2026-09-16. Mobile evergreen correction COMPLETE; phases 1–10 preserved.
+- Recovery baseline: clean worktree/index at `0277d17`.
+- All three requested visual passes, additional narrow/reduced-motion checks,
+  `make check`, `make build`, and `git diff --check` passed.
+- Approved desktop branch/composition and Santa hat unchanged. No header/footer,
+  ornament, snow, shared infrastructure, or other Holiday Theme changes.
+- Commit: `fix: refine mobile new year evergreen composition`. STOP.
 
 ## Recovery protocol
 

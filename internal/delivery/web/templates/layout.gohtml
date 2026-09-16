@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/static/css/app.css">
   {{if .HolidayTheme.Enabled}}<link rel="stylesheet" href="{{.HolidayTheme.StylesheetURL}}">{{end}}
   {{if and .HolidayTheme.Enabled (eq .HolidayTheme.Key "new-year") (ne .Active "admin") (not .HomeTransportCardVisual.Preview)}}<link rel="stylesheet" href="/static/css/new-year-garlands.css?v=2">{{end}}
-  {{if .HomeTransportCardVisual.NewYearHat}}<link rel="stylesheet" href="/static/css/new-year-composition.css?v=4"><link rel="stylesheet" href="/static/css/new-year-hat.css?v=1">{{end}}
+  {{if .HomeTransportCardVisual.NewYearHat}}<link rel="stylesheet" href="/static/css/new-year-composition.css?v=5"><link rel="stylesheet" href="/static/css/new-year-hat.css?v=1">{{end}}
   {{if .TransportCardStylesheetURL}}<link rel="stylesheet" href="{{.TransportCardStylesheetURL}}">{{end}}
   {{if .TransportCardPreviewStylesheetURL}}<link rel="stylesheet" href="{{.TransportCardPreviewStylesheetURL}}" data-home-card-preview-stylesheet>{{end}}
   <script src="/static/js/app.js" defer></script>

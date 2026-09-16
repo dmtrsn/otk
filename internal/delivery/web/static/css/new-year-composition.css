@@ -125,8 +125,7 @@
   overflow: hidden;
 }
 
-/* Preserve the illustration's proportions inside the existing clipped slot.
-   Small screens receive a closer view of the terminal foliage via <picture>. */
+/* Preserve the approved illustration's proportions inside its responsive slot. */
 .new-year-home .new-year-evergreen,
 .new-year-home .new-year-evergreen img {
   display: block;
@@ -278,10 +277,17 @@
   }
 
   .holiday-theme-new-year .new-year-home {
-    --ny-bough-width: 72px;
-    --ny-bough-height: 40px;
+    --ny-bough-width: 112px;
     --ny-bough-bottom: 20px;
     --ny-balance-reserve: 180px;
+  }
+
+  /* Tuck the connected bough beneath the card's lower-left edge. Derive its
+     height from the original viewBox, including when balance clearance caps
+     the width on narrow screens; never squeeze or crop individual sprays. */
+  .new-year-home .new-year-composition-bough {
+    height: auto;
+    aspect-ratio: 180 / 100;
   }
 }
 

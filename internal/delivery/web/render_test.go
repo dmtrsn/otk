@@ -776,7 +776,7 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`href="/static/css/new-year-hat.css?v=1"`,
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
-		`href="/static/css/new-year-composition.css?v=4"`,
+		`href="/static/css/new-year-composition.css?v=5"`,
 		`href="/static/css/new-year-garlands.css?v=2"`,
 		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
@@ -792,7 +792,6 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`class="new-year-baubles new-year-bauble-primary"`,
 		`class="new-year-baubles new-year-bauble-secondary"`,
 		`src="/static/img/holiday/new-year/evergreen-bough.svg?v=1" width="180" height="100" alt="" draggable="false"`,
-		`<source media="(max-width: 520px)" srcset="/static/img/holiday/new-year/evergreen-tip.svg?v=1">`,
 		`data-home-card-icon-fallback`,
 	} {
 		if !strings.Contains(body, expected) {
@@ -801,6 +800,7 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 	}
 	for _, obsolete := range []string{
 		`/static/css/new-year.css`, `data-home-card-decoration`,
+		`/static/img/holiday/new-year/evergreen-tip.svg`,
 		`bus-chip-with-new-year-hat`, `new-year-city-`, `new-year-corner-hat`,
 		`class="new-year-garland"`, `new-year-ornament`,
 	} {
