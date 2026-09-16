@@ -41,8 +41,8 @@ func TestHolidayThemesSettingsUsesRegistryDefaults(t *testing.T) {
 	if settings.Themes[0].Theme.NewYear == nil || settings.Themes[0].Theme.NewYear.SnowDensity != 12 {
 		t.Fatalf("new year defaults = %#v, want snow density 12", settings.Themes[0].Theme.NewYear)
 	}
-	if settings.Themes[0].Theme.Palette.Primary != "#174F73" || settings.Themes[0].Theme.Palette.Accent != "#C99C46" {
-		t.Fatalf("new year palette = %#v, want refined winter defaults", settings.Themes[0].Theme.Palette)
+	if settings.Themes[0].Theme.Palette.Primary != "#0B6AA9" || settings.Themes[0].Theme.Palette.Accent != "#0B6AA9" {
+		t.Fatalf("new year palette = %#v, want normal OTK defaults", settings.Themes[0].Theme.Palette)
 	}
 	if settings.Themes[1].Theme.Spring == nil || settings.Themes[1].Theme.Spring.PetalCount != 6 {
 		t.Fatalf("spring defaults = %#v, want petal count 6", settings.Themes[1].Theme.Spring)

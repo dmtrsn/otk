@@ -10,8 +10,8 @@
   {{if .Branding.FaviconURL}}<link rel="icon" href="{{.Branding.FaviconURL}}" type="{{.Branding.FaviconMIME}}">{{else}}<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">{{end}}
   <link rel="stylesheet" href="/static/css/app.css">
   {{if .HolidayTheme.Enabled}}<link rel="stylesheet" href="{{.HolidayTheme.StylesheetURL}}">{{end}}
-  {{if and .HolidayTheme.Enabled (eq .HolidayTheme.Key "new-year") (ne .Active "admin") (not .HomeTransportCardVisual.Preview)}}<link rel="stylesheet" href="/static/css/new-year-garlands.css?v=4">{{end}}
-  {{if .HomeTransportCardVisual.NewYearHat}}<link rel="stylesheet" href="/static/css/new-year-composition.css?v=7"><link rel="stylesheet" href="/static/css/new-year-hat.css?v=1">{{end}}
+  {{if and .HolidayTheme.Enabled (eq .HolidayTheme.Key "new-year") (ne .Active "admin") (not .HomeTransportCardVisual.Preview)}}<link rel="stylesheet" href="/static/css/new-year-garlands.css?v=5">{{end}}
+  {{if .HomeTransportCardVisual.NewYearHat}}<link rel="stylesheet" href="/static/css/new-year-composition.css?v=8"><link rel="stylesheet" href="/static/css/new-year-hat.css?v=2">{{end}}
   {{if .TransportCardStylesheetURL}}<link rel="stylesheet" href="{{.TransportCardStylesheetURL}}">{{end}}
   {{if .TransportCardPreviewStylesheetURL}}<link rel="stylesheet" href="{{.TransportCardPreviewStylesheetURL}}" data-home-card-preview-stylesheet>{{end}}
   <script src="/static/js/app.js" defer></script>

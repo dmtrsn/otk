@@ -1,89 +1,18 @@
 {{define "holiday-home-decoration"}}
-  {{if .HomeTransportCardVisual.NewYearHat}}
-  {{/* Foliage keeps its accepted envelope; supporting objects share the real stage.
-       Keep this root free of stacking contexts: card/square/balance own 2/3/4.
-       The only foreground decoration is the accepted square-local hat. */}}
+{{if .HomeTransportCardVisual.NewYearHat}}
+  {{/* Separate rear foliage and small foreground objects follow the native stage.
+       Card, icon and balance retain their normal stacking and CMS content. */}}
   <div class="new-year-composition" aria-hidden="true" data-holiday-decoration>
-    <div class="new-year-winter-plane">
-      <img class="new-year-winter-crystal" src="/static/img/holiday/new-year/winter-crystal.svg?v=1" width="260" height="260" alt="" draggable="false">
-    </div>
-    <div class="new-year-composition-atmosphere">
-      {{with .HolidayTheme.NewYearSnow}}
-      <div class="new-year-snow-field">
-        {{range .}}<i class="new-year-snow-particle new-year-snow-{{.Depth}}" data-new-year-snow-particle="{{.Index}}"></i>{{end}}
-      </div>
-      {{end}}
-    </div>
-    <svg class="new-year-connecting-lights" viewBox="0 0 260 90" width="260" height="90" fill="none" focusable="false" aria-hidden="true">
-      <defs>
-        <radialGradient id="ny-strand-glow"><stop stop-color="#FFE7B6" stop-opacity=".5"/><stop offset=".4" stop-color="#FFE7B6" stop-opacity=".16"/><stop offset="1" stop-color="#FFE7B6" stop-opacity="0"/></radialGradient>
-      </defs>
-      <path d="M6 18C39 1 51 70 99 59S153 24 181 58" stroke="#A59677" stroke-opacity=".65" stroke-width=".65"/>
-      <g transform="translate(24 22) rotate(-24)">
-        <ellipse cy="3" rx="8" ry="9" fill="url(#ny-strand-glow)"/>
-        <path d="M-1.3 0Q0-1 1.3 0L1 2H-1Z" fill="#9A825D"/>
-        <path d="M-1 2Q-1.8 6 0 6.5 1.8 6 1 2Z" fill="#FFE7BA"/>
-        <path d="M0 2.8V5" stroke="#FFFCED" stroke-width=".8" stroke-linecap="round"/>
-      </g>
-      <g transform="translate(56 52) rotate(18)">
-        <ellipse cy="3" rx="8" ry="9" fill="url(#ny-strand-glow)"/>
-        <path d="M-1.3 0Q0-1 1.3 0L1 2H-1Z" fill="#9A825D"/>
-        <path d="M-1 2Q-1.8 6 0 6.5 1.8 6 1 2Z" fill="#FFE7BA"/>
-        <path d="M0 2.8V5" stroke="#FFFCED" stroke-width=".8" stroke-linecap="round"/>
-      </g>
-      <g transform="translate(100 59) rotate(-12)">
-        <ellipse cy="3" rx="8" ry="9" fill="url(#ny-strand-glow)"/>
-        <path d="M-1.3 0Q0-1 1.3 0L1 2H-1Z" fill="#9A825D"/>
-        <path d="M-1 2Q-1.8 6 0 6.5 1.8 6 1 2Z" fill="#FFE7BA"/>
-        <path d="M0 2.8V5" stroke="#FFFCED" stroke-width=".8" stroke-linecap="round"/>
-      </g>
-    </svg>
+    <picture class="new-year-fir-left">
+      <source media="(max-width: 760px)" srcset="/static/img/holiday/new-year/fir-compact.svg?v=1" width="180" height="96">
+      <img src="/static/img/holiday/new-year/fir-left.svg?v=1" width="240" height="210" alt="" draggable="false">
+    </picture>
+    <img class="new-year-fir-right" src="/static/img/holiday/new-year/fir-right.svg?v=1" width="230" height="190" alt="" draggable="false">
     <div class="new-year-gifts">
-      <img class="new-year-gift-tall" src="/static/img/holiday/new-year/gift-parcel.svg?v=1" width="96" height="104" alt="" draggable="false">
-      <img class="new-year-gift-low" src="/static/img/holiday/new-year/gift-ivory.svg?v=1" width="112" height="80" alt="" draggable="false">
-    </div>
-    <div class="new-year-composition-bough">
-      {{/* Rear champagne ornament is partly screened by the original needles. */}}
-      <svg class="new-year-baubles new-year-bauble-secondary" viewBox="0 0 180 100" preserveAspectRatio="xMinYMax meet" width="180" height="100" fill="none" focusable="false" aria-hidden="true">
-        <defs>
-          <radialGradient id="ny-champagne" cx=".3" cy=".25" r=".8">
-            <stop stop-color="#F0EBDF"/><stop offset=".45" stop-color="#C9BA9F"/><stop offset=".8" stop-color="#B5A386"/><stop offset="1" stop-color="#9A825D"/>
-          </radialGradient>
-        </defs>
-        <g transform="translate(0 -4)">
-        <path d="M139 57q3-2 3 1l-1 12" stroke="#9A825D" stroke-width=".6"/>
-        <path d="M138 73c-4 1-6 4-6 8 0 5 3 8 8 8s8-3 8-8c0-4-2-7-6-8Z" fill="url(#ny-champagne)"/>
-        <path d="M137.5 73v-3q2.5-1 5 0v3q-2.5 1-5 0Z" fill="#9A825D"/>
-        <path d="M139 70v2m2-2v2" stroke="#F0EBDF" stroke-width=".6"/>
-        <path d="M135 79q0-3 3-3" stroke="#FFF9ED" stroke-width="1" stroke-linecap="round" opacity=".6"/>
-        </g>
-      </svg>
-      <picture class="new-year-evergreen">
-        <img src="/static/img/holiday/new-year/evergreen-bough.svg?v=1" width="180" height="100" alt="" draggable="false">
-      </picture>
-      <div class="new-year-micro-lights{{if and .HolidayTheme.Effects.Enabled .HolidayTheme.NewYear .HolidayTheme.NewYear.LightTwinkle}} new-year-micro-lights-breathing{{end}}">
-        <i class="new-year-micro-light"></i>
-        <i class="new-year-micro-light"></i>
-        <i class="new-year-micro-light"></i>
-      </div>
-      <svg class="new-year-baubles new-year-bauble-primary" viewBox="0 0 180 100" preserveAspectRatio="xMinYMax meet" width="180" height="100" fill="none" focusable="false" aria-hidden="true">
-        <defs>
-          <radialGradient id="ny-porcelain" cx=".3" cy=".24" r=".8">
-            <stop stop-color="#FFF9ED"/><stop offset=".45" stop-color="#F0EBDF"/><stop offset=".8" stop-color="#D8D6C9"/><stop offset="1" stop-color="#AAB6AC"/>
-          </radialGradient>
-          <linearGradient id="ny-cap">
-            <stop stop-color="#9A825D"/><stop offset=".35" stop-color="#E6D8BC"/><stop offset=".6" stop-color="#B5A386"/><stop offset="1" stop-color="#887657"/>
-          </linearGradient>
-        </defs>
-        <path d="M76 59q-3-2-3 1l1 10" stroke="#9A825D" stroke-width=".65"/>
-        <path d="M68 72c-4 2-7 6-7 11 0 7 5 12 12 12s12-5 12-12c0-5-3-9-7-11Z" fill="#243F37" opacity=".12" transform="translate(1 1)"/>
-        <path d="M70 72c-5 1-8 5-8 10 0 7 5 12 12 12s12-5 12-12c0-5-3-9-8-10Z" fill="url(#ny-porcelain)"/>
-        <path d="M70.5 73v-3q3.5-1.5 7 0v3q-3.5 1.3-7 0Z" fill="url(#ny-cap)"/>
-        <path d="M72 70v2m2-2.4v2.8m2-2.4v2" stroke="#FFF9ED" stroke-width=".45" opacity=".65"/>
-        <path d="M65.5 81c0-3 2-5 5-5.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
-        <path d="M68 89q6 4 12-1" stroke="#FFF9ED" stroke-width=".7" stroke-linecap="round" opacity=".45"/>
-      </svg>
+      <img class="new-year-gift-tall" src="/static/img/holiday/new-year/gift-ivory.svg?v=2" width="112" height="130" alt="" draggable="false">
+      <img class="new-year-gift-small" src="/static/img/holiday/new-year/gift-parcel.svg?v=2" width="86" height="76" alt="" draggable="false">
+      <img class="new-year-pine-cone" src="/static/img/holiday/new-year/pine-cone.svg?v=1" width="58" height="70" alt="" draggable="false">
     </div>
   </div>
-  {{end}}
+{{end}}
 {{end}}

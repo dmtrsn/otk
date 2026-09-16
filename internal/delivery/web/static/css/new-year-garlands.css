@@ -1,116 +1,47 @@
-/* At a 320px window, classic scrollbars leave less than 320px for content.
-   Let this theme reflow into that space instead of clipping the hat or menus. */
-body.holiday-theme-new-year {
-  min-width: 0;
-}
+body.holiday-theme-new-year { min-width: 0; }
 
-/* Grow from the utility bar's lower outer corner. The entire drawing fits the
-   gutter, including with classic scrollbars: 1240px content + 16px clearance.
-   The compact asset is composed vertically, not a shrunken horizontal bough. */
+/* Only the spare outer gutter is available to artwork. The container width
+   accounts for arbitrary branding, menus and account controls without overlap. */
 .new-year-header-art {
   display: none;
   position: absolute;
   top: 30px;
   right: 0;
   z-index: 0;
-  width: min(64px, calc((100% - 1240px) / 2 - 16px));
+  width: max(0px, min(320px, calc((100% - 1240px) / 2 - 12px)));
 }
 
 .new-year-header-art,
 .new-year-header-art *,
 .new-year-footer-art,
-.new-year-footer-art * {
-  pointer-events: none;
-  user-select: none;
-}
+.new-year-footer-art * { pointer-events: none; user-select: none; }
 
 .new-year-header-art picture,
 .new-year-header-art img,
-.new-year-footer-art picture,
-.new-year-footer-art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
+.new-year-footer-art img { display: block; width: 100%; height: auto; }
 
-/* Elevate the existing row without changing any internal positioning,
-   dropdown anchoring, mobile panel geometry or hit targets. Never clip header. */
 @media (min-width: 981px) {
   .holiday-theme-new-year .header-main,
-  .holiday-theme-new-year .header-top {
-    position: relative;
-    z-index: 1;
-  }
+  .holiday-theme-new-year .header-top { position: relative; z-index: 1; }
 }
 
-/* At 1360, even a 15px scrollbar leaves 36.5px for the compact drawing.
-   Below this point there is no useful safe silhouette; leave the row clean. */
 @media (min-width: 1360px) {
-  .new-year-header-art {
-    display: block;
-  }
+  .new-year-header-art { display: block; }
 }
 
-@media (min-width: 1560px) {
-  .new-year-header-art {
-    width: min(192px, calc((100% - 1240px) / 2 - 16px));
-  }
-}
-
-/* Dedicated compact fan in the native 64px upper padding: 48px of art,
-   then 16px of breathing room. Wide screens use the fuller outer-corner art. */
-.holiday-theme-new-year .site-footer {
-  position: relative;
-}
-
-.holiday-theme-new-year .footer-grid,
-.holiday-theme-new-year .footer-bottom {
-  position: relative;
-  z-index: 1;
-}
-
-.new-year-footer-art {
-  position: absolute;
-  top: 0;
-  left: max(20px, calc((100% - 1240px) / 2));
-  z-index: 0;
-  width: 144px;
-}
-
-/* 1240px content + two 280px gutters. The 240px artwork stays outside text. */
-@media (min-width: 1800px) {
-  .new-year-footer-art:not(.new-year-footer-art-quiet) {
-    left: 8px;
-    width: 240px;
-  }
-}
+.holiday-theme-new-year .site-footer { position: relative; }
+.new-year-footer-art { position: absolute; top: 0; left: 0; width: 135px; }
 
 @media (max-width: 760px) {
-  .new-year-footer-art {
-    left: 14px;
-  }
-}
-
-@media (max-width: 520px) {
-  .new-year-footer-art {
-    width: 120px;
-  }
+  .new-year-footer-art { width: 105px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .new-year-header-art,
-  .new-year-header-art *,
-  .new-year-footer-art,
-  .new-year-footer-art * {
-    animation: none;
-    transition: none;
-  }
+  .new-year-footer-art { animation: none; transition: none; }
 }
 
 @media (forced-colors: active) {
   .new-year-header-art,
-  .new-year-footer-art {
-    display: none;
-  }
+  .new-year-footer-art { display: none; }
 }

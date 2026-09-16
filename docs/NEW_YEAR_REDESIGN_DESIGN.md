@@ -1,3 +1,5 @@
+> Historical record. Superseded visually by the September 17, 2026 screenshot request and [its implementation report](NEW_YEAR_SCREENSHOT_REBUILD.md).
+
 # New Year redesign — authoritative visual specification
 
 Phase 1 decision, 2026-09-15. Art direction: **Winter Atelier**.

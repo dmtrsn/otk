@@ -118,12 +118,12 @@
         {{if eq .EditHolidayTheme.Definition.Key "new-year"}}
           <div class="holiday-theme-specific">
             <h3>Новый год</h3>
-            <label>Количество лёгких снежинок
+            <label>Сохранённая плотность снега
               <input type="number" name="snow_density" value="{{index .Form "snow_density"}}" min="4" max="24" required>
-              <small>От 4 до 24 небольших статичных снежинок в фоне композиции на главной.</small>
+              <small>Совместимая настройка от 4 до 24. В текущем оформлении снег статичен на карте и ветвях; снегопада нет.</small>
               {{template "form-error" (index .Errors "effect_config.snow_density")}}
             </label>
-            <label class="check-row"><input type="checkbox" name="light_twinkle" {{if index .Form "light_twinkle"}}checked{{end}}><span><strong>Тёплый свет в окнах</strong><small>При включённом эффекте добавляет очень медленное изменение яркости отдельных окон.</small></span></label>
+            <label class="check-row"><input type="checkbox" name="light_twinkle" {{if index .Form "light_twinkle"}}checked{{end}}><span><strong>Сохранённое мерцание огней</strong><small>В текущем оформлении огни гирлянды всегда статичны. Настройка сохранена для совместимости.</small></span></label>
             {{template "form-error" (index .Errors "effect_config.light_twinkle")}}
           </div>
         {{else if eq .EditHolidayTheme.Definition.Key "spring"}}

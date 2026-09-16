@@ -1,8 +1,5 @@
-/* The square keeps its shared size, position, radius and rotation. Only its
-   separate decorative overlay escapes; administrator imagery stays clipped. */
-.holiday-theme-new-year .new-year-hat-anchor {
-  overflow: visible;
-}
+/* One hat on the existing square. Its icon stays in the original clipping box. */
+.holiday-theme-new-year .new-year-hat-anchor { overflow: visible; }
 
 .holiday-theme-new-year .new-year-icon-clip {
   position: absolute;
@@ -13,32 +10,30 @@
   overflow: hidden;
 }
 
-/* Artwork coordinates: square origin (20,58), side 100. The trim bears on
-   the rounded upper-left rim and ends above the protected central 18–82%. */
 .holiday-theme-new-year .new-year-santa-hat {
   position: absolute;
   z-index: 1;
-  left: -20%;
-  top: -58%;
+  left: -6%;
+  top: -56%;
   display: block;
-  width: 90%;
-  height: 71%;
+  width: 122%;
+  height: auto;
   max-width: none;
   pointer-events: none;
   user-select: none;
-  animation: none;
-  transition: none;
+  transform: rotate(-9deg);
+  transform-origin: 45% 65%;
+}
+
+/* Shorter overhang protects the viewport beside the mobile square. */
+@media (max-width: 760px) {
+  .holiday-theme-new-year .new-year-santa-hat { left: -9%; width: 114%; top: -52%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .holiday-theme-new-year .new-year-santa-hat {
-    animation: none;
-    transition: none;
-  }
+  .holiday-theme-new-year .new-year-santa-hat { animation: none; transition: none; }
 }
 
 @media (forced-colors: active) {
-  .holiday-theme-new-year .new-year-santa-hat {
-    display: none;
-  }
+  .holiday-theme-new-year .new-year-santa-hat { display: none; }
 }

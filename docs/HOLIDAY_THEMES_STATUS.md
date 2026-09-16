@@ -1,5 +1,22 @@
 # Holiday Themes implementation status
 
+## Current New Year implementation — screenshot rebuild (2026-09-17)
+
+The attached screenshot from the September 17 request supersedes every older
+New Year visual plan and acceptance record below. See
+[the rebuild report](NEW_YEAR_SCREENSHOT_REBUILD.md) for implementation, files,
+responsive decisions, verification and limitations.
+
+The normal OTK design is retained with newly drawn fir framing, card-edge snow,
+one hat on the real icon square, small cream/red parcels, one cone and restrained
+right-header/footer foliage. Old snowfall, crystals, background plane, light
+strand, baubles and lower-section frost were removed. There is no animation.
+Migration 021 restores OTK colors only for the untouched previous default;
+custom settings and the Holiday Themes architecture remain intact.
+
+All subsequent New Year sections are historical, not current design authority.
+
+
 ## Current New Year redesign checkpoint — Winter Atelier
 
 The authoritative current state is [NEW_YEAR_REDESIGN_STATUS.md](NEW_YEAR_REDESIGN_STATUS.md).

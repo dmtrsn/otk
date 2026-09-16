@@ -2,6 +2,7 @@
   <div class="route-line route-line-one"></div>
   <div class="route-line route-line-two"></div>
   <div class="transport-card" data-home-card-preview-card>
+    {{if .NewYearHat}}<img class="new-year-card-snow" src="/static/img/holiday/new-year/card-snow.svg?v=1" width="410" height="22" alt="" aria-hidden="true" draggable="false" data-holiday-decoration>{{end}}
     {{if or .Card.BackgroundImageURL .Preview}}<img class="transport-card-background transport-card-background-{{.Card.BackgroundImageMode}}" {{if .Card.BackgroundImageURL}}src="{{.Card.BackgroundImageURL}}"{{else}}hidden{{end}} alt="" aria-hidden="true" data-home-card-background-image>{{end}}
     {{if or .Preview .Card.Brand.Enabled}}
     <div class="transport-card-top" data-home-card-row="top">
@@ -36,7 +37,7 @@
     <svg aria-hidden="true" data-home-card-icon-fallback><use href="/static/img/icons.svg#bus"></use></svg>
     {{end}}
     {{if .NewYearHat}}</span>
-    <img class="new-year-santa-hat" src="/static/img/holiday/new-year/santa-hat.svg" width="90" height="71" alt="" aria-hidden="true" draggable="false" data-holiday-decoration>
+    <img class="new-year-santa-hat" src="/static/img/holiday/new-year/santa-hat.svg?v=2" width="120" height="96" alt="" aria-hidden="true" draggable="false" data-holiday-decoration>
     {{end}}
   </div>
 {{end}}

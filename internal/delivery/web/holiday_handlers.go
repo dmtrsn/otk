@@ -23,37 +23,7 @@ type HolidayThemeView struct {
 	Palette       domain.HolidayThemePalette
 	Effects       domain.HolidayThemeEffects
 	NewYear       *domain.NewYearHolidayThemeOptions
-	NewYearSnow   []NewYearSnowParticleView
 	Spring        *domain.SpringHolidayThemeOptions
-}
-
-type NewYearSnowParticleView struct {
-	Index int
-	Depth string
-}
-
-var newYearSnowDepths = [...]string{
-	"far", "mid", "far", "far", "far", "near",
-	"mid", "far", "far", "mid", "far", "far",
-}
-
-func newYearSnowParticles(effects domain.HolidayThemeEffects, options *domain.NewYearHolidayThemeOptions) []NewYearSnowParticleView {
-	if !effects.Enabled || options == nil || options.SnowDensity <= 0 {
-		return nil
-	}
-	limit := 6
-	if effects.Intensity == domain.HolidayThemeIntensityMedium {
-		limit = len(newYearSnowDepths)
-	}
-	count := min(options.SnowDensity, limit)
-	particles := make([]NewYearSnowParticleView, 0, count)
-	for index := range count {
-		particles = append(particles, NewYearSnowParticleView{
-			Index: index + 1,
-			Depth: newYearSnowDepths[index],
-		})
-	}
-	return particles
 }
 
 // holidayThemeFrontendPlugin is the frontend extension boundary. A visual
@@ -161,7 +131,7 @@ func (s *Server) holidayThemeCSS(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	_, _ = io.WriteString(w, HolidayThemeStylesheet(theme.Palette))
+	_, _ = io.WriteString(w, HolidayThemeStylesheet(theme.Palette, theme.Key))
 }
 
 func holidayThemeETag(theme domain.ActiveHolidayTheme) string {
@@ -181,8 +151,8 @@ func requestETagMatches(header, etag string) bool {
 // HolidayThemeStylesheet renders the shared public/review palette CSS using a
 // fixed declaration allowlist. Palette keys and property names never come from
 // persisted data; values must be normalized and validated by the theme service.
-func HolidayThemeStylesheet(palette domain.HolidayThemePalette) string {
-	return fmt.Sprintf(`:root {
+func HolidayThemeStylesheet(palette domain.HolidayThemePalette, themeKeys ...domain.HolidayThemeKey) string {
+	css := fmt.Sprintf(`:root {
   --blue-900: %s;
   --blue-800: %s;
   --blue-700: %s;
@@ -214,4 +184,25 @@ func HolidayThemeStylesheet(palette domain.HolidayThemePalette) string {
 		palette.HeroBackground,
 		palette.FooterBackground,
 	)
+	// New Year's default is the native OTK design. Expand its normal shades
+	// while leaving every explicitly customized palette field authoritative.
+	if len(themeKeys) > 0 && themeKeys[0] == domain.HolidayThemeNewYear {
+		var native strings.Builder
+		if palette.Primary == "#0B6AA9" {
+			native.WriteString("  --blue-600: #1382c4;\n")
+		}
+		if palette.PrimaryDark == "#083D68" {
+			native.WriteString("  --blue-800: #075589;\n")
+		}
+		if palette.Text == "#172B3A" {
+			native.WriteString("  --muted: #637685;\n")
+		}
+		if palette.HeroBackground == "#EAF6FC" {
+			native.WriteString("  --blue-50: #f1f8fd;\n  --theme-hero-background-start: #f7fbfe;\n")
+		}
+		if native.Len() > 0 {
+			css += ":root {\n" + native.String() + "}\n"
+		}
+	}
+	return css
 }

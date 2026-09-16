@@ -1,3 +1,5 @@
+> Historical record. Superseded visually by the September 17, 2026 screenshot request and [its implementation report](NEW_YEAR_SCREENSHOT_REBUILD.md).
+
 # New Year — final visual acceptance
 
 Phase 10 COMPLETE, verified again 2026-09-16. Recovery baseline: `7c28190`.

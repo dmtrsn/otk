@@ -1,33 +1,6 @@
-/* Homepage still life. UI colors inherit the validated administrator
-   palette; the evergreen's pigments are contained in its vector asset. */
-.holiday-theme-new-year .new-year-home {
-  --ny-field-start: var(--theme-hero-background-start, #F4F7F6);
-  --ny-field-end: var(--theme-hero-background-end, #F4F7F6);
-  --ny-route: #9DB9C7;
-  --ny-route-opacity: .45;
-  --ny-layer-background: 0;
-  --ny-layer-midground: 1;
-  --ny-bough-width: 180px;
-  --ny-bough-height: 100px;
-  --ny-bough-bottom: 40px;
-  --ny-balance-reserve: 205px;
-  --ny-object-clearance: 16px;
-  background: linear-gradient(135deg, var(--ny-field-start), var(--ny-field-end));
-}
-
-/* Quiet background: retain the two real routes; remove the broad UI halo/ring
-   from this homepage only. Copy, grid gaps and quick-action overlap stay native. */
-.holiday-theme-new-year .new-year-home::before {
-  content: none;
-}
-
-.new-year-home .route-line {
-  border-color: var(--ny-route);
-  opacity: var(--ny-route-opacity);
-}
-
-/* Do not clip the stage or hat, and do not lift the home hook above the card.
-   No z-index, isolation, opacity, filter or transform on this root. */
+/* Decorations only: the OTK hero background, routes, grid and UI stay native.
+   This root intentionally creates no stacking context: foliage sits behind
+   the real card (2); parcels cannot cover configurable card labels. */
 .new-year-home .new-year-composition {
   position: absolute;
   inset: 0;
@@ -35,396 +8,111 @@
   user-select: none;
 }
 
-.new-year-home .new-year-composition-atmosphere {
+.new-year-fir-left,
+.new-year-fir-right {
   position: absolute;
-  inset: 0;
-  z-index: var(--ny-layer-background);
-  overflow: hidden;
-  contain: paint;
-}
-
-/* One asymmetric still life grounds the accepted bough/hat diagonal. */
-.new-year-home .new-year-winter-plane {
-  position: absolute;
-  inset: -90px -56px 0 0;
-  overflow: hidden;
-  z-index: var(--ny-layer-background);
-  background: radial-gradient(ellipse at 33% 84%, rgba(247, 231, 202, .24), transparent 42%);
-}
-
-.new-year-home .new-year-winter-crystal {
-  position: absolute;
-  width: 260px;
+  z-index: 1;
   height: auto;
-  right: -35px;
-  top: 0;
-  opacity: .14;
-  transform: rotate(12deg);
+  filter: drop-shadow(0 5px 3px rgb(33 64 54 / 9%));
 }
 
-.new-year-home .new-year-gifts {
-  position: absolute;
-  left: min(145px, calc(100% - var(--ny-balance-reserve) - 186px));
-  bottom: 0;
-  width: 170px;
-  height: 104px;
-  z-index: var(--ny-layer-midground);
+.new-year-fir-left {
+  left: -45px;
+  top: 132px;
+  width: 240px;
 }
 
-.new-year-home .new-year-gifts img {
-  position: absolute;
-  height: auto;
-  bottom: 0;
-}
-
-.new-year-home .new-year-gift-tall { left: 0; width: 96px; }
-.new-year-home .new-year-gift-low { right: 0; width: 112px; }
-
-.new-year-home .new-year-connecting-lights {
-  position: absolute;
-  left: 38px;
-  bottom: 8px;
-  width: 260px;
-  height: 90px;
-  z-index: var(--ny-layer-midground);
-  stroke: none;
-}
-
-/* A server-bounded field: low intensity emits at most six particles, medium
-   at most twelve. All travel stays inside the stage and behind card content. */
-.new-year-home .new-year-snow-field {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.new-year-home .new-year-snow-particle {
-  --ny-snow-drift: 10px;
-  --ny-snow-opacity: .18;
-  position: absolute;
-  top: -8px;
-  left: 10%;
-  width: 1px;
-  height: 1px;
-  border-radius: 55% 45% 60% 40%;
-  background: #FFFFFF;
-  opacity: 0;
-  animation: new-year-snow-fall 22s linear infinite;
-}
-
-.new-year-home .new-year-snow-far {
-  --ny-snow-opacity: .17;
-}
-
-.new-year-home .new-year-snow-mid {
-  --ny-snow-opacity: .27;
-  width: 2px;
-  height: 2px;
-  background: #F8FCFD;
-  animation-duration: 19s;
-}
-
-.new-year-home .new-year-snow-near {
-  --ny-snow-opacity: .34;
-  width: 3.5px;
-  height: 3px;
-  background: #FFFFFF;
-  animation-duration: 16.5s;
-}
-
-.new-year-home .new-year-snow-particle:nth-child(1) { left: 7%; --ny-snow-drift: 12px; animation-delay: -7.1s; animation-duration: 23.5s; }
-.new-year-home .new-year-snow-particle:nth-child(2) { left: 18%; --ny-snow-drift: -10px; animation-delay: -14.2s; }
-.new-year-home .new-year-snow-particle:nth-child(3) { left: 29%; --ny-snow-drift: 8px; animation-delay: -18.6s; animation-duration: 21.8s; }
-.new-year-home .new-year-snow-particle:nth-child(4) { left: 41%; --ny-snow-drift: -14px; animation-delay: -4.8s; animation-duration: 24s; }
-.new-year-home .new-year-snow-particle:nth-child(5) { left: 53%; --ny-snow-drift: 15px; animation-delay: -11.7s; animation-duration: 22.7s; }
-.new-year-home .new-year-snow-particle:nth-child(6) { left: 65%; --ny-snow-drift: -18px; animation-delay: -9.4s; }
-.new-year-home .new-year-snow-particle:nth-child(7) { left: 78%; --ny-snow-drift: 13px; animation-delay: -16.3s; animation-duration: 18.2s; }
-.new-year-home .new-year-snow-particle:nth-child(8) { left: 91%; --ny-snow-drift: -9px; animation-delay: -2.9s; animation-duration: 23.2s; }
-.new-year-home .new-year-snow-particle:nth-child(9) { left: 12%; --ny-snow-drift: 19px; animation-delay: -20.1s; animation-duration: 22.3s; }
-.new-year-home .new-year-snow-particle:nth-child(10) { left: 36%; --ny-snow-drift: -12px; animation-delay: -6.6s; animation-duration: 20.4s; }
-.new-year-home .new-year-snow-particle:nth-child(11) { left: 72%; --ny-snow-drift: 9px; animation-delay: -13.5s; animation-duration: 23.8s; }
-.new-year-home .new-year-snow-particle:nth-child(12) { left: 86%; --ny-snow-drift: -16px; animation-delay: -19.2s; animation-duration: 21.4s; }
-
-@keyframes new-year-snow-fall {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -12px, 0);
-  }
-  12%, 82% {
-    opacity: var(--ny-snow-opacity);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--ny-snow-drift), 410px, 0);
-  }
-}
-
-/* Midground: one low group, leftmost 40%, behind the card (z=2).
-   Reserve the balance chip's width plus clearance even on the smallest stage.
-   Ornaments attach inside this group; no separate foreground canvas. */
-.new-year-home .new-year-composition-bough {
-  position: absolute;
-  left: 0;
-  bottom: var(--ny-bough-bottom);
-  z-index: var(--ny-layer-midground);
-  width: min(var(--ny-bough-width), 40%, calc(100% - var(--ny-balance-reserve) - var(--ny-object-clearance)));
-  height: var(--ny-bough-height);
-  overflow: hidden;
-}
-
-/* Preserve the approved illustration's proportions inside its responsive slot. */
-.new-year-home .new-year-evergreen,
-.new-year-home .new-year-evergreen img {
+.new-year-fir-left img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: left bottom;
+  height: auto;
 }
 
-/* Share the foliage's 180×100 coordinates and bottom-aligned aspect ratio.
-   The small champagne object sits behind needles; porcelain is the main detail. */
-.new-year-home .new-year-baubles {
+.new-year-fir-right {
+  right: max(-45px, calc((1240px - 100vw) / 2 + 12px));
+  top: 156px;
+  width: 230px;
+}
+
+.new-year-gifts {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 1;
+  top: 195px;
+  right: max(-40px, calc((1240px - 100vw) / 2 + 12px));
+  width: 134px;
+  height: 118px;
+}
+
+.new-year-gifts img {
+  position: absolute;
+  height: auto;
+}
+
+.new-year-gift-tall { width: 90px; right: 18px; bottom: 14px; transform: rotate(5deg); }
+.new-year-gift-small { width: 66px; right: 0; bottom: 6px; transform: rotate(-6deg); }
+.new-year-pine-cone { width: 34px; right: -8px; bottom: 0; }
+
+/* Anchored inside the actual card, so snow follows every breakpoint and image.
+   Only this decoration overrides the generic relative child positioning. */
+.new-year-home .transport-card > .new-year-card-snow {
+  position: absolute;
+  top: -9px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: 22px;
+  max-width: none;
   pointer-events: none;
-  stroke: none;
-}
-
-.new-year-home .new-year-evergreen {
-  position: relative;
-}
-
-/* Three foliage-attached ivory bulbs complete the static composition. Only the
-   first two may breathe; the bulb, socket and local halo remain one tiny object. */
-.new-year-home .new-year-micro-lights {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-}
-
-.new-year-home .new-year-micro-light {
-  position: absolute;
-  width: 2px;
-  height: 4px;
-  border-radius: 45% 45% 60% 60%;
-  background: #FFE6BC;
-  box-shadow: 0 0 7px rgba(255, 230, 188, .14);
-  opacity: .94;
-  transform: rotate(8deg);
-  transform-origin: 50% -2px;
-}
-
-.new-year-home .new-year-micro-light::before {
-  content: "";
-  position: absolute;
-  left: -.5px;
-  top: -2px;
-  width: 3px;
-  height: 2px;
-  border-radius: 1px 1px 0 0;
-  background: #9A825D;
-}
-
-.new-year-home .new-year-micro-light::after {
-  content: "";
-  position: absolute;
-  left: .75px;
-  bottom: 100%;
-  width: .5px;
-  height: 3px;
-  background: #779184;
-}
-
-.new-year-home .new-year-micro-light:nth-child(1) {
-  left: 31%;
-  top: 59%;
-}
-
-.new-year-home .new-year-micro-light:nth-child(2) {
-  left: 56%;
-  top: 45%;
-  transform: rotate(-10deg);
-}
-
-.new-year-home .new-year-micro-light:nth-child(3) {
-  left: 80%;
-  top: 66%;
-  transform: rotate(5deg);
-}
-
-.new-year-home .new-year-micro-lights-breathing .new-year-micro-light:nth-child(1) {
-  animation: new-year-light-breathe 12.4s ease-in-out -3.7s infinite;
-}
-
-.new-year-home .new-year-micro-lights-breathing .new-year-micro-light:nth-child(2) {
-  animation: new-year-light-breathe 13.7s ease-in-out -9.2s infinite;
-}
-
-@keyframes new-year-light-breathe {
-  0%, 100% { opacity: .82; }
-  48% { opacity: 1; }
 }
 
 @media (max-width: 1180px) {
-  .new-year-home .new-year-connecting-lights { left: 16px; width: 230px; height: auto; }
-
-  /* The last two-column widths have less space before the native balance chip. */
-  .new-year-home .new-year-gifts {
-    left: min(105px, calc(100% - var(--ny-balance-reserve) - 156px));
-    width: 140px;
-    height: 87px;
-  }
-  .new-year-home .new-year-gift-tall { width: 80px; }
-  .new-year-home .new-year-gift-low { width: 92px; }
-  .new-year-home .new-year-winter-crystal { width: 220px; }
-
-  .holiday-theme-new-year .new-year-home {
-    --ny-bough-width: 160px;
-  }
+  .new-year-fir-left { left: -25px; top: 154px; width: 205px; }
+  .new-year-fir-right { right: -15px; top: 178px; width: 185px; }
+  .new-year-gifts { right: -6px; top: 202px; width: 112px; }
+  .new-year-gift-tall { width: 78px; }
+  .new-year-gift-small { width: 55px; }
+  .new-year-pine-cone { width: 28px; }
 }
 
+/* Stacked tablet: keep foliage close to the card, not the wider stage edge. */
 @media (max-width: 980px) {
-  .new-year-home .new-year-connecting-lights { left: 38px; width: 260px; }
-  .new-year-home .new-year-gifts { left: 112px; width: 155px; height: 104px; }
-  .new-year-home .new-year-gift-tall { width: 96px; }
-  .new-year-home .new-year-gift-low { width: 112px; }
-  .new-year-home .new-year-winter-crystal { width: 220px; }
-
-  .new-year-home .new-year-snow-particle:nth-child(n + 7) {
-    display: none;
-  }
-
-  .new-year-home .new-year-bauble-secondary {
-    display: none;
-  }
-
-  .new-year-home .new-year-micro-light:nth-child(3) {
-    display: none;
-  }
-
-  .holiday-theme-new-year .new-year-home {
-    --ny-bough-width: 140px;
-    --ny-bough-height: 80px;
-  }
+  .new-year-fir-left { left: -8px; top: 150px; width: 215px; }
+  .new-year-fir-right { left: 345px; right: auto; top: 160px; width: 195px; }
+  .new-year-gifts { right: 10px; top: 195px; width: 124px; }
+  .new-year-gift-tall { width: 88px; }
+  .new-year-gift-small { width: 60px; }
+  .new-year-pine-cone { display: none; }
 }
 
+/* Compact foliage is a separately drawn low cluster, without berries. */
 @media (max-width: 760px) {
-  .new-year-home .new-year-gifts { left: 85px; width: 126px; height: 80px; }
-  .new-year-home .new-year-gift-tall { width: 68px; }
-  .new-year-home .new-year-gift-low { width: 84px; }
-  .new-year-home .new-year-connecting-lights { width: 190px; height: auto; left: 18px; }
-  .new-year-home .new-year-winter-plane { inset: -45px 0 0; }
-  .new-year-home .new-year-winter-crystal { width: 160px; right: -40px; }
-
-  .new-year-home .new-year-snow-particle:nth-child(n + 5) {
-    display: none;
-  }
-
-  .new-year-home .new-year-micro-light:nth-child(n + 2) {
-    display: none;
-  }
-
-  .new-year-home .new-year-micro-lights-breathing .new-year-micro-light:first-child {
-    animation: none;
-    opacity: .94;
-  }
-
-  .holiday-theme-new-year .new-year-home {
-    --ny-bough-width: 105px;
-    --ny-bough-height: 65px;
-    --ny-bough-bottom: 24px;
-  }
+  .new-year-fir-left { left: -4px; top: 193px; width: 170px; }
+  .new-year-fir-right { display: none; }
+  .new-year-gifts { right: 0; top: 200px; width: 91px; height: 66px; }
+  .new-year-gift-tall { width: 63px; right: 8px; bottom: 0; }
+  .new-year-gift-small { width: 44px; bottom: -1px; }
 }
 
 @media (max-width: 520px) {
-  .new-year-home .new-year-winter-plane,
-  .new-year-home .new-year-connecting-lights,
-  .new-year-home .new-year-gift-low { display: none; }
-  .new-year-home .new-year-gifts {
-    left: min(94px, calc(100% - 238px));
-    bottom: 12px;
-    width: 44px;
-    height: 48px;
-  }
-  .new-year-home .new-year-gift-tall { width: 44px; }
-
-  .new-year-home .new-year-snow-field {
-    display: none;
-  }
-
-  .new-year-home .new-year-baubles {
-    display: none;
-  }
-
-  .holiday-theme-new-year .new-year-home {
-    --ny-bough-width: 112px;
-    --ny-bough-bottom: 20px;
-    --ny-balance-reserve: 180px;
-  }
-
-  /* Tuck the connected bough beneath the card's lower-left edge. Derive its
-     height from the original viewBox, including when balance clearance caps
-     the width on narrow screens; never squeeze or crop individual sprays. */
-  .new-year-home .new-year-composition-bough {
-    height: auto;
-    aspect-ratio: 180 / 100;
-  }
+  .new-year-fir-left { left: 0; top: 166px; width: 142px; }
+  .new-year-gifts { right: 186px; top: 214px; width: 57px; height: 55px; }
+  .new-year-gift-tall { width: 50px; right: 2px; bottom: 0; }
+  .new-year-gift-small { display: none; }
+  .new-year-home .transport-card > .new-year-card-snow { top: -7px; height: 17px; }
 }
 
-/* Keep the complete static composition while removing atmospheric motion. */
+@media (max-width: 360px) {
+  .new-year-fir-left { top: 176px; width: 128px; }
+  .new-year-gifts { top: 217px; height: 50px; }
+  .new-year-gift-tall { width: 43px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .new-year-home .new-year-snow-field {
-    display: none;
-  }
-
-  .new-year-home .new-year-micro-light {
-    animation: none;
-    opacity: .94;
-  }
-
-  .new-year-home .new-year-composition,
-  .new-year-home .new-year-composition * {
-    animation: none;
-    transition: none;
-  }
+  .new-year-composition,
+  .new-year-composition *,
+  .new-year-card-snow { animation: none; transition: none; }
 }
 
 @media (forced-colors: active) {
-  .new-year-home .new-year-composition {
-    display: none;
-  }
-}
-
-/* A single quiet frost growth connects the hero to the lower page. Its paint
-   stays in the unused outer gutter, never behind news headings or cards. */
-.new-year-news {
-  position: relative;
-}
-
-.new-year-section-frost {
-  display: none;
-  position: absolute;
-  top: 12px;
-  left: 0;
-  width: min(160px, calc((100% - 1240px) / 2 - 20px));
-  height: 184px;
-  background: url("/static/img/holiday/new-year/section-frost.svg?v=1") left top / 160px 184px no-repeat;
-  opacity: .32;
-  pointer-events: none;
-  user-select: none;
-}
-
-@media (min-width: 1360px) {
-  .new-year-section-frost {
-    display: block;
-  }
-}
-
-@media (forced-colors: active) {
-  .new-year-section-frost {
-    display: none;
-  }
+  .new-year-composition,
+  .new-year-card-snow { display: none; }
 }

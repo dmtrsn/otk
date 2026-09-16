@@ -26,7 +26,7 @@ func main() {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(static))))
 	mux.HandleFunc("GET /holiday-theme-new-year.css", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/css")
-		_, _ = fmt.Fprint(w, web.HolidayThemeStylesheet(newYearPalette()))
+		_, _ = fmt.Fprint(w, web.HolidayThemeStylesheet(newYearPalette(), domain.HolidayThemeNewYear))
 	})
 	mux.HandleFunc("GET /review-transport-card.css", func(w http.ResponseWriter, r *http.Request) {
 		data := reviewData("new-year")
@@ -193,6 +193,20 @@ func reviewPage(r *http.Request, data *web.ViewData) string {
 	}
 	q := r.URL.Query()
 	data.TransportCardStylesheetURL = "/review-transport-card.css?" + q.Encode()
+	if q.Get("user") == "admin" {
+		data.User = &domain.User{Login: "admin", Role: domain.RoleAdmin}
+	}
+	if q.Get("branding") == "long" {
+		data.Branding.ShortName = "ОТК Самарской области"
+		data.Branding.FullName = "Объединённая транспортная карта Самары и Самарской области"
+		data.Branding.LogoURL = "/static/img/logo.svg"
+		data.Branding.LogoConfigured = true
+	}
+	if q.Get("menu") == "full" {
+		for _, label := range []string{"Новости", "О компании", "Контакты"} {
+			data.Menu = append(data.Menu, web.MenuItem{Item: domain.NavigationItem{Label: label, TargetType: domain.NavigationTargetCustomURL}, URL: "/contacts"})
+		}
+	}
 	if q.Get("intensity") == "medium" {
 		data.HolidayTheme.Effects.Intensity = domain.HolidayThemeIntensityMedium
 	}

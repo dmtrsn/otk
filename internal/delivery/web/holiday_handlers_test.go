@@ -544,3 +544,29 @@ func configureActiveHolidayTheme(repository *holidayThemeWebRepository, key doma
 		UpdatedAt: updatedAt.Add(-time.Hour),
 	}
 }
+
+func TestNewYearPaletteKeepsNativeShadesAndCustomColors(t *testing.T) {
+	server, _ := newHolidayThemeWebServer(t)
+	settings, err := server.holiday.Settings(context.Background(), domain.User{Role: domain.RoleAdmin})
+	if err != nil {
+		t.Fatal(err)
+	}
+	palette := settings.Themes[0].Theme.Palette
+	css := HolidayThemeStylesheet(palette, domain.HolidayThemeNewYear)
+	for _, token := range []string{"--blue-600: #1382c4;", "--blue-800: #075589;", "--muted: #637685;", "--theme-hero-background-start: #f7fbfe;"} {
+		if !strings.Contains(css, token) {
+			t.Errorf("native shade missing: %s", token)
+		}
+		if strings.Contains(HolidayThemeStylesheet(palette, domain.HolidayThemeSpring), token) {
+			t.Errorf("New Year shade leaked into another theme: %s", token)
+		}
+	}
+	palette.Primary = "#125080"
+	palette.PrimaryDark = "#123456"
+	palette.Text = "#102030"
+	palette.HeroBackground = "#FAF5ED"
+	custom := HolidayThemeStylesheet(palette, domain.HolidayThemeNewYear)
+	if custom != HolidayThemeStylesheet(palette) {
+		t.Fatal("New Year changed customized palette values")
+	}
+}

@@ -61,7 +61,7 @@ func TestNewYearReviewRendersRealPagesAndCMSVariants(t *testing.T) {
 						t.Errorf("missing %s", marker)
 					}
 				}
-			} else if strings.Contains(body, "new-year-composition") || !strings.Contains(body, "new-year-footer-art-quiet") {
+			} else if strings.Contains(body, "new-year-composition") || !strings.Contains(body, "new-year-footer-art") {
 				t.Fatal("interior review must use the quiet treatment")
 			}
 		})
