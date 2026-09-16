@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Mobile evergreen responsive correction (user-authorized follow-up)
+Header/footer artwork rebuild (user-authorized follow-up)
 
 ## Phase status
 
@@ -41,6 +41,75 @@ review are implemented. Phase 9 is COMPLETE: responsive integration, quiet
 interiors and faithful production-rendered preview are verified. Phase 10 is
 COMPLETE: two fresh visual passes, scoped cleanup audit and final checks are recorded
 in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
+
+## Header/footer rebuild checkpoints — 2026-09-16
+
+- Recovery: clean worktree and index at `c48c656`; all redesign and Holiday
+  Theme documents read, unstaged/staged diffs and recent history inspected.
+- Root cause, before edits: actual production-template Chrome screenshots at
+  1920/1366/768/390 show flat foliage drawn into shallow canvases. Header
+  renders at native 144×14; footer at native 160×28 / 112×22. SVG viewBoxes
+  match intrinsic dimensions, default `xMidYMid meet` applies, and there are
+  no nonuniform transforms or reused homepage assets. Dense shallow path
+  geometry produces the perceived flattening; CSS cannot repair that drawing.
+  The 390 footer box is 88×18 for a 112×22 SVG: a small box-ratio mismatch,
+  with SVG meet letterboxing, not the principal visual defect. Object-fit is
+  default fill, object-position centered; wrapper clipping does not cause the
+  desktop defect. Header is deliberately absent below 1560, not squeezed.
+- Evidence: `/tmp/ny-edge-before.json` and matching header/footer PNGs.
+- PASS 1 COMPLETE: removed fixed wrapper/image heights, retained width-driven
+  intrinsic images, added explicit SVG meet and contain. Chrome at all four
+  widths confirms native ratios; 390 footer is now 88×17.28 instead of 88×18.
+  The flat drawing remains visibly flat, confirming geometry as the root cause.
+  Evidence: `/tmp/ny-edge-pass1.json` and matching PNGs.
+- PASS 2 COMPLETE: new 240×96 header drawing with independently curved,
+  overlapping needle fans and two static capsule lamps. Render width capped at
+  192 (height 76.8), below the utility bar at y=30 and fully inside the outer
+  gutter. First draft exposed the central stem and lost upper needles behind
+  the opaque utility bar; both corrected before completion. Actual Enter-open
+  dropdown inspected, central navigation/account/logo remain clear.
+  Evidence: `/tmp/ny-edge-header-detail.png`, `/tmp/ny10-edge-pass2-dropdown.png`.
+- Continuation recovery: inspected worktree diff, staged diff (empty), and this
+  status after the user resumed. Six scoped modified files; no lost/unrelated
+  changes. Preserve the completed passes and the integrated footer draft.
+- PASS 3 COMPLETE: independent 240×88 outer-left footer and 144×48 compact
+  fan integrated. Compact stem-covering foliage strengthened after actual-size
+  review. The fuller corner appears at ≥1800 only, outside footer columns;
+  laptop/tablet use 144×48, mobile 120×40. No mirrored header or homepage paths.
+  Scrolled 1920/1366/768/390 renders inspected: measured clearance 84.5px
+  horizontal wide / 16px vertical laptop/tablet / 24px mobile. Intrinsic ratios,
+  pointer-inert descendants, loaded assets and native content geometry pass.
+  Real Enter/Escape dropdowns and pointer mobile menus pass; no blocked controls
+  or overflow, zero running animations under reduced motion.
+  Evidence: `/tmp/ny-edge-pass3-final-audit.json`, `/tmp/ny10-edge-pass3-final-*`.
+- PASS 4 COMPLETE: boundary matrix, interior/custom-card/static checks and
+  final scope audit pass. Asset URLs versioned at v2;
+  dedicated stylesheet cache version advanced to v3, existing tests updated.
+- PASS 4 checkpoint: 1801/1800/1799, 1561/1560/1559, 981/980, 760,
+  521/520 and exact 320 all pass image-ratio, content-clearance, loaded-asset,
+  unchanged functional-geometry, overflow and navigation checks. Minimum header
+  clearance 16px; wide footer 24.5px at its threshold. Reduced motion reports
+  zero animations. Required `make check`, `make build`, JS syntax and
+  `git diff --check` pass. Interior/configured/static smoke also passes.
+  Evidence: `/tmp/ny-edge-pass4-boundaries-audit.json` and matching PNGs.
+- Final continuation recovery: eight expected modified files, empty staged diff;
+  completed artwork and prior test results preserved. Recovered static audit
+  from disk; race-test completion output was lost with the tool session, so
+  reran that check with a durable temporary log rather than assuming success.
+- Static verification COMPLETE at 1920/390: content interior (no home objects),
+  custom card/icon/background/colors/hidden title, effects-off, no-JS and forced
+  colors pass. All assets load; no overflow or running animations under reduced
+  motion. Forced colors hides decoration. SVG geometry bounds fit their native
+  viewBoxes with no clipped needles. `/tmp/ny-edge-static-audit.json` records it.
+- Scope audit COMPLETE: accepted homepage template, evergreen, Santa hat,
+  composition CSS/template, transport-card template, shared partials/CSS/JS
+  byte-identical to `c48c656`. Only eight scoped files changed. Each SVG is
+  self-contained, with 73/68/48 bounded elements; no raster, cloned symbols,
+  filters, motion, external references or runtime drawing. No service, database,
+  administrator settings or other-theme implementation changed.
+- User scope supersedes the old header/footer envelopes and their prior visual
+  acceptance only. ALL accepted homepage art, hat, composition and configurable
+  card output are LOCKED, including the accepted mobile correction.
 
 ## Completed
 
@@ -443,9 +512,15 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## In progress
 
-- None. The mobile evergreen correction and all requested checks are complete.
+- None. All four passes, static checks, scope audit and required checks are complete.
 
 ## Decisions
+
+- Current header/footer follow-up supersedes the original shallow envelopes:
+  dedicated, naturally proportioned drawings; static capsule lights; header in
+  the upper-right gutter below the utility bar, omitted below its fit threshold;
+  fuller footer in the wide left gutter and separately composed compact footer
+  in existing upper padding. No added layout space or shared navigation changes.
 
 - This user-authorized follow-up supersedes only the earlier ≤520 terminal-tip
   composition. Preserve the approved full bough and hat; use a single existing
@@ -510,6 +585,10 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Header/footer follow-up: three dedicated edge SVGs, `new-year-garlands.css`,
+  header/footer hook template, layout stylesheet cache version, existing renderer
+  URL expectations, and this status. Accepted homepage files remain unchanged.
 
 - Mobile correction: `new-year-composition.css` (≤520 proportional envelope),
   composition template (remove mobile tip source), layout (composition CSS cache
@@ -611,6 +690,16 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Header/footer rebuild: `make test` (race detector) PASS, recorded in
+  `/tmp/ny-edge-race.log`. `make check` (format, vet, all Go tests including
+  renderer/template/configuration coverage), `make build`, JS syntax and
+  `git diff --check` PASS. Browser Enter/Escape dropdown and pointer mobile-menu
+  checks pass at all 16 reviewed viewport widths. No standalone JS unit runner.
+- Reproduction: build/run `./cmd/holidayreview`; review `/new-year` using
+  `/tmp/ny-edge-audit.mjs` and `/tmp/ny-edge-static.mjs`. Chrome review covers
+  actual production templates/embedded assets, not mockups. Evidence remains
+  temporary under `/tmp/ny-edge-*` and `/tmp/ny10-edge-*`.
 
 - Mobile correction: `make check` (format/vet/tests), `make build`, and
   `git diff --check` PASS. Used installed Go binaries through
@@ -740,6 +829,16 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Known issues
 
+- Header/footer rebuild: no known in-scope defect after four passes. Review used
+  local headless Chrome, representative fixtures and mobile emulation; physical
+  devices/Safari and native browser zoom were not exercised. Header remains
+  deliberately absent below 1560px to keep narrow navigation clear.
+- Replacement edge SVGs total 135,443 source bytes (49,847 bytes when gzip-tested
+  locally; not a claim about production transfer encoding). They exceed the
+  original 40KB design target, as did earlier accepted artwork; the new detailed
+  foliage increases that existing exception. Files are embedded/cacheable and
+  static, without filters or added animation/JS. Homepage asset bytes unchanged.
+
 - No known in-scope final visual acceptance defect remains. Browser checks use the production
   renderer and generated CSS with representative fixtures, not a live CMS
   database or logged-in production admin session. Saved-setting behavior is
@@ -758,35 +857,22 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Next exact step
 
-Commit `fix: refine mobile new year evergreen composition` and STOP.
-No next implementation phase is authorized; header/footer work is NOT STARTED
-in this follow-up and must not begin.
+Commit `fix: rebuild new year header and footer decorations`, then STOP.
+Next implementation phase: NOT STARTED; no following phase is authorized.
 
 ## Do not redo
 
-- This follow-up locks the approved Santa hat and desktop evergreen/composition.
-  No header/footer, ornaments, snow, other themes or SVG artwork changes.
-
-
-- Do not recreate the workflow or redo the Phase 1 art-direction decision.
-- Do not derive artwork, colors, composition, placement, or animation from
-  existing New Year assets or historical visual descriptions.
-- Do not discard existing work or reset/clean the repository during recovery.
-- Do not copy reference-theme art, alter administrator content, or modify other
-  themes and shared navigation.
-- Only this mobile correction is authorized. Preserve accepted work; stop after its commit.
-- Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
-  for Phase 3. Use only the accepted Winter Atelier specification.
+- Accepted Santa hat, homepage evergreen (desktop AND mobile), transport-card
+  hero composition and administrator-configurable content are LOCKED.
+- No shared navigation, JavaScript, other-theme or configuration redesign.
 
 ## Last checkpoint
 
-- Date: 2026-09-16. Mobile evergreen correction COMPLETE; phases 1–10 preserved.
-- Recovery baseline: clean worktree/index at `0277d17`.
-- All three requested visual passes, additional narrow/reduced-motion checks,
-  `make check`, `make build`, and `git diff --check` passed.
-- Approved desktop branch/composition and Santa hat unchanged. No header/footer,
-  ornament, snow, shared infrastructure, or other Holiday Theme changes.
-- Commit: `fix: refine mobile new year evergreen composition`. STOP.
+- 2026-09-16: header/footer rebuild COMPLETE; recovery baseline `c48c656`.
+- Root cause explained before editing; all four requested visual passes complete.
+- `make check`, `make test`, `make build`, JavaScript syntax/browser interaction
+  checks and `git diff --check` PASS. Locked homepage remains unchanged.
+- Commit: `fix: rebuild new year header and footer decorations`. STOP.
 
 ## Recovery protocol
 

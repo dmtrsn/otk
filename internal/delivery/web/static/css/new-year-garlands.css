@@ -4,18 +4,16 @@ body.holiday-theme-new-year {
   min-width: 0;
 }
 
-/* Winter Atelier edge artwork. The actual header rows remain content-only.
-   A 144px fragment needs a 160px outer gutter (1240 + 2 × 160 = 1560).
-   This is an artwork fit threshold, not a new navigation/layout breakpoint. */
+/* Dedicated upper-right corner. Its width fits entirely in the outer gutter;
+   intrinsic height keeps every needle proportional. Rows retain their geometry.
+   Below the fit threshold, leave the compact navigation undecorated. */
 .new-year-header-art {
   display: none;
   position: absolute;
-  top: 100%;
+  top: 30px;
   right: 8px;
   z-index: 0;
-  width: 144px;
-  height: 14px;
-  overflow: hidden;
+  width: min(192px, calc((100% - 1240px) / 2 - 24px));
 }
 
 .new-year-header-art,
@@ -31,7 +29,8 @@ body.holiday-theme-new-year {
 .new-year-footer-art img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 /* Elevate the existing row without changing any internal positioning,
@@ -50,8 +49,8 @@ body.holiday-theme-new-year {
   }
 }
 
-/* Separate, flatter left-growing bough in the native 64px upper padding.
-   Its 12–40px envelope leaves 24px before content; no added footer height. */
+/* Dedicated compact fan in the native 64px upper padding: 48px of art,
+   then 16px of breathing room. Wide screens use the fuller outer-corner art. */
 .holiday-theme-new-year .site-footer {
   position: relative;
 }
@@ -64,23 +63,17 @@ body.holiday-theme-new-year {
 
 .new-year-footer-art {
   position: absolute;
-  top: 12px;
+  top: 0;
   left: max(20px, calc((100% - 1240px) / 2));
   z-index: 0;
-  width: 160px;
-  height: 28px;
-  overflow: hidden;
+  width: 144px;
 }
 
-.new-year-footer-art-quiet {
-  width: 112px;
-  height: 22px;
-}
-
-@media (max-width: 980px) {
-  .new-year-footer-art {
-    width: 112px;
-    height: 22px;
+/* 1240px content + two 280px gutters. The 240px artwork stays outside text. */
+@media (min-width: 1800px) {
+  .new-year-footer-art:not(.new-year-footer-art-quiet) {
+    left: 8px;
+    width: 240px;
   }
 }
 
@@ -92,8 +85,7 @@ body.holiday-theme-new-year {
 
 @media (max-width: 520px) {
   .new-year-footer-art {
-    width: 88px;
-    height: 18px;
+    width: 120px;
   }
 }
 

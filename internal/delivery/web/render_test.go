@@ -777,7 +777,7 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
 		`href="/static/css/new-year-composition.css?v=5"`,
-		`href="/static/css/new-year-garlands.css?v=2"`,
+		`href="/static/css/new-year-garlands.css?v=3"`,
 		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-composition" aria-hidden="true" data-holiday-decoration`,
@@ -1016,8 +1016,8 @@ func TestNewYearGlobalDecorationsStayOutOfOtherThemeAndPageContent(t *testing.T)
 	if strings.Count(body, `data-holiday-decoration`) != 2 ||
 		!strings.Contains(body, `class="new-year-header-art"`) ||
 		!strings.Contains(body, `class="new-year-footer-art new-year-footer-art-quiet"`) ||
-		!strings.Contains(body, `src="/static/img/holiday/new-year/footer-bough-compact.svg"`) ||
-		!strings.Contains(body, `/static/css/new-year-garlands.css?v=2`) {
+		!strings.Contains(body, `src="/static/img/holiday/new-year/footer-bough-compact.svg?v=2"`) ||
+		!strings.Contains(body, `/static/css/new-year-garlands.css?v=3`) {
 		t.Error("interior page must retain only the header and quieter static footer")
 	}
 	for _, marker := range []string{"new-year-home", "new-year-santa-hat", "new-year-composition", "new-year-baubles", "new-year-snow-", "new-year-micro-light", "footer-bough.svg"} {
