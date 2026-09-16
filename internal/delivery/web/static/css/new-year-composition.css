@@ -285,7 +285,7 @@
   }
 }
 
-/* Static foundation; later motion must stay in its own bounded layer. */
+/* Keep the complete static composition while removing atmospheric motion. */
 @media (prefers-reduced-motion: reduce) {
   .new-year-home .new-year-snow-field {
     display: none;

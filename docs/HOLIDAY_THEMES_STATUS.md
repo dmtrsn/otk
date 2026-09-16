@@ -3,11 +3,25 @@
 ## Current New Year redesign checkpoint — Winter Atelier
 
 The authoritative current state is [NEW_YEAR_REDESIGN_STATUS.md](NEW_YEAR_REDESIGN_STATUS.md).
-Phase 9 responsive/interior/preview integration is COMPLETE; Phase 10 is
-NOT STARTED. Viewport, CMS/preview, navigation and reduced-motion checkpoints
-are recorded there. Accepted static artwork is unchanged.
+All ten redesign phases are COMPLETE. Phase 10 final visual acceptance includes
+two fresh Chrome passes, a scoped cleanup audit and passing build/test checks.
+See [final acceptance](NEW_YEAR_REDESIGN_ACCEPTANCE.md) for findings, coverage
+and limits. Accepted static artwork is unchanged.
 Earlier New Year entries below are historical and do not override the current
 [design brief](NEW_YEAR_REDESIGN_DESIGN.md).
+
+## New Year Phase 10 — final visual acceptance (completed)
+
+- Reviewed desktop 1920, laptop 1366, tablet 768, narrow 390/320, real dropdown
+  and mobile navigation, transport stage, header/footer, interior and configured
+  preview. Reduced-motion and frozen-animation views retain a finished design.
+- PASS 1 found no major visual defect; PASS 2 retained accepted spacing, scale,
+  saturation, shadows, highlights and glow after native-size/detail inspection.
+- Updated a stale comment. Cleanup audit retained both live snow durations,
+  all six SVGs, used properties, distinct animations and required responsive rules.
+- `make check`, `make test` (race), `make build`, JavaScript syntax/browser
+  navigation and `git diff --check` pass. Shared infrastructure and other themes
+  remain unchanged. All redesign phases COMPLETE; stop after final commit.
 
 ## New Year Phase 9 — responsive integration (completed)
 

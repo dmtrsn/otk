@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 9 — Responsive / interior pages / preview
+Phase 10 — Final visual acceptance
 
 ## Phase status
 
@@ -19,7 +19,7 @@ COMPLETE
 | Phase 7 — Header / footer garlands | COMPLETE |
 | Phase 8 — Snow / lights / motion | COMPLETE |
 | Phase 9 — Responsive / interior pages / preview | COMPLETE |
-| Phase 10 — Final visual acceptance | NOT STARTED |
+| Phase 10 — Final visual acceptance | COMPLETE |
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
@@ -39,9 +39,44 @@ separate static header/footer artwork is integrated. Phase 8 is COMPLETE:
 bounded snow, hero micro-lights, reduced motion and the scoped performance
 review are implemented. Phase 9 is COMPLETE: responsive integration, quiet
 interiors and faithful production-rendered preview are verified. Phase 10 is
-NOT STARTED.
+COMPLETE: two fresh visual passes, scoped cleanup audit and final checks are recorded
+in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Completed
+
+- Recovery verification COMPLETE, 2026-09-16: rebuilt the production-template
+  preview; repeated required home/menu/footer/interior/configured-preview views,
+  frozen detail and reduced-motion passes. No visual acceptance defect remains.
+  Corrected the proposed removal of live snow durations before final checks.
+
+- Phase 10 final COMPLETE: post-cleanup 1920/1366/768/390/320 home/menu/footer
+  and reduced-motion checks pass; effects-off/no-JS/forced-color smoke passes
+  seasonal-art checks at 1920/320. All required checks and race tests pass.
+  Full findings and limits: [final acceptance](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
+
+- Phase 10 PASS 2 COMPLETE: frozen stage screenshots and enlarged foliage/hat
+  details reviewed alongside native-scale views. Retained spacing and scale,
+  muted cranberry/evergreen saturation, soft cuff contact, satin highlights,
+  and local 7px/.14-alpha bulb glow. No concrete visual defect required a
+  design adjustment. Mobile terminal foliage remains a complete silhouette.
+- Phase 10 cleanup audit: replaced a stale pre-motion comment. Recovery found
+  that the proposed duration removals affect particles 2 and 6, so both live
+  declarations are retained. No asset, selector, custom property, keyframe or
+  responsive rule is orphaned.
+  Shared Holiday Theme infrastructure and other themes remain untouched.
+
+- Phase 10 PASS 1 COMPLETE: fresh Chrome at 1920/1366/768/390/320,
+  real Enter/Escape dropdowns and mobile menu, scrolled footer, stage and
+  configured image/icon preview. Hat cuff contacts the rim with icon clear;
+  dense asymmetric foliage and satin ornaments remain subordinate to the card.
+  No major acceptance defect, overflow or blocked sampled controls found.
+  Content interiors at 1920/1366/768/320 retain quiet edges and zero motion.
+  Reduced motion reports zero running animations at all five home widths.
+  Exact-320 geometry differs only when disabling the accepted narrow-body fix.
+
+- Phase 10 recovery: clean worktree/index at `7c28190`; history agrees with
+  Phase 9 completion. User authorized final acceptance and the final commit.
+  Recovered the accepted Winter Atelier brief, implementation and review harness.
 
 - Phase 9 final group COMPLETE: 15-width breakpoint matrix at 1920/1366/
   1181/1180/1179/981/980/979/761/760/759/521/520/519/320 with the original
@@ -376,9 +411,14 @@ NOT STARTED.
 
 ## In progress
 
-- None. Phase 9 COMPLETE; Phase 10 NOT STARTED.
+- None. Both recovery visual passes and final checks are complete; ready for
+  the requested Phase 10 commit. No further redesign phase is pending.
 
 ## Decisions
+
+- Phase 10: both visual passes found no concrete defect warranting an artwork
+  or layout adjustment. Preserve the accepted concept and fine-polish values;
+  cleanup changes only a stale comment; live snow durations remain intact.
 
 - Phase 9 preserves Winter Atelier exactly. Existing responsive composition
   already supplies separate terminal foliage and density reductions; the only
@@ -433,6 +473,9 @@ NOT STARTED.
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Phase 10: `new-year-composition.css` (stale comment only),
+  `NEW_YEAR_REDESIGN_ACCEPTANCE.md`, this status and Holiday Theme status.
 
 - Phase 9 final: New Year garland stylesheet (scoped narrow-body fix), layout
   cache version, development review command and tests, shared exported palette/
@@ -526,6 +569,10 @@ NOT STARTED.
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Phase 10: `make check`, `make test` (race), `make build`, JS syntax and
+  `git diff --check`: PASS. Browser navigation JS and both visual passes pass.
+  Fresh evidence, coverage and reproduction details are in the acceptance report.
 
 - Phase 9: `make check`, `make test`, `make build`,
   `node --check internal/delivery/web/static/js/app.js`, `git diff --check`: PASS.
@@ -641,13 +688,13 @@ NOT STARTED.
 
 ## Known issues
 
-- No known Phase 9 integration defect remains. Browser checks use the production
+- No known in-scope final visual acceptance defect remains. Browser checks use the production
   renderer and generated CSS with representative fixtures, not a live CMS
   database or logged-in production admin session. Saved-setting behavior is
   covered by existing handler/service tests; no production settings were changed.
 - Screenshots/JSON under `/tmp` are ephemeral. Native browser zoom and a real
-  mobile device were not exercised in this phase. Full final acceptance belongs
-  to Phase 10 and is NOT STARTED.
+  mobile device were not exercised in this phase. Phase 10 rendered acceptance
+  is COMPLETE; see the final report for the precise coverage and limits.
 - Existing accepted artwork totals 71,971 SVG source bytes, above the design's
   40KB target (recorded in Phase 7). Phase 9 adds no asset and preserves that
   existing exception. No compression or asset redesign was attempted.
@@ -659,9 +706,8 @@ NOT STARTED.
 
 ## Next exact step
 
-STOP after committing `fix: complete new year responsive integration`.
-Phase 9 is COMPLETE. Phase 10 — Final visual acceptance is NOT STARTED and
-requires separate explicit authorization.
+Commit `fix: complete new year redesign acceptance` and STOP.
+All ten phases are COMPLETE; no further redesign phase is pending.
 
 ## Do not redo
 
@@ -671,18 +717,19 @@ requires separate explicit authorization.
 - Do not discard existing work or reset/clean the repository during recovery.
 - Do not copy reference-theme art, alter administrator content, or modify other
   themes and shared navigation.
-- Phase 9 is authorized. Preserve all accepted artwork; do not begin Phase 10.
+- Phase 10 is authorized. Preserve the accepted concept; stop after its commit.
 - Do not restore, hide, or reuse the removed New Year markup/CSS as the basis
   for Phase 3. Use only the accepted Winter Atelier specification.
 
 ## Last checkpoint
 
-- Date: 2026-09-15. Phases 1–9 COMPLETE; Phase 10 NOT STARTED.
-- Recovery baseline: clean `42a023a` (`feat: add new year atmosphere`).
-- Desktop, laptop, tablet, narrow mobile, interior, preview/CMS and motion
-  groups complete. Accepted SVGs, hat, hero composition, shared navigation/JS
-  and other theme implementations unchanged. All required checks pass.
-- Commit: `fix: complete new year responsive integration`. STOP.
+- Date: 2026-09-16. Phases 1–10 COMPLETE.
+- Recovery baseline: `7c28190` plus the preserved uncommitted Phase 10 report
+  and cleanup. Repeated both visual passes and final checks successfully.
+- Corrected the recovered cleanup: retain live durations for snow particles
+  2 and 6. Only the stale pre-motion comment changes in production code.
+- Accepted art/concept, shared infrastructure and other themes unchanged.
+- Commit: `fix: complete new year redesign acceptance`. STOP.
 
 ## Recovery protocol
 
