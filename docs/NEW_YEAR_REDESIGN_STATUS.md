@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Header/footer artwork rebuild (user-authorized follow-up)
+Homepage composition completion (user-authorized art-direction follow-up)
 
 ## Phase status
 
@@ -25,6 +25,12 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETE.
 
 ## Goal
 
+Current homepage follow-up COMPLETE: a two-parcel still life, three steady
+connecting micro-lights and one subtle cropped winter crystal complete the
+accepted bough/hat scene. All three requested passes and final checks complete.
+Historical phase records below are retained; this follow-up changes homepage
+composition only and preserves the locked artwork, header/footer and CMS output.
+
 Follow the phase-gated New Year rebuild while preserving administrator
 configuration, shared Holiday Theme infrastructure, and every other theme.
 The authoritative visual specification is
@@ -41,6 +47,147 @@ review are implemented. Phase 9 is COMPLETE: responsive integration, quiet
 interiors and faithful production-rendered preview are verified. Phase 10 is
 COMPLETE: two fresh visual passes, scoped cleanup audit and final checks are recorded
 in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
+
+## Homepage composition checkpoints — 2026-09-16
+
+- Recovery: clean worktree/index at `32e93c9`; all New Year and Holiday Theme
+  documents, unstaged/staged diffs and recent commits inspected. Prior work complete.
+- Before-code critique: actual Chrome production-template renders at 1920/1366
+  and mobile 390 show oversized cool negative space above/right of the card and
+  an unsupported lower center between foliage and balance. Typography already
+  anchors the left column. Hat upper-right and foliage lower-left form a strong
+  diagonal but two isolated endpoints; the small baubles cannot ground the scene.
+- Selected only three supporting ideas: two dimensional navy/ivory gifts at the
+  foliage's lower-right edge (weight/third triangle point); delicate static warm
+  light strand (connection/shared illumination); one faint cropped snow crystal
+  behind the upper-right stage (cool depth). Retain existing snow/bauble counts.
+- User instruction supersedes historical prohibitions on gifts/background geometry
+  and the old homepage composition lock. Hat/evergreen ARTWORK and attachment,
+  mobile bough correction, header/footer and all administrator output remain locked.
+- PASS 1 COMPLETE: actual 1920/1366/768/390 renders reviewed. Two rough gifts
+  at stage x=145–315, bottom=0 ground the lower middle without reaching balance;
+  strand joins the bough to them. Faint 260px crystal occupies upper-right negative
+  space, cropped at the outer edge. Mobile retains one 44px gift beside the bough.
+  The original hat/foliage diagonal now has a third point; copy remains untouched.
+  Evidence: `/tmp/ny-home-pass1-*.png`, `/tmp/ny-edge-home-pass1-header-*.png`.
+- Remaining after PASS 1: gifts are deliberately rough flat block-ins; strand
+  needs shaped bulbs, crystal needs faceted detail/softer contrast. No extra
+  objects needed. PASS 2 IN PROGRESS: polish those three existing additions.
+- PASS 2 COMPLETE: polished both internal gift SVGs with perspective lids,
+  matte face gradients/paper fibers, asymmetric open satin bows, folded tails
+  and local contact shadows. Navy/champagne and ivory/evergreen echo existing
+  pigments without competing red. Four static capsule lamps share a delicate
+  wire; faceted low-opacity crystal replaces the rough line silhouette.
+  Inspected native 1920/1366, 768, 521 and 390 renders. No extra objects needed.
+  Evidence: `/tmp/ny-home-pass2-*.png`, `/tmp/ny-edge-home-pass2-header-*.png`.
+- PASS 3 browser finding: at the narrow two-column 981px layout the balance
+  chip concealed the second gift. Added a ≤1180 reserve-aware gift position and
+  reduced parcel sizes; the 980px stacked layout restores its own proportions.
+  No functional content or locked asset moved. Recheck these boundaries next.
+- Remaining after PASS 2: soften crystal one more step, reduce the tablet tall
+  parcel slightly so its bow clears the card, verify narrow boundaries and
+  configuration/static states. PASS 3 IN PROGRESS: integration and scope audit.
+- Planned files: composition template/CSS, two gift SVGs, winter crystal SVG,
+  stylesheet version and existing renderer expectations, this status.
+- Next exact step: tune final contrast/clearance, run browser matrix and required checks.
+
+## Homepage restart recovery — 2026-09-16
+
+- Re-read AGENTS, plan, status and design; inspected full scoped diff, empty
+  staged diff, all eight expected paths and history. HEAD remains `32e93c9`.
+  No unrelated edits or lost SVG work found. Preserve all current artwork.
+- COMPLETE: pre-edit critique, PASS 1 composition and PASS 2 artwork. PASS 3
+  already softened crystal to .14, reduced the tablet parcel and removed the
+  unnecessary fourth trailing lamp/wire (three new steady lamps remain).
+- PARTIAL: PASS 3 integration. `/tmp/ny10-results-home-pass3.json` confirms
+  pointer safety, unchanged functional geometry and no overflow at 14 widths;
+  however its new gift-gap measurement reveals -18.8px at 1181, just above the
+  smaller-gift breakpoint. The 981 correction passes with 16px clearance.
+- Interrupted: browser custom-card/interior/static sequence after the completed
+  `/tmp/ny10-results-home-accepted.json`; no completed custom/static evidence.
+  `make check` and `make build` logs pass; race log is incomplete, so no race
+  success is assumed. Local preview/browser processes need restarting.
+- NOT STARTED: final commit. No following phase is authorized or started.
+- Exact next step: make the base desktop gift position reserve balance clearance
+  too (retain successful positions at wider screens), rebuild local preview,
+  inspect 1181/1180/981 and desktop/mobile, finish custom/static checks and race.
+
+## Homepage recovery continuation — 2026-09-16
+
+- Corrected only base desktop gift position to reserve balance-chip clearance.
+  Actual 1181 render inspected: both gifts visible, 16px gap; wide-screen
+  composition retained. The SVG artwork and locked elements were not recreated.
+- `make check`, `make build`, `make test` (race) and `git diff --check` PASS
+  after recovery; completion confirmed from process exit and durable logs.
+- Repeating the final browser matrix in isolation before custom/static checks;
+  an overlapping browser-driver attempt was cancelled, its evidence not accepted.
+- Next exact step: wait for the isolated matrix completion, inspect/record it,
+  then run custom-card/interior/static browser checks sequentially and commit.
+
+## Homepage PASS 3 completion — 2026-09-16
+
+- PASS 3 COMPLETE: fresh isolated Chrome matrix at 1920/1366/1280/1181/1180/
+  1179/981/980/768/761/760/521/520/390/320 passes unchanged functional geometry,
+  asset loading, pointer safety, real menus, overflow and reduced motion (zero
+  running animations). Both narrow two-column boundaries now have ≥16px gift
+  clearance; minimum over the matrix is 14px on mobile. All three passes recorded.
+- Integration retained .14 crystal opacity, 68px tablet tall parcel, one 44px
+  mobile parcel and accepted connected bough. Removed the unnecessary fourth
+  trailing lamp/wire; three new static lamps remain in the lower arrangement.
+- Final visual assessment: coherent bough/gift/hat triangle; warm paper/fabric
+  and light balance the cool background. Content/card lead, negative space stays
+  around copy, mobile is deliberately simplified. No further object is needed.
+- Evidence: `/tmp/ny10-results-home-recovered.json` and matching stage/menu PNGs.
+- Next exact step: custom-card/interior/static smoke, final status/scope, commit.
+
+## Second restart recovery — 2026-09-16
+
+- Recovered the same eight scoped files at HEAD `32e93c9`; staged diff empty.
+  Re-read required instructions/design and inspected diff/history. No code or
+  artwork changes needed: all three passes and the 1181/981 corrections complete.
+- Verified durable 15-width isolated browser results and complete check/build/
+  race logs. Existing custom/interior JSON predates the isolated matrix and may
+  belong to the cancelled overlap attempt; re-run only these remaining cases.
+- The attempted remaining browser command was rejected by automatic approval
+  review because of a usage limit. It did not modify code. User explicitly
+  resumed the current phase and requested its checks/commit again.
+- PARTIAL: final custom-card/interior/static acceptance. NOT STARTED: commit.
+  Next exact step: restart local preview/Chrome, run these remaining cases
+  sequentially, record final evidence/scope, then commit and STOP.
+
+## Final acceptance continuation — 2026-09-16
+
+- Custom-card smoke COMPLETE at 1920/1181/981/390/320: image and custom icon
+  load, configured green/ivory colors and hidden title are preserved; functional
+  geometry unchanged, gifts clear balance, no overflow/blocked sampled controls,
+  reduced motion zero. `/tmp/ny10-results-home-custom-final.json`.
+- Scope recheck COMPLETE: 13 locked artwork/attachment/header/footer/shared paths
+  byte-identical to `32e93c9`; all 15 recovered viewport checks still pass.
+- Next exact step: finish interior and effects-off/no-JS/forced-colors smoke,
+  update final status, commit the eight scoped paths and STOP.
+
+## Homepage final checkpoint — 2026-09-16
+
+- COMPLETE: all three art-direction passes, recovered responsive corrections,
+  custom-card acceptance, static/interior smoke and final scope audit.
+- Interior content at 1920/390 has no homepage objects or animations, unchanged
+  functional geometry, loaded edge artwork, no overflow or blocked controls.
+- Effects-off, no-JS and forced-colors at 1920/320 PASS: complete static scene
+  where appropriate, mobile reduction preserved, decoration hidden in forced
+  colors, zero motion and overflow. Actual static desktop/mobile renders inspected.
+- Final evidence: `/tmp/ny10-results-home-recovered.json` (15 widths),
+  `/tmp/ny10-results-home-custom-final.json` (5 configured-card widths),
+  `/tmp/ny10-results-home-interior-final.json`, `/tmp/ny-home-final-static.json`,
+  matching PNGs, `/tmp/ny-home-scope.json`; review drivers remain under `/tmp`.
+- Tests PASS: `make check`, `make build`, `make test` (race), JS syntax check and
+  `git diff --check`. No production source changed after these test runs.
+- Scope: 13 locked paths byte-identical to `32e93c9`; no administrator/service/
+  persistence/shared CSS/JS/other-theme changes. Three new embedded SVGs total
+  8,484 source bytes, static/self-contained with no raster, filters or script.
+- Limits: Chrome fixtures/mobile emulation, no live CMS/database writes; physical
+  Safari/mobile hardware not exercised. Temporary evidence is not a dependency.
+- Next exact step: commit `feat: complete new year homepage composition`, STOP.
+  Next implementation phase NOT STARTED; none authorized.
 
 ## Header/footer rebuild checkpoints — 2026-09-16
 
@@ -112,6 +259,11 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   card output are LOCKED, including the accepted mobile correction.
 
 ## Completed
+
+- Homepage composition follow-up: three visual passes COMPLETE; compact navy/
+  ivory gift group, three static connecting lamps, .14-opacity winter geometry.
+  Desktop group respects balance clearance; mobile keeps only one 44px parcel.
+  Accepted hat/evergreen art and all configuration output remain unchanged.
 
 - Mobile evergreen correction COMPLETE, 2026-09-16: removed only the ≤520
   picture-source switch so mobile uses the same approved connected bough.
@@ -512,9 +664,14 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## In progress
 
-- None. All four passes, static checks, scope audit and required checks are complete.
+- None. Current phase implementation and required verification are complete; commit is next.
 
 ## Decisions
+
+- Current homepage follow-up: smallest complementary set is gifts, connecting
+  warm light and faint winter geometry; existing snow and ornaments are enough.
+  Shared warm wash stays local/subtle. Three added lamps are static. Remove
+  fourth trailing lamp and loose wire; no further motifs, new animation or JS.
 
 - Current header/footer follow-up supersedes the original shallow envelopes:
   dedicated, naturally proportioned drawings; static capsule lights; header in
@@ -585,6 +742,10 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   emits no legacy New Year artwork. Replacement artwork belongs to Phase 3+.
 
 ## Files changed
+
+- Current homepage follow-up (eight paths): this status; composition CSS and
+  template; `gift-parcel.svg`, `gift-ivory.svg`, `winter-crystal.svg`; layout's
+  composition stylesheet cache version; existing renderer expectations.
 
 - Header/footer follow-up: three dedicated edge SVGs, `new-year-garlands.css`,
   header/footer hook template, layout stylesheet cache version, existing renderer
@@ -690,6 +851,10 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
   replaced with activation/framework preservation and clean-canvas assertions.
 
 ## Tests/checks run
+
+- Current homepage follow-up: all three visual passes, 15-width acceptance,
+  custom-card/interior/static checks and locked-file comparison PASS. `make check`,
+  `make build`, `make test`, JS syntax and `git diff --check` PASS. Details above.
 
 - Header/footer rebuild: `make test` (race detector) PASS, recorded in
   `/tmp/ny-edge-race.log`. `make check` (format, vet, all Go tests including
@@ -829,6 +994,10 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Known issues
 
+- Current homepage follow-up: no known in-scope visual defect remains. Review
+  uses actual production templates with local fixtures and Chrome emulation;
+  physical mobile/Safari and native browser zoom were not exercised.
+
 - Header/footer rebuild: no known in-scope defect after four passes. Review used
   local headless Chrome, representative fixtures and mobile emulation; physical
   devices/Safari and native browser zoom were not exercised. Header remains
@@ -857,22 +1026,22 @@ in [NEW_YEAR_REDESIGN_ACCEPTANCE.md](NEW_YEAR_REDESIGN_ACCEPTANCE.md).
 
 ## Next exact step
 
-Commit `fix: rebuild new year header and footer decorations`, then STOP.
+Commit `feat: complete new year homepage composition`, then STOP.
 Next implementation phase: NOT STARTED; no following phase is authorized.
 
 ## Do not redo
 
-- Accepted Santa hat, homepage evergreen (desktop AND mobile), transport-card
-  hero composition and administrator-configurable content are LOCKED.
+- Accepted Santa hat and evergreen artwork (desktop AND mobile), header/footer
+  and administrator-configurable content are LOCKED. Only the homepage scene
+  around those assets is authorized for this follow-up.
 - No shared navigation, JavaScript, other-theme or configuration redesign.
 
 ## Last checkpoint
 
-- 2026-09-16: header/footer rebuild COMPLETE; recovery baseline `c48c656`.
-- Root cause explained before editing; all four requested visual passes complete.
-- `make check`, `make test`, `make build`, JavaScript syntax/browser interaction
-  checks and `git diff --check` PASS. Locked homepage remains unchanged.
-- Commit: `fix: rebuild new year header and footer decorations`. STOP.
+- 2026-09-16: homepage composition follow-up COMPLETE. All three visual passes,
+  final browser/static/configuration checks, required tests and scope audit PASS.
+- Eight scoped paths ready; accepted hat/evergreen/header/footer remain unchanged.
+- Commit `feat: complete new year homepage composition`, then STOP.
 
 ## Recovery protocol
 

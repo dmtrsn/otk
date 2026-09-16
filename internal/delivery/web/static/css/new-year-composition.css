@@ -1,4 +1,4 @@
-/* Accepted composition bounds. UI colors inherit the validated administrator
+/* Homepage still life. UI colors inherit the validated administrator
    palette; the evergreen's pigments are contained in its vector asset. */
 .holiday-theme-new-year .new-year-home {
   --ny-field-start: var(--theme-hero-background-start, #F4F7F6);
@@ -41,6 +41,53 @@
   z-index: var(--ny-layer-background);
   overflow: hidden;
   contain: paint;
+}
+
+/* One asymmetric still life grounds the accepted bough/hat diagonal. */
+.new-year-home .new-year-winter-plane {
+  position: absolute;
+  inset: -90px -56px 0 0;
+  overflow: hidden;
+  z-index: var(--ny-layer-background);
+  background: radial-gradient(ellipse at 33% 84%, rgba(247, 231, 202, .24), transparent 42%);
+}
+
+.new-year-home .new-year-winter-crystal {
+  position: absolute;
+  width: 260px;
+  height: auto;
+  right: -35px;
+  top: 0;
+  opacity: .14;
+  transform: rotate(12deg);
+}
+
+.new-year-home .new-year-gifts {
+  position: absolute;
+  left: min(145px, calc(100% - var(--ny-balance-reserve) - 186px));
+  bottom: 0;
+  width: 170px;
+  height: 104px;
+  z-index: var(--ny-layer-midground);
+}
+
+.new-year-home .new-year-gifts img {
+  position: absolute;
+  height: auto;
+  bottom: 0;
+}
+
+.new-year-home .new-year-gift-tall { left: 0; width: 96px; }
+.new-year-home .new-year-gift-low { right: 0; width: 112px; }
+
+.new-year-home .new-year-connecting-lights {
+  position: absolute;
+  left: 38px;
+  bottom: 8px;
+  width: 260px;
+  height: 90px;
+  z-index: var(--ny-layer-midground);
+  stroke: none;
 }
 
 /* A server-bounded field: low intensity emits at most six particles, medium
@@ -222,12 +269,30 @@
 }
 
 @media (max-width: 1180px) {
+  .new-year-home .new-year-connecting-lights { left: 16px; width: 230px; height: auto; }
+
+  /* The last two-column widths have less space before the native balance chip. */
+  .new-year-home .new-year-gifts {
+    left: min(105px, calc(100% - var(--ny-balance-reserve) - 156px));
+    width: 140px;
+    height: 87px;
+  }
+  .new-year-home .new-year-gift-tall { width: 80px; }
+  .new-year-home .new-year-gift-low { width: 92px; }
+  .new-year-home .new-year-winter-crystal { width: 220px; }
+
   .holiday-theme-new-year .new-year-home {
     --ny-bough-width: 160px;
   }
 }
 
 @media (max-width: 980px) {
+  .new-year-home .new-year-connecting-lights { left: 38px; width: 260px; }
+  .new-year-home .new-year-gifts { left: 112px; width: 155px; height: 104px; }
+  .new-year-home .new-year-gift-tall { width: 96px; }
+  .new-year-home .new-year-gift-low { width: 112px; }
+  .new-year-home .new-year-winter-crystal { width: 220px; }
+
   .new-year-home .new-year-snow-particle:nth-child(n + 7) {
     display: none;
   }
@@ -247,6 +312,13 @@
 }
 
 @media (max-width: 760px) {
+  .new-year-home .new-year-gifts { left: 85px; width: 126px; height: 80px; }
+  .new-year-home .new-year-gift-tall { width: 68px; }
+  .new-year-home .new-year-gift-low { width: 84px; }
+  .new-year-home .new-year-connecting-lights { width: 190px; height: auto; left: 18px; }
+  .new-year-home .new-year-winter-plane { inset: -45px 0 0; }
+  .new-year-home .new-year-winter-crystal { width: 160px; right: -40px; }
+
   .new-year-home .new-year-snow-particle:nth-child(n + 5) {
     display: none;
   }
@@ -268,6 +340,17 @@
 }
 
 @media (max-width: 520px) {
+  .new-year-home .new-year-winter-plane,
+  .new-year-home .new-year-connecting-lights,
+  .new-year-home .new-year-gift-low { display: none; }
+  .new-year-home .new-year-gifts {
+    left: min(94px, calc(100% - 238px));
+    bottom: 12px;
+    width: 44px;
+    height: 48px;
+  }
+  .new-year-home .new-year-gift-tall { width: 44px; }
+
   .new-year-home .new-year-snow-field {
     display: none;
   }

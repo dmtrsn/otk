@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" fill="none">
+  <defs><linearGradient id="ice" x1="45" y1="15" x2="218" y2="237" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset=".45" stop-color="#96B6C4"/><stop offset="1" stop-color="#BBCFD6" stop-opacity=".35"/></linearGradient></defs>
+  <g fill="url(#ice)" stroke="#91B0BF" stroke-width=".55" stroke-linejoin="round">
+    <path transform="rotate(0 130 130)" d="M130 130L127 100 101 78 98 67 126 88 126 60 108 42 107 33 126 48 130 7 134 48 153 33 152 42 134 60 134 88 162 67 159 78 133 100Z"/>
+    <path transform="rotate(60 130 130)" d="M130 130L127 100 101 78 98 67 126 88 126 60 108 42 107 33 126 48 130 7 134 48 153 33 152 42 134 60 134 88 162 67 159 78 133 100Z"/>
+    <path transform="rotate(120 130 130)" d="M130 130L127 100 101 78 98 67 126 88 126 60 108 42 107 33 126 48 130 7 134 48 153 33 152 42 134 60 134 88 162 67 159 78 133 100Z"/>
+    <path transform="rotate(180 130 130)" d="M130 130L127 100 101 78 98 67 126 88 126 60 108 42 107 33 126 48 130 7 134 48 153 33 152 42 134 60 134 88 162 67 159 78 133 100Z"/>
+    <path transform="rotate(240 130 130)" d="M130 130L127 100 101 78 98 67 126 88 126 60 108 42 107 33 126 48 130 7 134 48 153 33 152 42 134 60 134 88 162 67 159 78 133 100Z"/>
+    <path transform="rotate(300 130 130)" d="M130 130L127 100 101 78 98 67 126 88 126 60 108 42 107 33 126 48 130 7 134 48 153 33 152 42 134 60 134 88 162 67 159 78 133 100Z"/>
+  </g>
+  <path d="M130 107L150 119V142L130 153 110 142V119ZM130 116L142 123V137L130 144 118 137V123Z" fill="#DAE5E9" fill-rule="evenodd" stroke="#A4BFCB" stroke-width=".6"/>
+  <path d="M130 18V102M227 74L154 116M227 186L154 144M130 242V158M33 186L106 144M33 74L106 116" stroke="#FFFFFF" stroke-width="1.1" opacity=".8"/>
+</svg>

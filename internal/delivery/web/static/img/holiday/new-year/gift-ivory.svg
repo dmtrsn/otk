@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="80" viewBox="0 0 112 80" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="32" y1="43" x2="89" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#F0EBDE"/><stop offset="1" stop-color="#D5CFBF"/></linearGradient>
+    <linearGradient id="top" x1="32" y1="23" x2="75" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFBF0"/><stop offset="1" stop-color="#E9E1D1"/></linearGradient>
+    <linearGradient id="ribbon"><stop stop-color="#496559"/><stop offset=".35" stop-color="#819280"/><stop offset=".55" stop-color="#A4AF95"/><stop offset=".78" stop-color="#6C816F"/><stop offset="1" stop-color="#486353"/></linearGradient>
+    <linearGradient id="loop" x1="49" y1="9" x2="68" y2="33" gradientUnits="userSpaceOnUse"><stop stop-color="#B6BCA3"/><stop offset=".4" stop-color="#80947C"/><stop offset="1" stop-color="#456351"/></linearGradient>
+    <radialGradient id="shade"><stop stop-color="#40554F" stop-opacity=".17"/><stop offset="1" stop-color="#40554F" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="59" cy="72" rx="51" ry="7" fill="url(#shade)"/>
+  <path d="M7 40L35 53V74L7 59Z" fill="#C5BEAE"/>
+  <path d="M35 53L105 35V57L35 74Z" fill="url(#paper)"/>
+  <path d="M38 71L103 56" stroke="#ABA795" stroke-opacity=".3" stroke-width=".5"/>
+  <path d="M70 43L79 41V63L70 65Z" fill="url(#ribbon)"/>
+  <path d="M72 44V63" stroke="#C1C7AE" stroke-width=".5" opacity=".55"/>
+  <path d="M6 36L77 20 107 34 35 52Z" fill="url(#top)"/>
+  <path d="M6 36V41L35 57V52Z" fill="#D8D0BE"/>
+  <path d="M35 52L107 34V39L35 57Z" fill="#E8E1D1"/>
+  <path d="M7 36L35 51 105 34" stroke="#FFFCF3" stroke-width=".85"/>
+  <path d="M41 28L50 26 79 41 70 44Z" fill="url(#ribbon)"/>
+  <path d="M70 44L79 41V46L70 49Z" fill="url(#ribbon)"/>
+  <path d="M21 44L91 27 97 30 27 47Z" fill="#82917B"/>
+  <path d="M22 44L91 28" stroke="#BAC2AA" stroke-width=".6"/>
+  <path d="M21 44V49L27 52V47Z" fill="#6A7F69"/>
+  <!-- A flatter tied ribbon gives this parcel a different material and rhythm. -->
+  <path d="M59 28C52 30 46 37 41 44L46 43 49 47C52 39 58 36 63 31Z" fill="url(#loop)"/>
+  <path d="M63 28C74 28 78 34 89 34L84 29 90 27C81 29 75 23 65 25Z" fill="url(#ribbon)"/>
+  <path d="M61 27C48 25 37 18 42 11 48 5 60 17 64 25Z" fill="url(#loop)"/>
+  <path d="M58 24C49 21 44 17 45 14 49 13 55 20 58 24Z" fill="#3D5B4B"/>
+  <path d="M45 13C48 11 52 15 55 18" stroke="#C9CFB6" stroke-width=".7"/>
+  <path d="M62 25C67 16 79 11 83 17 87 23 72 29 65 29Z" fill="url(#loop)"/>
+  <path d="M67 25C72 20 79 17 80 19 80 22 72 24 67 25Z" fill="#466552"/>
+  <path d="M70 21Q77 16 80 18" stroke="#C8CEB1" stroke-width=".65"/>
+  <path d="M60 24Q63 22 66 25L67 30Q63 32 59 29Z" fill="url(#ribbon)"/>
+  <path d="M61 25L62 29" stroke="#D0D4BA" stroke-width=".65" opacity=".6"/>
+  <!-- Fine paper fibers remain local and understated. -->
+  <path d="M43 61l12-3m-9 7l10-3m30-12l12-3m-10 7l11-3" stroke="#A7A995" stroke-width=".45" stroke-opacity=".21"/>
+</svg>

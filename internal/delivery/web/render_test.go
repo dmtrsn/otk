@@ -776,7 +776,7 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`href="/static/css/new-year-hat.css?v=1"`,
 		`class="new-year-santa-hat"`,
 		`class="hero new-year-home"`,
-		`href="/static/css/new-year-composition.css?v=5"`,
+		`href="/static/css/new-year-composition.css?v=6"`,
 		`href="/static/css/new-year-garlands.css?v=3"`,
 		`class="new-year-header-art" data-holiday-decoration aria-hidden="true"`,
 		`class="new-year-footer-art" data-holiday-decoration aria-hidden="true"`,
@@ -787,6 +787,10 @@ func TestNewYearHomepageIncludesBoundedAtmosphere(t *testing.T) {
 		`class="new-year-snow-particle new-year-snow-mid"`,
 		`class="new-year-snow-particle new-year-snow-near"`,
 		`<div class="new-year-composition-bough">`,
+		`class="new-year-gifts"`,
+		`/static/img/holiday/new-year/gift-parcel.svg?v=1`,
+		`/static/img/holiday/new-year/gift-ivory.svg?v=1`,
+		`/static/img/holiday/new-year/winter-crystal.svg?v=1`,
 		`class="new-year-evergreen"`,
 		`class="new-year-micro-lights new-year-micro-lights-breathing"`,
 		`class="new-year-baubles new-year-bauble-primary"`,
@@ -890,7 +894,7 @@ func TestNewYearEffectsAndTwinkleFlagsKeepStaticArtwork(t *testing.T) {
 			if got := strings.Contains(body, "new-year-micro-lights-breathing"); got != test.wantBreathing {
 				t.Errorf("breathing class present = %v, want %v", got, test.wantBreathing)
 			}
-			for _, staticMarker := range []string{"new-year-evergreen", "new-year-bauble-primary", "new-year-micro-lights"} {
+			for _, staticMarker := range []string{"new-year-evergreen", "new-year-bauble-primary", "new-year-micro-lights", "new-year-gifts", "new-year-connecting-lights", "new-year-winter-crystal"} {
 				if !strings.Contains(body, staticMarker) {
 					t.Errorf("static artwork %q is missing", staticMarker)
 				}
